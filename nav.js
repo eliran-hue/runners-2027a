@@ -53,7 +53,7 @@
     ["/branch/theory/", "תורת האימון", [["/branch/training/", "עקרונות תורת האימון"], ["/branch/planning/", "תכנון אימונים"], ["/branch/methodology/", "מתודיקה באימון"]]]
   ];
   var SCIENCE = [
-    ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד"], ["/science/anatomy/unit1/", "יחידה 1: מבנה מערכות הגוף"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת שלד-שריר ומפרקים"], ["/science/anatomy/unit4/", "יחידה 4: מערכת שלד-שריר: שרירים"]]],
+    ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד"], ["/science/anatomy/unit1/", "יחידה 1: מבנה מערכות הגוף"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת שלד-שריר ומפרקים"], ["/science/anatomy/unit4/", "יחידה 4: מערכת שלד-שריר: שרירים"], ["/science/anatomy/unit5/", "יחידה 5: סקירת שרירים"]]],
     [null, "פיזיולוגיה"],
     [null, "קניזיולוגיה"]
   ];
@@ -65,7 +65,7 @@
     "/branch/body/": "🫀", "/branch/anatomy/": "🦵", "/branch/physiology/": "🫁",
     "/branch/theory/": "📈", "/branch/training/": "📘", "/branch/planning/": "🗓️", "/branch/methodology/": "📣",
     "/science/": "🔬", "/science/anatomy/": "🩻", "/science/anatomy/skeleton/": "🦴",
-    "/science/anatomy/unit1/": "🧍", "/science/anatomy/unit3/": "🦿", "/science/anatomy/unit4/": "💪",
+    "/science/anatomy/unit1/": "🧍", "/science/anatomy/unit3/": "🦿", "/science/anatomy/unit4/": "💪", "/science/anatomy/unit5/": "🏋️",
     "פיזיולוגיה": "⚡", "קניזיולוגיה": "🤸", "branch": "🏃", "science": "🔬"
   };
   function ic(k){ return ICON[k] ? '<span class="ic" aria-hidden="true">' + ICON[k] + '</span>' : ''; }

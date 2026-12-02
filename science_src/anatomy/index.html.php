@@ -4,7 +4,7 @@
 <title>אנטומיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261128s" defer></script><script src="/sync.js?v=20261127d" defer></script><style>.topic .ldate{color:var(--muted);font-weight:600;letter-spacing:0}</style><style>.exam-note{display:inline-block;margin:10px 0 0;padding:8px 14px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line)}.exam-note a{color:var(--accent);font-weight:600}</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202a" defer></script><script src="/sync.js?v=20261127d" defer></script><style>.topic .ldate{color:var(--muted);font-weight:600;letter-spacing:0}</style><style>.exam-note{display:inline-block;margin:10px 0 0;padding:8px 14px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line)}.exam-note a{color:var(--accent);font-weight:600}</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">אנטומיה</span></nav>
   <div class="eyebrow">קורס מדעי</div>
@@ -33,6 +33,11 @@
       <div class="prog" data-keys="sci.anat4:6"><div class="bar"><i></i></div><div class="t"><span class="st">6 פרקים</span><span class="go">ליחידה ←</span></div></div>
     </a>
 
+    <a class="topic" href="/science/anatomy/unit5/" style="--c:var(--d1)">
+      <div class="num">יחידה 5 <span class="ldate" data-class="/science/anatomy/unit5/" data-n="8"></span></div><h2>סקירת שרירים</h2><p>השרירים המרכזיים בגוף: מוצא, אחיזה ופעולה.</p><ul><li>מושגי ייחוס, מוצא ואחיזה</li><li>שכמה, כתף, זרוע ואמה</li><li>הגו: זוקפי הגב ושרירי הבטן</li><li>האגן, הירך והשוק</li><li>תרגיל זיהוי וכרטיסיות</li></ul>
+      <div class="prog" data-keys="sci.anat5:8"><div class="bar"><i></i></div><div class="t"><span class="st">8 פרקים</span><span class="go">ליחידה ←</span></div></div>
+    </a>
+
   </div>
 </main>
 <footer class="wrap"><span class="credit">המצגות מבוססות על תוכן של המכללה האקדמית לוינסקי-וינגייט.</span></footer>
@@ -46,5 +51,13 @@ document.querySelectorAll(".prog").forEach(p=>{
   if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
 });
 
+/* מצב הלימוד בכיתה ליחידה שאין לה תאריך שיעור: "עוד לא נלמד" / "בלימוד", לפי סימוני המנהל (api/notyet.php). */
+(function(){
+  var els=document.querySelectorAll("[data-class]"); if(!els.length) return;
+  function apply(j){ if(!j) return; els.forEach(function(el){ var u=el.getAttribute("data-class"), n=+el.getAttribute("data-n");
+    var ny=((j.notyet||{})[u]||[]).length, lr=((j.learning||{})[u]||[]).length;
+    el.textContent = lr ? "· בלימוד" : (ny>=n ? "· עוד לא נלמד" : (ny ? "· נלמד בחלקו" : "")); }); }
+  (window.runnersClass || fetch("/api/notyet.php",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null;})).then(apply).catch(function(){});
+})();
 </script>
 </body></html>

@@ -4,7 +4,7 @@
 <title>קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261128s" defer></script><script src="/sync.js?v=20261127d" defer></script><style>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202a" defer></script><script src="/sync.js?v=20261127d" defer></script><style>
 .sched{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .sched h2{margin:0 0 4px;font:400 24px var(--display)}
 .sched-lead{margin:0 0 12px;color:var(--muted)}
@@ -29,8 +29,8 @@
 <main class="wrap">
   <div class="grid">
     <a class="topic" href="/science/anatomy/" style="--c:var(--d1)">
-      <h2>אנטומיה</h2><p>מבנה הגוף: מהתא ועד השלד, המפרקים והשרירים.</p><ul><li>יחידה 1: מבנה מערכות הגוף</li><li>יחידות 2–3: מערכת שלד-שריר ומפרקים</li><li>יחידה 4: מערכת שלד-שריר: שרירים</li></ul>
-      <div class="prog" data-keys="sci.anat1:3,sci.anat3:5,sci.anat4:6"><div class="bar"><i></i></div><div class="t"><span class="st">14 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <h2>אנטומיה</h2><p>מבנה הגוף: מהתא ועד השלד, המפרקים והשרירים.</p><ul><li>יחידה 1: מבנה מערכות הגוף</li><li>יחידות 2–3: מערכת שלד-שריר ומפרקים</li><li>יחידה 4: מערכת שלד-שריר: שרירים</li><li>יחידה 5: סקירת שרירים</li></ul>
+      <div class="prog" data-keys="sci.anat1:3,sci.anat3:5,sci.anat4:6,sci.anat5:8"><div class="bar"><i></i></div><div class="t"><span class="st">22 פרקים</span><span class="go">לנושא ←</span></div></div>
     </a>
 
     <a class="topic soon" aria-disabled="true" style="--c:var(--d2)">

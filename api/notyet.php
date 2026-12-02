@@ -19,6 +19,21 @@ $extra = setting_get('extra', []);
 if (!is_array($extra)) $extra = [];
 foreach ($maps as $k => $m) if (!is_array($m)) $maps[$k] = [];
 
+/* עמוד חדש שעוד לא נלמד בכיתה: בפעם הראשונה (בלבד) כל הפרקים שלו מסומנים "עוד לא נלמד".
+   אחרי זה המנהל משנה כרגיל בעמוד הניהול, והסימון לא חוזר. */
+$SEED_NOTYET = ['/science/anatomy/unit5/'];
+$seeded = setting_get('notyet_seeded', []);
+if (!is_array($seeded)) $seeded = [];
+foreach ($SEED_NOTYET as $url) {
+    if (in_array($url, $seeded, true) || empty($valid[$url])) continue;
+    $maps['notyet'][$url] = array_keys($valid[$url]);
+    unset($maps['learning'][$url]);
+    setting_set('notyet', $maps['notyet']);
+    setting_set('learning', $maps['learning']);
+    $seeded[] = $url;
+    setting_set('notyet_seeded', $seeded);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_admin();
     $in = json_input();
