@@ -233,11 +233,11 @@ details.more[open] summary::before{content:"−"}
 .jfacts>div{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:15px}
 .jfacts span{color:var(--muted);font-weight:600}
 .unitTag{color:var(--accent)}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202a" defer></script><script src="/sync.js?v=20261127d" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202b" defer></script><script src="/sync.js?v=20261127d" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידה 1</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>16/11/2026</bdi></div>
-  <h1>יחידה 1: מבנה מערכות הגוף</h1>
+  <h1>יחידה 1: מערכות גוף האדם</h1>
   <p class="lead">מהאטום ועד האדם: התא, רקמות, עצם, סחוס ומפרק סינוביאלי. כל החומר מהמצגת, בשפה פשוטה, עם בוחן בסוף כל פרק. ההתקדמות נשמרת בדפדפן, ואפשר לסנכרן אותה עם המייל.</p>
 </header>
 <nav class="rail" aria-label="פרקים"><div class="wrap" id="rail" role="tablist"></div></nav>
@@ -283,7 +283,7 @@ const JTYPES=[
 
 /* ---------- content ---------- */
 const chapters=[
-{id:"cell",short:"1.1 התא",unit:"יחידה 1: מבנה מערכות הגוף",title:"מבוא: מהאטום ועד האדם, והתא",sub:"מה זו אנטומיה, רמות הארגון של הגוף, ומה יש בתוך תא",
+{id:"cell",short:"1.1 התא",unit:"יחידה 1: מערכות גוף האדם",title:"מבוא: מהאטום ועד האדם, והתא",sub:"מה זו אנטומיה, רמות הארגון של הגוף, ומה יש בתוך תא",
 html:()=>`
 <div class="block"><h3>מה זו אנטומיה?</h3>
 <ul>
@@ -329,7 +329,7 @@ quiz:[
 ["מה מיוחד בקרום התא?",["הוא אוטם לגמרי","מאפשר כניסה ויציאה בררנית של חומרים","הוא עשוי עצם","אין לו קולטנים"],1,"כניסת חומרים דורשת חיבור הורמונים לקולטנים."]
 ]},
 
-{id:"tissues",short:"1.2 רקמות",unit:"יחידה 1: מבנה מערכות הגוף",title:"רקמות: אפיתל ורקמת חיבור, רצועה וגיד",sub:"סוגי הרקמות, הסיבים שקובעים את התכונות שלהן, והרקמות שמחזיקות את המפרקים",
+{id:"tissues",short:"1.2 רקמות",unit:"יחידה 1: מערכות גוף האדם",title:"רקמות: אפיתל ורקמת חיבור, רצועה וגיד",sub:"סוגי הרקמות, הסיבים שקובעים את התכונות שלהן, והרקמות שמחזיקות את המפרקים",
 html:()=>`
 <div class="block"><h3>סוגי רקמות</h3>
 <p>רקמה היא קבוצה של תאים דומים שעובדים יחד. בגוף יש 4 סוגי רקמות עיקריים: <b>אפיתל, רקמת חיבור, שריר ועצב</b>. רקמת החיבור כוללת סוגים רבים: עצם, סחוס, דם, שומן ועוד.</p>
@@ -393,7 +393,7 @@ quiz:[
 ["מה עושה איבר הגיד של גולג׳י?",["מכווץ את השריר","גורם לשריר להרפות כשהמתח על הגיד גדול מדי","מייצר אנרגיה","בונה עצם"],1,"הגנה מפני קריעה. בעומס הדרגתי הוא מגיב מאוחר יותר."]
 ]},
 
-{id:"bone",short:"1.3 עצם וסחוס",unit:"יחידה 1: מבנה מערכות הגוף",title:"עצם, סחוס ומפרק סינוביאלי",sub:"ממה בנויה עצם, איך היא מתחזקת, שלושה סוגי סחוס, וסיכום רקמות החיבור",
+{id:"bone",short:"1.3 עצם וסחוס",unit:"יחידה 1: מערכות גוף האדם",title:"עצם, סחוס ומפרק סינוביאלי",sub:"ממה בנויה עצם, איך היא מתחזקת, שלושה סוגי סחוס, וסיכום רקמות החיבור",
 html:()=>`
 <div class="block"><h3>מבנה העצם</h3>
 <ul>

@@ -180,7 +180,7 @@ return json_decode(<<<'JSON'
  {
   "url": "/science/anatomy/unit1/",
   "course": "science",
-  "title": "יחידה 1: מבנה מערכות הגוף",
+  "title": "יחידה 1: מערכות גוף האדם",
   "chapters": [
    {
     "id": "cell",
@@ -199,7 +199,7 @@ return json_decode(<<<'JSON'
  {
   "url": "/science/anatomy/unit3/",
   "course": "science",
-  "title": "יחידות 2–3: מערכת שלד-שריר ומפרקים",
+  "title": "יחידות 2–3: מערכת השלד",
   "chapters": [
    {
     "id": "skeleton",
@@ -226,7 +226,7 @@ return json_decode(<<<'JSON'
  {
   "url": "/science/anatomy/unit4/",
   "course": "science",
-  "title": "יחידה 4: מערכת שלד-שריר: שרירים",
+  "title": "יחידה 4: רקמת השריר",
   "chapters": [
    {
     "id": "mtypes",
@@ -257,7 +257,7 @@ return json_decode(<<<'JSON'
  {
   "url": "/science/anatomy/unit5/",
   "course": "science",
-  "title": "יחידה 5: סקירת שרירים",
+  "title": "יחידה 5: שרירים",
   "chapters": [
    {
     "id": "terms",

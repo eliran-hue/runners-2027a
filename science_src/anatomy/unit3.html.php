@@ -233,11 +233,11 @@ details.more[open] summary::before{content:"−"}
 .jfacts>div{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:15px}
 .jfacts span{color:var(--muted);font-weight:600}
 .unitTag{color:var(--accent)}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202a" defer></script><script src="/sync.js?v=20261127d" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202b" defer></script><script src="/sync.js?v=20261127d" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידות 2–3</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>23/11/2026</bdi></div>
-  <h1>יחידות 2–3: מערכת שלד-שריר ומפרקים</h1>
+  <h1>יחידות 2–3: מערכת השלד</h1>
   <p class="lead">מבנה השלד, עמוד השדרה, סוגי מפרקים, מפרקי הגפיים, ומישורים ותנועות. כל החומר מהמצגות, בשפה פשוטה, עם בוחן בסוף כל פרק וכרטיסיות לשינון. ההתקדמות נשמרת בדפדפן, ואפשר לסנכרן אותה עם המייל.</p>
 </header>
 <nav class="rail" aria-label="פרקים"><div class="wrap" id="rail" role="tablist"></div></nav>
@@ -283,7 +283,7 @@ const JTYPES=[
 
 /* ---------- content ---------- */
 const chapters=[
-{id:"skeleton",short:"3.1 מבנה השלד",unit:"יחידות 2–3: מערכת שלד-שריר ומפרקים",title:"מבנה השלד",sub:"שלד הציר ושלד הגפיים, וכל העצמות בפלג הגוף העליון והתחתון",
+{id:"skeleton",short:"3.1 מבנה השלד",unit:"יחידות 2–3: מערכת השלד",title:"מבנה השלד",sub:"שלד הציר ושלד הגפיים, וכל העצמות בפלג הגוף העליון והתחתון",
 html:()=>`
 <div class="block"><h3>🦴 סימולטור שלד</h3><p>רוצים לתרגל? ב<a href="/science/anatomy/skeleton/" style="color:var(--accent);font-weight:700">סימולטור השלד</a> לוחצים על עצם ורואים את השם שלה, או בוחנים את עצמכם.</p></div>
 <div class="block"><h3>שתי חלוקות</h3>
@@ -320,7 +320,7 @@ quiz:[
 ["כמה גלילי אצבעות יש בכף רגל אחת?",["5","10","14","26"],2,"כמו ביד: 14."]
 ]},
 
-{id:"spine",short:"3.2 עמוד השדרה",unit:"יחידות 2–3: מערכת שלד-שריר ומפרקים",title:"עמוד השדרה, הדיסק והצלעות",sub:"33 חוליות, הקשתות, החוליה והדיסק, פריצת דיסק, ושלושה סוגי צלעות",
+{id:"spine",short:"3.2 עמוד השדרה",unit:"יחידות 2–3: מערכת השלד",title:"עמוד השדרה, הדיסק והצלעות",sub:"33 חוליות, הקשתות, החוליה והדיסק, פריצת דיסק, ושלושה סוגי צלעות",
 html:()=>`
 <div class="block"><h3>עמוד השדרה</h3>
 <ul>
@@ -377,7 +377,7 @@ quiz:[
 ["איך מתחברות צלעות 8–10 לעצם החזה?",["ישירות","דרך הסחוס של הצלע השביעית","הן לא מתחברות","דרך עצם הבריח"],1,"ולכן הן נקראות צלעות מדומות."]
 ]},
 
-{id:"jointtypes",short:"3.3 סוגי מפרקים",unit:"יחידות 2–3: מערכת שלד-שריר ומפרקים",title:"6 סוגי המפרקים",sub:"איך צורת המפרק קובעת לאן אפשר לזוז",
+{id:"jointtypes",short:"3.3 סוגי מפרקים",unit:"יחידות 2–3: מערכת השלד",title:"6 סוגי המפרקים",sub:"איך צורת המפרק קובעת לאן אפשר לזוז",
 html:()=>`
 <div class="block"><h3>הצורה קובעת את התנועה</h3>
 <p>במפרקים הסינוביאליים, הצורה של קצות העצמות קובעת באילו כיוונים המפרק יכול לזוז:</p>
@@ -395,7 +395,7 @@ quiz:[
 ["מפרק ציר מאפשר:",["כפיפה ופשיטה בלבד","תנועה לכל הכיוונים","רק סיבוב","רק החלקה"],0,"כמו ציר של דלת."]
 ]},
 
-{id:"limbjoints",short:"3.4 מפרקי הגפיים",unit:"יחידות 2–3: מערכת שלד-שריר ומפרקים",title:"מפרקי הגפיים העליונות והתחתונות",sub:"כתף, מרפק, יד, אגן, ירך, ברך וכף רגל: עצמות, מאפיינים ותנועות",
+{id:"limbjoints",short:"3.4 מפרקי הגפיים",unit:"יחידות 2–3: מערכת השלד",title:"מפרקי הגפיים העליונות והתחתונות",sub:"כתף, מרפק, יד, אגן, ירך, ברך וכף רגל: עצמות, מאפיינים ותנועות",
 html:()=>`
 <h3>גפיים עליונות</h3>
 <div class="block"><h3>מפרק הכתף ${L("Shoulder joint")}</h3>
@@ -446,7 +446,7 @@ quiz:[
 ["מאילו עצמות בנוי מפרק הקרסול?",["ירך, שוקה, פיקה","קפץ, שוקית, שוקה","עקב ומסרק","שוקה ופיקה"],1,"Talus, Fibula, Tibia."]
 ]},
 
-{id:"planes",short:"3.5 מישורים ותנועות",unit:"יחידות 2–3: מערכת שלד-שריר ומפרקים",title:"עמידה אנטומית, מישורים ותנועות",sub:"איך מתארים כל תנועה בגוף, כולל תנועות מיוחדות של האמה, הקרסול והשכמה",
+{id:"planes",short:"3.5 מישורים ותנועות",unit:"יחידות 2–3: מערכת השלד",title:"עמידה אנטומית, מישורים ותנועות",sub:"איך מתארים כל תנועה בגוף, כולל תנועות מיוחדות של האמה, הקרסול והשכמה",
 html:()=>`
 <div class="block"><h3>עמידה אנטומית</h3>
 <p>נקודת המוצא לתיאור כל תנועה: עמידה שבה <b>כל המפרקים בזווית של 180°</b>, חוץ מ<b>הקרסול, שבזווית של 90°</b>.</p></div>
