@@ -34,7 +34,7 @@
     </a>
 
     <a class="topic" href="/science/anatomy/unit5/" style="--c:var(--d1)">
-      <div class="num">יחידה 5 <span class="ldate" data-class="/science/anatomy/unit5/" data-n="8"></span></div><h2>סקירת שרירים</h2><p>השרירים המרכזיים בגוף: מוצא, אחיזה ופעולה.</p><ul><li>מושגי ייחוס, מוצא ואחיזה</li><li>שכמה, כתף, זרוע ואמה</li><li>הגו: זוקפי הגב ושרירי הבטן</li><li>האגן, הירך והשוק</li><li>תרגיל זיהוי וכרטיסיות</li></ul>
+      <div class="num">יחידה 5 <span class="ldate">· שיעור <bdi>07/12/2026</bdi> <span data-class="/science/anatomy/unit5/" data-n="8"></span></span></div><h2>סקירת שרירים</h2><p>השרירים המרכזיים בגוף: מוצא, אחיזה ופעולה.</p><ul><li>מושגי ייחוס, מוצא ואחיזה</li><li>שכמה, כתף, זרוע ואמה</li><li>הגו: זוקפי הגב ושרירי הבטן</li><li>האגן, הירך והשוק</li><li>תרגיל זיהוי וכרטיסיות</li></ul>
       <div class="prog" data-keys="sci.anat5:8"><div class="bar"><i></i></div><div class="t"><span class="st">8 פרקים</span><span class="go">ליחידה ←</span></div></div>
     </a>
 

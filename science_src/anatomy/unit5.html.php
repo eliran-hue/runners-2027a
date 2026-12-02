@@ -304,7 +304,7 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 </style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202a" defer></script><script src="/sync.js?v=20261127d" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידה 5</span></nav>
-  <div class="eyebrow">אנטומיה · יחידה 5</div>
+  <div class="eyebrow">אנטומיה · שיעור מיום <bdi>07/12/2026</bdi></div>
   <h1>יחידה 5: סקירת שרירים</h1>
   <p class="lead">השרירים המרכזיים בגוף, מהשכמה ועד הקרסול: איפה כל שריר נמצא, מאיפה הוא יוצא, איפה הוא נאחז ומה הוא עושה. כל החומר מהמצגת, בשפה פשוטה, עם בוחן בסוף כל פרק, תרגיל זיהוי וכרטיסיות לשינון. ההתקדמות נשמרת בדפדפן, ואפשר לסנכרן אותה עם המייל.</p>
 </header>
