@@ -124,6 +124,16 @@
     + ".tb-tree ul ul .ic{font-size:16px;width:24px}"
     + ".tb-tree .soon{font-size:12px;font-weight:600;border:1px solid var(--line,#D3DCE3);border-radius:999px;padding:0 8px;margin-inline-start:auto}"
     + ".tb-tree .lock{display:block;font-weight:400;font-size:14px;color:var(--muted,#5B6B78);padding:0 10px 6px}"
+    /* collapsible sub-menus: a chevron button beside every item that has sub-items; closed by default */
+    + ".tb-tree .tb-row{display:flex;align-items:center;gap:2px}"
+    + ".tb-tree .tb-row > a{flex:1;min-width:0}"
+    + ".tb-tg{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:10px;color:var(--muted,#5B6B78);cursor:pointer;padding:0}"
+    + ".tb-tg:hover{background:var(--accent-soft,#E8EEF8);color:var(--accent,#1F5FD6)}"
+    + ".tb-tg svg{width:18px;height:18px;transition:transform .18s}"
+    + ".tb-sub.open > .tb-row .tb-tg svg{transform:rotate(-180deg)}"
+    + ".tb-sub > ul{display:none}"
+    + ".tb-sub.open > ul{display:block}"
+    + "@media (prefers-reduced-motion:reduce){.tb-tg svg{transition:none}}"
     + "html.tb-lock{overflow:hidden}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   if (!document.querySelector("link[rel~=icon]")) {
@@ -157,6 +167,20 @@
   /* Pages that contain enrichment chapters (marked in the admin page) get a small tag in the menu. */
   var EXP = {};
   function link(href, text){ return '<a href="' + href + '"' + (here === canon(href) ? ' aria-current="page"' : '') + '>' + ic(href) + '<span>' + esc(text) + '</span>' + (EXP[href] ? '<span class="ex-tag">העשרה</span>' : '') + '</a>'; }
+  /* Sub-menus start closed; the ones on the path to the current page start open.
+     What the visitor opens or closes stays that way until they leave the page. */
+  var OPEN = {};
+  function hasHere(kids){
+    return (kids || []).some(function(k){ return k[0] && (here === canon(k[0]) || hasHere(k[2])); });
+  }
+  var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  function item(href, text, kids, inner){
+    if (!kids || !kids.length) return '<li>' + link(href, text) + '</li>';
+    var on = href in OPEN ? OPEN[href] : (here === canon(href) || hasHere(kids));
+    return '<li class="tb-sub' + (on ? ' open' : '') + '"><div class="tb-row">' + link(href, text)
+      + '<button type="button" class="tb-tg" data-k="' + href + '" aria-expanded="' + on + '" aria-label="' + (on ? 'סגירת' : 'פתיחת') + ' תת-התפריט: ' + esc(text) + '">' + CHEV + '</button></div>'
+      + '<ul>' + inner + '</ul></li>';
+  }
   function tree(){
     var a = window.runnersAuth || {}, br = !!(a.branch || a.admin), sci = !!(a.science || a.admin);
     var h = '<ul>' + '<li>' + link("/", "דף הבית") + '</li>';
@@ -168,13 +192,14 @@
       return '<li><a href="/?locked=' + area + '">' + ic(area) + '<span>' + name + '</span> <span aria-hidden="true">🔒</span><span class="soon">נעול</span></a>'
         + '<span class="lock">הגישה לקורס הזה עוד לא אושרה לך. לפרטים ←</span></li>';
     }
-    h += br ? '<li>' + link("/branch/", "קורס ענפי") + '<ul>' + BRANCH.map(function(b){ return '<li>' + link(b[0], b[1]) + (b[2] ? '<ul>' + b[2].map(function(u){ return '<li>' + link(u[0], u[1]) + '</li>'; }).join("") + '</ul>' : '') + '</li>'; }).join("") + '</ul></li>'
+    function sub(list){ return list.map(function(b){ return item(b[0], b[1], b[2], b[2] ? sub(b[2]) : ""); }).join(""); }
+    h += br ? item("/branch/", "קורס ענפי", BRANCH, sub(BRANCH))
             : locked("branch", "קורס ענפי");
     if (sci) {
-      h += '<li>' + link("/science/", "קורס מדעי") + '<ul>' + SCIENCE.map(function(t){
+      h += item("/science/", "קורס מדעי", SCIENCE, SCIENCE.map(function(t){
         if (!t[0]) return '<li><span class="na">' + ic(t[1]) + '<span>' + esc(t[1]) + '</span><span class="soon">בקרוב</span></span></li>';
-        return '<li>' + link(t[0], t[1]) + (t[2] ? '<ul>' + t[2].map(function(u){ return '<li>' + link(u[0], u[1]) + '</li>'; }).join("") + '</ul>' : '') + '</li>';
-      }).join("") + '</ul></li>';
+        return item(t[0], t[1], t[2], t[2] ? sub(t[2]) : "");
+      }).join(""));
     } else {
       h += locked("science", "קורס מדעי");
     }
@@ -221,13 +246,23 @@
     if (drawer.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); close(); return; }
     if (e.key === "Tab") {   /* keep focus inside the open menu */
-      var f = drawer.querySelectorAll("a,button"); if (!f.length) return;
+      var f = [].filter.call(drawer.querySelectorAll("a,button"), function(x){ return x.offsetParent !== null; }); if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  drawer.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("a")) close(); });
+  drawer.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest(".tb-tg");
+    if (t) {
+      var li = t.closest(".tb-sub"), on = !li.classList.contains("open"), name = li.querySelector("a > span:not(.ic)");
+      li.classList.toggle("open", on); OPEN[t.getAttribute("data-k")] = on;
+      t.setAttribute("aria-expanded", on);
+      t.setAttribute("aria-label", (on ? "סגירת" : "פתיחת") + " תת-התפריט: " + (name ? name.textContent : ""));
+      return;
+    }
+    if (e.target.closest && e.target.closest("a")) close();
+  });
 
   /* The breadcrumb row loses its buttons to the header; hide it when nothing else is left (home page). */
   function tidy(){
