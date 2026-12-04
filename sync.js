@@ -3,7 +3,7 @@
 (function(){
   "use strict";
   var API = "/api/";
-  var PREFIXES = ["anat.", "phys.", "train.", "plan.", "meth.", "sci."];
+  var PREFIXES = ["anat.", "phys.", "train.", "plan.", "meth.", "nutr.", "sci."];
   var state = {email:null, name:null, branch:false, science:false, admin:false, pending:false, course:null, ready:false, saving:null};
   var ls; try { ls = window.localStorage; ls.getItem("x"); } catch(e) { return; }
 
@@ -248,7 +248,7 @@
   }
   /* The page's address for the view counter, in the old file form (/branch/training.html), so the admin stats keep their names.
      Pages live at folder addresses (/branch/training/); hub pages (folders of topics) keep their folder address. */
-  var HUBS = ["/branch/", "/science/", "/branch/body/", "/branch/theory/", "/science/anatomy/"];
+  var HUBS = ["/branch/", "/science/", "/branch/body/", "/branch/theory/", "/branch/enrichment/", "/science/anatomy/"];
   function pagePath(){
     var p = location.pathname;
     if (HUBS.indexOf(p) >= 0 || !/^\/(branch|science)\/.+\/$/.test(p)) return p;

@@ -4,7 +4,7 @@
 <title>קורס ענפי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261202b" defer></script><script src="/sync.js?v=20261127d" defer></script><style>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261204a" defer></script><script src="/sync.js?v=20261204a" defer></script><style>
 .sched{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .sched h2{margin:0 0 4px;font:400 24px var(--display)}
 .sched-lead{margin:0 0 12px;color:var(--muted)}
@@ -46,6 +46,11 @@
     <a class="topic wide" href="/branch/theory/" style="--c:var(--d4)">
       <div><h2>תורת האימון</h2><p>איך בונים כושר, מתכננים אימונים ומדריכים קבוצה.</p><ul class="subs"><li>עקרונות תורת האימון</li><li>תכנון אימונים</li><li>מתודיקה באימון</li></ul></div>
       <div class="prog" data-keys="train:13,plan:5,meth:5"><div class="bar"><i></i></div><div class="t"><span class="st">23 פרקים</span><span class="go">לנושא ←</span></div></div>
+    </a>
+
+    <a class="topic wide" href="/branch/enrichment/" style="--c:var(--d2)">
+      <div><h2>העשרה</h2><p>הרצאות וחומרים שמרחיבים את הידע מעבר לתוכנית הקורס.</p><ul class="subs"><li>תזונה לרצים</li></ul></div>
+      <div class="prog" data-keys="nutr:12"><div class="bar"><i></i></div><div class="t"><span class="st">12 פרקים</span><span class="go">לנושא ←</span></div></div>
     </a>
   </div>
 

@@ -50,7 +50,8 @@
   var BRANCH = [
     ["/branch/tools/", "מחשבונים וכלי עזר"],
     ["/branch/body/", "אנטומיה ופיזיולוגיה", [["/branch/anatomy/", "האנטומיה של הריצה"], ["/branch/physiology/", "הפיזיולוגיה של הריצה"]]],
-    ["/branch/theory/", "תורת האימון", [["/branch/training/", "עקרונות תורת האימון"], ["/branch/planning/", "תכנון אימונים"], ["/branch/methodology/", "מתודיקה באימון"]]]
+    ["/branch/theory/", "תורת האימון", [["/branch/training/", "עקרונות תורת האימון"], ["/branch/planning/", "תכנון אימונים"], ["/branch/methodology/", "מתודיקה באימון"]]],
+    ["/branch/enrichment/", "העשרה", [["/branch/nutrition/", "תזונה לרצים"]]]
   ];
   var SCIENCE = [
     ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד"], ["/science/anatomy/unit1/", "יחידה 1: מערכות גוף האדם"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת השלד"], ["/science/anatomy/unit4/", "יחידה 4: רקמת השריר"], ["/science/anatomy/unit5/", "יחידה 5: שרירים"]]],
@@ -64,6 +65,7 @@
     "/branch/": "🏃", "/branch/tools/": "🧮",
     "/branch/body/": "🫀", "/branch/anatomy/": "🦵", "/branch/physiology/": "🫁",
     "/branch/theory/": "📈", "/branch/training/": "📘", "/branch/planning/": "🗓️", "/branch/methodology/": "📣",
+    "/branch/enrichment/": "✨", "/branch/nutrition/": "🍝",
     "/science/": "🔬", "/science/anatomy/": "🩻", "/science/anatomy/skeleton/": "🦴",
     "/science/anatomy/unit1/": "🧍", "/science/anatomy/unit3/": "🦿", "/science/anatomy/unit4/": "💪", "/science/anatomy/unit5/": "🏋️",
     "פיזיולוגיה": "⚡", "קניזיולוגיה": "🤸", "branch": "🏃", "science": "🔬"

@@ -178,6 +178,61 @@ return json_decode(<<<'JSON'
   ]
  },
  {
+  "url": "/branch/nutrition/",
+  "course": "branch",
+  "title": "תזונה לרצים",
+  "chapters": [
+   {
+    "id": "basics",
+    "title": "יסודות: מה הגוף צריך?"
+   },
+   {
+    "id": "carbfuel",
+    "title": "הפחמימות כמקור אנרגיה"
+   },
+   {
+    "id": "during",
+    "title": "פחמימות במהלך הפעילות"
+   },
+   {
+    "id": "recovery",
+    "title": "פחמימות אחרי האימון"
+   },
+   {
+    "id": "loading",
+    "title": "העמסת פחמימות"
+   },
+   {
+    "id": "protein",
+    "title": "חלבון: כמה צריך?"
+   },
+   {
+    "id": "protiming",
+    "title": "חלבון: מתי לאכול?"
+   },
+   {
+    "id": "proquality",
+    "title": "איכות החלבון ומקורותיו"
+   },
+   {
+    "id": "fat",
+    "title": "שומנים"
+   },
+   {
+    "id": "fluids",
+    "title": "משק הנוזלים"
+   },
+   {
+    "id": "around",
+    "title": "סביב האימון: מה אוכלים ומתי"
+   },
+   {
+    "id": "supps",
+    "title": "תוספים ומזון ספורט"
+   }
+  ]
+ },
+ {
   "url": "/science/anatomy/unit1/",
   "course": "science",
   "title": "יחידה 1: מערכות גוף האדם",
