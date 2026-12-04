@@ -36,10 +36,9 @@
   <div class="grid">
     <a class="topic wide" href="/branch/nutrition/" style="--c:var(--d3)">
       <div><h2>תזונה לרצים</h2><p>הרצאה של ניר פינק, פיזיולוג מאמץ ודיאטן ספורט: מה אוכלים ושותים לפני, במהלך ואחרי ריצה ארוכה.</p><ul class="subs"><li>פחמימות והעמסה</li><li>חלבון</li><li>שומנים</li><li>נוזלים</li><li>סביב האימון</li><li>תוספים</li></ul></div>
-      <div class="prog" data-keys="nutr:12"><div class="bar"><i></i></div><div class="t"><span class="st">12 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <span class="go">לנושא ←</span>
     </a>
   </div>
-  <div class="tip"><b>איך מסמנים פרק כ"הושלם"?</b> עונים על הבוחן בסוף הפרק, ומקבלים לפחות 70%. הנקודה ליד שם הפרק נצבעת בירוק, והפס מתקדם.</div>
 </main>
 <footer class="wrap"><span class="credit">המצגות מבוססות על תוכן של המכללה האקדמית לוינסקי-וינגייט.</span></footer>
 <script>

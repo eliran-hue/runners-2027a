@@ -50,7 +50,7 @@
 
     <a class="topic wide" href="/branch/enrichment/" style="--c:var(--d2)">
       <div><h2>העשרה</h2><p>הרצאות וחומרים שמרחיבים את הידע מעבר לתוכנית הקורס.</p><ul class="subs"><li>תזונה לרצים</li></ul></div>
-      <div class="prog" data-keys="nutr:12"><div class="bar"><i></i></div><div class="t"><span class="st">12 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <span class="go">לנושא ←</span>
     </a>
   </div>
 
