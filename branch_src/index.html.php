@@ -17,11 +17,18 @@
 :root[data-theme=dark] .tl li[data-k=exam] .tl-kind{color:#FF8A94}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tl li[data-k=exam] .tl-kind{color:#FF8A94}}
 .tl li[data-k=lab] .tl-kind{color:#1F7A4D;background:color-mix(in srgb,#1F7A4D 10%,transparent)}
+.tl-t small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
+.tl li.tl-empty{display:block;text-align:center;color:var(--muted)}
+.tl li[data-k=lesson] .tl-kind{color:#6D28D9;background:color-mix(in srgb,#6D28D9 10%,transparent)}
+:root[data-theme=dark] .tl li[data-k=lesson] .tl-kind{color:#C4B5FD}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tl li[data-k=lesson] .tl-kind{color:#C4B5FD}}
+.tl li[data-k=lab] .tl-kind{color:#1F7A4D;background:color-mix(in srgb,#1F7A4D 10%,transparent)}
+.tl li[data-k=other] .tl-kind{color:var(--muted);background:transparent}
 .tl-rel{font-size:13.5px;color:var(--muted);white-space:nowrap}
 .tl li.next{border:2px solid var(--accent);background:var(--accent-soft)}
 .tl li.next .tl-rel{color:var(--accent);font-weight:700}
 .tl li.past{opacity:.55}
-@media (max-width:520px){.tl li{grid-template-columns:auto 1fr;row-gap:4px}.tl li b{grid-column:2}.tl-kind{justify-self:start}.tl-rel{grid-column:2}.tl-date{grid-row:span 3}}
+@media (max-width:520px){.tl li{grid-template-columns:auto 1fr;row-gap:4px}.tl li .tl-t{grid-column:2}.tl-kind{justify-self:start}.tl-rel{grid-column:2}.tl-date{grid-row:span 3}}
 .topic.wide .prog{flex-basis:100%;margin-top:4px}
 .topic.wide .subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}
 .topic.wide .subs li{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg);margin:0}
@@ -56,8 +63,8 @@
 
   <section class="sched" aria-labelledby="schedH">
     <h2 id="schedH">לוח זמנים</h2>
-    <p class="sched-lead">הסדנאות, המעבדה והמבחנים של הקורס הענפי.</p>
-    <ol class="tl" id="schedList">
+    <p class="sched-lead">הסדנאות, המבחנים ושאר האירועים של הקורס הענפי.</p>
+    <ol class="tl" id="schedList" data-course="branch">
       <li data-d="2027-01-01" data-k="work"><b>סדנת מתודיקה: סבב ראשון</b></li>
       <li data-d="2027-01-01" data-k="lab"><b>מעבדה בפיזיולוגיה</b></li>
       <li data-d="2027-01-08" data-k="work"><b>סדנת מתודיקה: סבב שני</b></li>
@@ -80,22 +87,6 @@ document.querySelectorAll(".prog").forEach(p=>{
 });
 
 
-/* לוח זמנים: תאריך ויום בשבוע, סימון של מה שעבר ושל האירוע הקרוב. */
-(function(){
-  const today=new Date();today.setHours(0,0,0,0);let next=null;
-  document.querySelectorAll("#schedList li").forEach(li=>{
-    const [y,m,d]=li.dataset.d.split("-").map(Number),dt=new Date(y,m-1,d);
-    const days=Math.round((dt-today)/864e5);
-    const date=`${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y}`;
-    const wd=dt.toLocaleDateString("he-IL",{weekday:"long"});
-    const kind={exam:"מבחן",meet:"מפגש",work:"סדנה",lab:"מעבדה"}[li.dataset.k]||"";
-    li.insertAdjacentHTML("afterbegin",`<span class="tl-date"><bdi>${date}</bdi><small>${wd}</small></span><span class="tl-kind">${kind}</span>`);
-    if(days<0){li.classList.add("past");li.insertAdjacentHTML("beforeend",`<span class="tl-rel">עבר</span>`)}
-    else{
-      if(!next)next=li.dataset.d;if(li.dataset.d===next)li.classList.add("next");
-      li.insertAdjacentHTML("beforeend",`<span class="tl-rel">${days===0?"היום":days===1?"מחר":`בעוד ${days} ימים`}</span>`);
-    }
-  });
-})();
 </script>
+<script src="/sched.js?v=20261207a"></script>
 </body></html>

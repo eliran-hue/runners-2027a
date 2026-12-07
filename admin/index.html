@@ -117,6 +117,29 @@ td.num{color:var(--ink)}
 .nyi .ctl{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;flex:none}
 .nyi .ctl .exb,.nyi .ctl .seg{margin-inline-start:0}
 
+.scc{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 12px}
+.scc button{font:700 14.5px var(--body);border:0;background:none;color:var(--muted);padding:7px 16px;cursor:pointer}
+.scc button+button{border-inline-start:1px solid var(--line)}
+.scc button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.scc button:focus-visible,.scr :focus-visible,.scbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scr{display:grid;grid-template-columns:150px 110px minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.scr:first-child{border-top:0}
+.scr input,.scr select{font:inherit;font-size:15px;width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.scr input:focus,.scr select:focus{border-color:var(--accent)}
+.scr input[type=date]{font-variant-numeric:tabular-nums}
+.scr.bad input[data-f=t]{border-color:#c0392b}
+.scr.past>*:not(.scx){opacity:.6}
+.scr .scx{display:flex;align-items:center;gap:6px}
+.scr .pt{font-size:12px;color:var(--muted);white-space:nowrap}
+.schd{font-size:13px;color:var(--muted);font-weight:700}
+.scbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.scbar .sp2{flex:1}
+.scbar button{font:700 14.5px var(--body);border-radius:8px;padding:8px 16px;cursor:pointer;border:1px solid var(--accent);background:var(--paper);color:var(--accent)}
+.scbar .scadd{border-style:dashed}
+.scbar .scsave{background:var(--accent);color:var(--paper)}
+.scbar .scundo{border-color:var(--line);color:var(--muted)}
+.scbar button:disabled{opacity:.45;cursor:default}
+@media (max-width:640px){.scr{grid-template-columns:1fr 1fr;padding:12px 0}.scr input[data-f=t],.scr input[data-f=n]{grid-column:1/-1}.scr .scx{grid-column:1/-1;justify-content:space-between}.schd{display:none}.scbar .sp2{display:none}.scbar button{flex:1 1 40%}.scbar .scadd{flex-basis:100%}}
 form.add input.nm{flex:1 1 180px;direction:rtl;text-align:right}
 form.add select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .stat.hot{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
@@ -147,6 +170,7 @@ td .sw + .sp{margin-top:4px}
     <div class="tabs" role="tablist" aria-label="חלקי עמוד הניהול">
       <button type="button" role="tab" id="tabUsers" aria-controls="pUsers" aria-selected="true">ניהול משתמשים <span class="badge" id="tabBadge" hidden title="ממתינים לאישור"></span></button>
       <button type="button" role="tab" id="tabViews" aria-controls="pViews" aria-selected="false" tabindex="-1">מונה כניסות</button>
+      <button type="button" role="tab" id="tabSc" aria-controls="pSc" aria-selected="false" tabindex="-1">לוח זמנים</button>
       <button type="button" role="tab" id="tabNy" aria-controls="pNy" aria-selected="false" tabindex="-1">פרקים בכיתה <span class="badge" id="nyBadge" hidden title="פרקים שסומנו כלא נלמדו"></span></button>
     </div>
     <section role="tabpanel" id="pUsers" aria-labelledby="tabUsers">
@@ -199,6 +223,16 @@ td .sw + .sp{margin-top:4px}
       <p>לכל פרק בוחרים מצב: <b>נלמד</b> (ברירת המחדל, בלי סימון אצל המשתמשים), <b>בלימוד</b> (סרט כחול "בלימוד בכיתה") או <b>עוד לא נלמד</b> (סרט צהוב "עוד לא נלמד בכיתה"). הסרט מופיע בכרטיס הפרק וליד הכותרת שלו, והפרק נשאר פתוח לקריאה.<br>בנפרד, כפתור <b>העשרה</b> מסמן פרק כחומר העשרה: תגית סגולה "העשרה" בכרטיס הפרק, ליד הכותרת, בתפריט "כל הפרקים", ובתפריט הראשי ליד הנושא שיש בו פרק כזה.</p>
       <div id="nyList"><p class="empty">טוען...</p></div>
       <div class="msg" id="nyMsg" role="status"></div>
+    </div>
+    </section>
+    <section role="tabpanel" id="pSc" aria-labelledby="tabSc" hidden>
+    <div class="panel" style="margin-top:18px">
+      <h2>לוח זמנים</h2>
+      <p>האירועים שמופיעים בעמוד של כל קורס. אפשר להוסיף, לשנות ולמחוק, ואז לוחצים <b>שמירה</b>. האירועים מסודרים לפי תאריך, ואירועים שעברו מעומעמים אצל המשתמשים.</p>
+      <div class="scc" role="group" aria-label="בחירת קורס"><button type="button" data-sc="branch" aria-pressed="true">קורס ענפי</button><button type="button" data-sc="science" aria-pressed="false">קורס מדעי</button></div>
+      <div id="scList"><p class="empty">טוען...</p></div>
+      <div class="scbar"><button type="button" class="scadd" id="scAdd">+ הוספת אירוע</button><span class="sp2"></span><button type="button" class="scundo" id="scUndo" disabled>ביטול שינויים</button><button type="button" class="scsave" id="scSave" disabled>שמירה</button></div>
+      <div class="msg" id="scMsg" role="status"></div>
     </div>
     </section>
   </div>
@@ -358,7 +392,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     }).catch(()=>{});
   }
   $("vDays").onchange=loadViews;
-  /* לשוניות: ניהול משתמשים / מונה כניסות. הלשונית הפתוחה נשמרת בכתובת (#views), כך שרענון נשאר בה. */
+  /* לשוניות: ניהול משתמשים / מונה כניסות / לוח זמנים / פרקים בכיתה. הלשונית הפתוחה נשמרת בכתובת (#views, #schedule, #class), כך שרענון נשאר בה. */
   /* פרקים שעוד לא נלמדו בכיתה: רשימת כל הפרקים, וסימון לכל פרק נשמר מיד בשרת. */
   let NYC=null,NYM={},LRN={},EXM={};
   function nyCount(){const n=Object.values(NYM).reduce((a,v)=>a+v.length,0);$("nyBadge").hidden=!n;$("nyBadge").textContent=n}
@@ -394,7 +428,56 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};nyCount();drawNy();m.className="msg";m.textContent="נשמר.";})
       .catch(()=>{bs.forEach(b=>b.disabled=false);m.className="msg err";m.textContent="השמירה נכשלה. נסה שוב."});
   });
-  const TABS=[["tabUsers","pUsers",""],["tabViews","pViews","views"],["tabNy","pNy","class"]];
+  /* ---------- לוח זמנים: עריכה של האירועים בעמוד כל קורס (api/schedule.php) ---------- */
+  const SK={lesson:"שיעור",meet:"מפגש",work:"סדנה",lab:"מעבדה",exam:"מבחן",other:"אחר"};
+  const SCN={branch:"הקורס הענפי",science:"הקורס המדעי"};
+  let scCourse="branch",scSaved=[],scRows=[];
+  const scDirty=()=>JSON.stringify(scClean(scRows))!==JSON.stringify(scSaved);
+  function scClean(rows){return rows.map(r=>{const o={d:r.d,k:r.k,t:(r.t||"").trim()};const n=(r.n||"").trim();if(n)o.n=n;return o})}
+  function scState(){const d=scDirty();$("scSave").disabled=!d;$("scUndo").disabled=!d;if(d){$("scMsg").className="msg";$("scMsg").textContent="יש שינויים שלא נשמרו."}}
+  function scDraw(){
+    const today=new Date().toLocaleDateString("sv-SE");
+    $("scList").innerHTML=scRows.length?`<div class="scr schd" aria-hidden="true"><span>תאריך</span><span>סוג</span><span>כותרת</span><span>הערה (לא חובה)</span><span></span></div>`+scRows.map((r,i)=>`<div class="scr${r.d&&r.d<today?" past":""}" data-i="${i}">
+      <input type="date" data-f="d" value="${esc(r.d)}" aria-label="תאריך" required>
+      <select data-f="k" aria-label="סוג">${Object.entries(SK).map(([k,l])=>`<option value="${k}"${k===r.k?" selected":""}>${l}</option>`).join("")}</select>
+      <input type="text" data-f="t" value="${esc(r.t)}" maxlength="120" placeholder="למשל: מבחן באנטומיה" aria-label="כותרת">
+      <input type="text" data-f="n" value="${esc(r.n||"")}" maxlength="160" placeholder="שעה, מקום..." aria-label="הערה (לא חובה)">
+      <span class="scx">${r.d&&r.d<today?'<span class="pt">עבר</span>':""}<button type="button" class="del" data-rm="${i}" aria-label="מחיקת האירוע ${esc(r.t)}">מחיקה</button></span></div>`).join("")
+      :'<p class="empty">אין אירועים בלוח של הקורס הזה.</p>';
+    scState();
+  }
+  function scLoad(c){
+    scCourse=c;document.querySelectorAll("[data-sc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sc===c));
+    $("scList").innerHTML='<p class="empty">טוען...</p>';$("scMsg").textContent="";
+    fetch("/api/schedule.php?course="+c,{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(j=>{
+      if(!j.ok)throw 0;scSaved=j.events;scRows=j.events.map(e=>({...e}));scDraw();
+    }).catch(()=>{$("scList").innerHTML='<p class="empty">הטעינה נכשלה.</p>'});
+  }
+  document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.sc===scCourse)return;
+    if(scDirty()&&!await ask({title:"לעבור קורס בלי לשמור?",text:`השינויים בלוח של ${SCN[scCourse]} לא נשמרו, והם יימחקו.`,ok:"לעבור בלי לשמור",danger:true}))return;
+    scLoad(b.dataset.sc);
+  });
+  $("scList").addEventListener("input",e=>{const f=e.target.dataset.f,row=e.target.closest(".scr");if(!f||!row)return;
+    scRows[+row.dataset.i][f]=e.target.value;if(f==="t")row.classList.toggle("bad",!e.target.value.trim());scState()});
+  $("scList").addEventListener("change",e=>{if(e.target.dataset.f==="d")scDraw()});
+  $("scList").addEventListener("click",async e=>{const b=e.target.closest("[data-rm]");if(!b)return;const r=scRows[+b.dataset.rm];
+    if((r.t||"").trim()&&!await ask({title:"למחוק את האירוע?",text:`${r.t}${r.d?" ("+r.d.split("-").reverse().join("/")+")":""}\nהמחיקה תישמר רק כשתלחץ "שמירה".`,ok:"למחוק",danger:true}))return;
+    scRows.splice(+b.dataset.rm,1);scDraw()});
+  $("scAdd").onclick=()=>{scRows.push({d:new Date().toLocaleDateString("sv-SE"),k:"meet",t:"",n:""});scDraw();
+    const rs=$("scList").querySelectorAll(".scr[data-i]");const last=rs[rs.length-1];if(last){last.querySelector("input[data-f=d]").focus();last.scrollIntoView({block:"nearest"})}};
+  $("scUndo").onclick=()=>{scRows=scSaved.map(e=>({...e}));scDraw();$("scMsg").textContent=""};
+  $("scSave").onclick=()=>{
+    const m=$("scMsg"),ev=scClean(scRows);
+    const bad=ev.findIndex(e=>!e.d||!e.t);
+    if(bad>=0){m.className="msg err";m.textContent=!ev[bad].d?"לכל אירוע צריך תאריך.":"לכל אירוע צריך כותרת.";const row=$("scList").querySelector(`.scr[data-i="${bad}"]`);if(row){row.classList.add("bad");row.querySelector(`input[data-f=${!ev[bad].d?"d":"t"}]`).focus()}return}
+    $("scSave").disabled=true;m.className="msg";m.textContent="שומר...";
+    fetch("/api/schedule.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({course:scCourse,events:ev})})
+      .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);scSaved=j.events;scRows=j.events.map(e=>({...e}));scDraw();m.className="msg";m.textContent=`נשמר. הלוח של ${SCN[scCourse]} עודכן באתר.`})
+      .catch(()=>{scState();m.className="msg err";m.textContent="השמירה נכשלה. בדוק שהתאריכים תקינים ונסה שוב."});
+  };
+  window.addEventListener("beforeunload",e=>{if(scSaved&&scDirty()){e.preventDefault();e.returnValue=""}});
+  const TABS=[["tabUsers","pUsers",""],["tabViews","pViews","views"],["tabSc","pSc","schedule"],["tabNy","pNy","class"]];
   function showTab(i,focus){
     TABS.forEach(([t,p],j)=>{const on=i===j;$(t).setAttribute("aria-selected",on);$(t).tabIndex=on?0:-1;$(p).hidden=!on});
     if(focus)$(TABS[i][0]).focus();
@@ -403,8 +486,8 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   TABS.forEach(([t],i)=>{$(t).onclick=()=>showTab(i);$(t).onkeydown=e=>{
     const k={ArrowLeft:1,ArrowRight:-1,Home:"first",End:"last"}[e.key];if(k===undefined)return;e.preventDefault();
     showTab(k==="first"?0:k==="last"?TABS.length-1:(i+k+TABS.length)%TABS.length,true)}});
-  showTab(location.hash==="#views"?1:location.hash==="#class"?2:0);
-  loadNy();
+  showTab(Math.max(0,TABS.findIndex(t=>t[2]&&location.hash==="#"+t[2])));
+  loadNy();scLoad("branch");
   $("addForm").onsubmit=e=>{
     e.preventDefault();
     const em=$("addEmail").value.trim().toLowerCase(),m=$("addMsg");
