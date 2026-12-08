@@ -2,7 +2,7 @@
    Model: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan; simplified for the web.
    The packed model (anatomy3d.bin) holds the right side and the midline; the left side is mirrored here. */
 import { WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, BufferGeometry, BufferAttribute,
-  MeshStandardMaterial, Mesh, Group, Raycaster, Vector2, Vector3, Box3, Color } from "three";
+  MeshStandardMaterial, Mesh, Group, Raycaster, Vector2, Vector3, Box3, Color, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 const C = {
@@ -12,6 +12,20 @@ const C = {
 };
 const BONES_AX = new Set(["skull", "spineC", "spineT", "spineL", "sacrum", "coccyx", "sternum", "ribsTrue", "ribsFalse", "ribsFloat"]);
 
+/* Marker pictures: lm = filled dot (landmark on a bone), jt = dashed ring (joint); one texture per state. */
+const MK = { normal: ["#ffffff", "#2563EB"], on: ["#2563EB", "#ffffff"], ok: ["#059669", "#ffffff"], bad: ["#DC2626", "#ffffff"] };
+const texCache = {};
+function mkTex(kind, state) {
+  const key = kind + state; if (texCache[key]) return texCache[key];
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), col = MK[state];
+  g.lineWidth = 14;
+  if (kind === "lm") { g.beginPath(); g.arc(64, 64, 40, 0, Math.PI * 2); g.fillStyle = col[0]; g.fill(); g.strokeStyle = col[1]; g.stroke(); }
+  else {
+    g.beginPath(); g.arc(64, 64, 46, 0, Math.PI * 2); g.fillStyle = state === "normal" ? "rgba(14,165,233,.28)" : col[0]; g.fill();
+    g.setLineDash(state === "normal" ? [20, 9] : []); g.strokeStyle = state === "normal" ? "#0284C7" : col[1]; g.stroke();
+  }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return (texCache[key] = t);
+}
 function parse(buf) {
   const dv = new DataView(buf), jl = dv.getUint32(0, true);
   const man = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, jl)));
@@ -27,6 +41,7 @@ function parse(buf) {
     }
     out.push({ id: p.id, mirror: !!p.m, pos, idx });
   }
+  out.marks = (man.marks || []).map((m) => ({ id: m.id, k: m.k, s: m.s || 1, p: m.p.map((q) => [q[0] - man.x0, q[2], -q[1]]) }));
   return out;
 }
 function geom(pos, idx, mirror) {
@@ -54,6 +69,7 @@ export function create(el, opts) {
   controls.enableDamping = true; controls.dampingFactor = 0.12; controls.rotateSpeed = 0.8; controls.screenSpacePanning = true;
   const root = new Group(); scene.add(root);
   const byId = {}; const all = [];
+  const marks = []; let showMarks = false;
   let sys = "bone", layer = 1, st = {}, groups = false, raf = 0, center = new Vector3(), dist = 3000;
 
   function render() { raf = 0; controls.update(); renderer.render(scene, camera); }
@@ -90,6 +106,11 @@ export function create(el, opts) {
       mat.opacity = op; mat.depthWrite = !tr;
       m.renderOrder = tr ? 2 : 0;
     }
+    for (const s of marks) {
+      const id = s.userData.id; s.visible = showMarks && sys === "bone"; if (!s.visible) continue;
+      const state = id === st.ok ? "ok" : id === st.bad ? "bad" : id === st.on ? "on" : "normal";
+      if (s.userData.state !== state) { s.material.map = mkTex(s.userData.k, state); s.material.needsUpdate = true; s.userData.state = state; }
+    }
     req();
   }
 
@@ -100,12 +121,15 @@ export function create(el, opts) {
     if (!down) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null; if (moved > 6) return;
     const r = canvas.getBoundingClientRect(); v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(v2, camera);
+    const mh = ray.intersectObjects(marks.filter((s) => s.visible), false);
+    if (mh.length) { if (opts.onPick) opts.onPick(mh[0].object.userData.id, e); return; }
     const hits = ray.intersectObjects(all.filter((m) => m.visible && m.material.opacity > 0.3), false);
     if (opts.onPick) opts.onPick(hits.length ? hits[0].object.userData.id : null, e);
   });
 
   return fetch(opts.url).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((buf) => {
-    for (const p of parse(buf)) {
+    const parsed = parse(buf);
+    for (const p of parsed) {
       const sides = p.mirror ? [false, true] : [false];
       for (const mir of sides) {
         const mesh = new Mesh(geom(p.pos, p.idx, mir), new MeshStandardMaterial({ color: C.bone, roughness: 0.62, metalness: 0 }));
@@ -113,6 +137,11 @@ export function create(el, opts) {
       }
     }
     const box = new Box3().setFromObject(root); box.getCenter(center);
+    for (const m of parsed.marks) for (const q of m.p) {
+      const sp = new Sprite(new SpriteMaterial({ map: mkTex(m.k, "normal"), depthTest: false, transparent: true }));
+      const sz = (m.k === "lm" ? 30 : 42) * Math.sqrt(m.s); sp.scale.set(sz, sz, 1); sp.position.set(q[0], q[1], q[2]); sp.renderOrder = 10; sp.visible = false;
+      sp.userData = { id: m.id, k: m.k, state: "normal" }; scene.add(sp); marks.push(sp); (byId[m.id] = byId[m.id] || []).push(sp);
+    }
     const h = box.max.y - box.min.y; dist = (h / 2) / Math.tan((camera.fov * Math.PI / 180) / 2) * 1.12;
     camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
     controls.minDistance = dist * 0.15; controls.maxDistance = dist * 2.2;
@@ -121,15 +150,17 @@ export function create(el, opts) {
       setSys(s) { sys = s; paint(); },
       setLayer(l) { layer = l; paint(); },
       setGroups(g) { groups = g; paint(); },
+      setMarks(on) { showMarks = on; paint(); },
       setState(s) { st = s || {}; paint(); },
       view,
       has(id) { return !!byId[id]; },
       /* turn the model so the part faces the viewer (used when it is picked from the list) */
       face(id) {
-        const ms = byId[id]; if (!ms) return; const b = new Box3(); ms.forEach((m) => b.expandByObject(m));
+        const ms = byId[id]; if (!ms || ms[0].isSprite) return;   /* markers are drawn on top, so no need to turn */
+        const b = new Box3(); ms.forEach((m) => b.expandByObject(m));
         const c = new Vector3(); b.getCenter(c);
         const fromFront = camera.position.z > center.z;
-        if (c.z < center.z - 12 && fromFront) view("back"); else if (c.z > center.z + 12 && !fromFront) view("front");
+        if (c.z < center.z - 35 && fromFront) view("back"); else if (c.z > center.z + 10 && !fromFront) view("front");
       },
       screen(id) {   /* where to put the name bubble */
         const ms = byId[id]; if (!ms) return null; const b = new Box3(); ms.forEach((m) => b.expandByObject(m));
