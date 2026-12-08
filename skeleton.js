@@ -216,7 +216,7 @@
   };
   var MORDER = Object.keys(MU);
   /* The 3D view lives in /3d/: skeleton3d.js (three.js + viewer) and anatomy3d.bin (BodyParts3D, simplified). */
-  var D3 = "/3d/", D3V = "1";
+  var D3 = "/3d/", D3V = "2";
   /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */
   function lt(t){ return t.replace(/([A-Za-z][A-Za-z0-9 .\-–]*[A-Za-z0-9])/g, '<bdi dir="ltr">$1</bdi>'); }
 
@@ -378,7 +378,7 @@
     + ".sk-chip.mk{background:color-mix(in srgb,#0EA5E9 14%,transparent);color:#0369A1}"
     + ".sk .bone-only .sk-bone.par path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk .bone-only .sk-bone.par rect,.sk .bone-only .sk-bone.par ellipse:not(.sk-hole){fill:color-mix(in srgb,var(--accent) 30%,var(--skf));stroke:var(--accent)}.sk .bone-only .sk-bone.par .sk-line:not(.sk-lhit){stroke:color-mix(in srgb,var(--accent) 55%,var(--skl))!important}"
     + ".sk-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.sk-top .sk-sys{margin-bottom:0}"
-    + ".sk3d-stage{display:none!important;padding:0!important;overflow:hidden}.sk.d3 .sk3d-stage{display:block!important}.sk.d3 .sk-grid,.sk.d3 .mu-stage,.sk.d3 [data-lm],.sk.d3 .view-seg{display:none!important}"
+    + ".sk3d-stage{display:none!important;padding:0!important;overflow:hidden}.sk.d3 .sk3d-stage{display:block!important}.sk.d3 .sk-grid,.sk.d3 .mu-stage,.sk.d3 .view-seg{display:none!important}"
     + ".sk3d-view{height:min(74vh,700px);min-height:420px}@media (max-width:520px){.sk3d-view{height:62vh;min-height:380px}}.sk3d-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.sk3d-canvas:active{cursor:grabbing}"
     + ".sk3d-bar{position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:6px;z-index:2}.sk3d-bar button{font:700 13px var(--body);min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);cursor:pointer}"
     + ".sk3d-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--muted);font-weight:700}.sk3d-msg[hidden]{display:none}"
@@ -455,7 +455,7 @@
     /* The next quiz question comes after a pause; switching mode or system cancels it. */
     function later(ms){ clearTimeout(timer); timer = setTimeout(newQ, ms); }
     function S(){ return sys === "mus" ? MU : B; }
-    function deck(){ return sys === "mus" ? MORDER : root.classList.contains("lm") && !d3 ? ORDER.concat(LMORDER) : ORDER; }
+    function deck(){ return sys === "mus" ? MORDER : root.classList.contains("lm") ? ORDER.concat(LMORDER) : ORDER; }
     function nm(id){ return sys === "mus" ? MU[id].he : B[id].pr; }
 
     /* ----- highlighting ----- */
@@ -580,7 +580,6 @@
     function setDim(on){
       d3 = on; root.classList.toggle("d3", on); tips.forEach(function(t){ t.classList.remove("show"); });
       root.querySelectorAll("[data-dim]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.dim === (on ? "3" : "2"))); });
-      if (on && root.classList.contains("lm")) { root.classList.remove("lm"); var lb = root.querySelector("[data-lm]"); if (lb) lb.setAttribute("aria-pressed", "false"); if (mode === "quiz") start(); }
       if (mode === "quiz" && quiz && quiz.target) panel.innerHTML = question();
       if (on && !v3) load3d();
       if (v3) { v3.resize(); sync(); if (on && (st3.on || st3.ok)) v3.face(st3.on || st3.ok); }
@@ -596,7 +595,7 @@
             pick(id, ev);
           } });
       }).then(function(v){
-        v3 = v; msg3.hidden = true; v3.setSys(sys); v3.setLayer(layer); v3.setGroups(root.classList.contains("groups")); sync();
+        v3 = v; msg3.hidden = true; v3.setSys(sys); v3.setLayer(layer); v3.setGroups(root.classList.contains("groups")); v3.setMarks(root.classList.contains("lm")); sync();
         if (st3.on || st3.ok) v3.face(st3.on || st3.ok);
       }).catch(function(err){
         loading3 = false; if (window.console) console.warn("[skeleton 3D]", err);
@@ -621,7 +620,7 @@
       if ((el = c("[data-view]"))) { setView(el.dataset.view); return; }
       if ((el = c("[data-layer]"))) { setLayer(+el.dataset.layer); return; }
       if ((el = c("[data-qt]"))) { qt = el.dataset.qt; root.querySelectorAll("[data-qt]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === el)); }); if (mode === "quiz") start(); return; }
-      if ((el = c("[data-lm]"))) { var lm = root.classList.toggle("lm"); el.setAttribute("aria-pressed", String(lm)); if (mode === "quiz") start(); else if (lm) panel.innerHTML = LMHELP; else start(); return; }
+      if ((el = c("[data-lm]"))) { var lm = root.classList.toggle("lm"); el.setAttribute("aria-pressed", String(lm)); if (v3) v3.setMarks(lm); if (mode === "quiz") start(); else if (lm) panel.innerHTML = LMHELP; else start(); return; }
       if ((el = c("[data-groups]"))) { var on = root.classList.toggle("groups"); el.setAttribute("aria-pressed", String(on)); if (v3) v3.setGroups(on); return; }
       if (c("[data-again]") && quiz) { quiz.right = 0; quiz.asked = 0; quiz.deck = null; deal(); newQ(); return; }
       if (c("[data-skip]") && quiz && quiz.target) { quiz.asked++; var t = quiz.target; showAnswer(); quiz.target = null;
