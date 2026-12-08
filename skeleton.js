@@ -38,13 +38,13 @@
   /* Landmarks on bones (filled dot, drawn on the person's right) and shoulder joints (ring, drawn on the person's left).
      They live in B so the explore/quiz code treats them like bones; they show only when "נקודות ומפרקים" is on. */
   var LMG = "נקודת ציון על עצם", JTG = "מפרק";
-  B.acromion = {pr:"אקרומיון (Acromion)", la:"Acromion", en:"Acromion", g:LMG, mk:"lm", fact:"זיז בקצה העליון-החיצוני של השכמה, בהמשך ה-spine שלה. מתחבר לקצה החיצוני של עצם הבריח במפרק האקרומיו-קלביקולרי. ממנו יוצא החלק האמצעי של הדלתא, ובו נאחז הטרפז."};
-  B.glenoid = {pr:"גלנואיד (Glenoid)", la:"Cavitas glenoidalis", en:"Glenoid", g:LMG, mk:"lm", fact:"השקע הרדוד בשכמה שבו יושב ראש עצם הזרוע. יחד הם יוצרים את המפרק הגלנו-הומרלי. מהחלק העליון שלו יוצא הראש הארוך של הדו-ראשי, ומהחלק התחתון הראש הארוך של התלת-ראשי."};
-  B.latCond = {pr:"קונדיל לטרלי של השוקה (Lateral condyle)", la:"Condylus lateralis tibiae", en:"Lateral condyle", g:LMG, mk:"lm", fact:"הבליטה החיצונית בראש עצם השוקה, מתחת לברך. ממנה יוצא השוקי הקדמי, ומתחתיה נאחזת ה-iliotibial band (של מותח הפאציה). בצד הפנימי יש medial condyle, ומתחתיו נאחז החייט. גם לעצם הירך יש שני condyles בקצה התחתון, ומהם יוצא הסובך."};
-  B.jGH = {pr:"מפרק גלנו-הומרלי (Glenohumeral)", la:"Articulatio humeri", en:"Glenohumeral joint", g:JTG, mk:"jt", fact:"מפרק הכתף העיקרי: בין שקע הגלנואיד בשכמה לראש עצם הזרוע. אחד מארבעת המפרקים של הכתף."};
-  B.jAC = {pr:"מפרק אקרומיו-קלביקולרי (Acromioclavicular)", la:"Articulatio acromioclavicularis", en:"Acromioclavicular joint", g:JTG, mk:"jt", fact:"בין זיז האקרומיון בשכמה לקצה החיצוני של עצם הבריח. מיוצב בקפסולה נוקשה וברצועות חזקות."};
-  B.jSC = {pr:"מפרק סטרנו-קלביקולרי (Sternoclavicular)", la:"Articulatio sternoclavicularis", en:"Sternoclavicular joint", g:JTG, mk:"jt", fact:"בין הקצה הפנימי של עצם הבריח לעצם החזה. שותף לנשיאת העומסים על הגפה, ודרכו הגפה העליונה מתחברת לשלד הציר."};
-  B.jST = {pr:"מפרק סקפולו-תורקלי (Scapulothoracic)", en:"Scapulothoracic joint", g:JTG, mk:"jt", fact:"לא מפרק אמיתי, אלא המגע בין השכמה לצלעות (בית החזה). תורם כשליש מטווח התנועה של הכתף. השרירים שמניעים את השכמה, כמו המשונן הקדמי, הרומבואידים והטרפז, פועלים כאן."};
+  B.acromion = {ofTxt:"חלק מהשכמה", of:["scapula"], pr:"אקרומיון (Acromion)", la:"Acromion", en:"Acromion", g:LMG, mk:"lm", fact:"זיז בקצה העליון-החיצוני של השכמה, בהמשך ה-spine שלה. מתחבר לקצה החיצוני של עצם הבריח במפרק האקרומיו-קלביקולרי. ממנו יוצא החלק האמצעי של הדלתא, ובו נאחז הטרפז."};
+  B.glenoid = {ofTxt:"חלק מהשכמה", of:["scapula"], pr:"גלנואיד (Glenoid)", la:"Cavitas glenoidalis", en:"Glenoid", g:LMG, mk:"lm", fact:"השקע הרדוד בשכמה שבו יושב ראש עצם הזרוע. יחד הם יוצרים את המפרק הגלנו-הומרלי. מהחלק העליון שלו יוצא הראש הארוך של הדו-ראשי, ומהחלק התחתון הראש הארוך של התלת-ראשי."};
+  B.latCond = {ofTxt:"חלק מעצם השוקה", of:["tibia"], pr:"קונדיל לטרלי של השוקה (Lateral condyle)", la:"Condylus lateralis tibiae", en:"Lateral condyle", g:LMG, mk:"lm", fact:"הבליטה החיצונית בראש עצם השוקה, מתחת לברך. ממנה יוצא השוקי הקדמי, ומתחתיה נאחזת ה-iliotibial band (של מותח הפאציה). בצד הפנימי יש medial condyle, ומתחתיו נאחז החייט. גם לעצם הירך יש שני condyles בקצה התחתון, ומהם יוצא הסובך."};
+  B.jGH = {ofTxt:"בין השכמה לעצם הזרוע", of:["scapula","humerus"], pr:"מפרק גלנו-הומרלי (Glenohumeral)", la:"Articulatio humeri", en:"Glenohumeral joint", g:JTG, mk:"jt", fact:"מפרק הכתף העיקרי: בין שקע הגלנואיד בשכמה לראש עצם הזרוע. אחד מארבעת המפרקים של הכתף."};
+  B.jAC = {ofTxt:"בין השכמה (האקרומיון) לעצם הבריח", of:["scapula","clavicle"], pr:"מפרק אקרומיו-קלביקולרי (Acromioclavicular)", la:"Articulatio acromioclavicularis", en:"Acromioclavicular joint", g:JTG, mk:"jt", fact:"בין זיז האקרומיון בשכמה לקצה החיצוני של עצם הבריח. מיוצב בקפסולה נוקשה וברצועות חזקות."};
+  B.jSC = {ofTxt:"בין עצם הבריח לעצם החזה", of:["clavicle","sternum"], pr:"מפרק סטרנו-קלביקולרי (Sternoclavicular)", la:"Articulatio sternoclavicularis", en:"Sternoclavicular joint", g:JTG, mk:"jt", fact:"בין הקצה הפנימי של עצם הבריח לעצם החזה. שותף לנשיאת העומסים על הגפה, ודרכו הגפה העליונה מתחברת לשלד הציר."};
+  B.jST = {ofTxt:"בין השכמה לצלעות", of:["scapula","ribsTrue","ribsFalse"], pr:"מפרק סקפולו-תורקלי (Scapulothoracic)", en:"Scapulothoracic joint", g:JTG, mk:"jt", fact:"לא מפרק אמיתי, אלא המגע בין השכמה לצלעות (בית החזה). תורם כשליש מטווח התנועה של הכתף. השרירים שמניעים את השכמה, כמו המשונן הקדמי, הרומבואידים והטרפז, פועלים כאן."};
   var LMORDER = ["acromion","glenoid","latCond","jGH","jAC","jSC","jST"];
   var ORDER = ["skull","spineC","clavicle","scapula","sternum","ribsTrue","ribsFalse","ribsFloat","spineT","humerus","radius","ulna","carpals","metacarpals","handPhal","spineL","ilium","ischium","pubis","sacrum","coccyx","femur","patella","tibia","fibula","tarsals","metatarsals","footPhal"];
 
@@ -369,6 +369,7 @@
     + ".sk svg .sk-mark .h{fill:transparent;stroke:none}.sk svg .sk-mark:hover .m{stroke-width:2.6}"
     + ".sk svg .sk-mark.on .m{fill:var(--accent);stroke:#fff}.sk svg .sk-mark.ok .m{fill:#059669;stroke:#fff;stroke-dasharray:none}.sk svg .sk-mark.bad .m{fill:#DC2626;stroke:#fff;stroke-dasharray:none}"
     + ".sk-chip.mk{background:color-mix(in srgb,#0EA5E9 14%,transparent);color:#0369A1}"
+    + ".sk .bone-only .sk-bone.par path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk .bone-only .sk-bone.par rect,.sk .bone-only .sk-bone.par ellipse:not(.sk-hole){fill:color-mix(in srgb,var(--accent) 30%,var(--skf));stroke:var(--accent)}.sk .bone-only .sk-bone.par .sk-line:not(.sk-lhit){stroke:color-mix(in srgb,var(--accent) 55%,var(--skl))!important}"
     + "@media (max-width:520px){.sk-grid{grid-template-columns:minmax(0,1fr) 118px}.sk-panel h4{font-size:20px}}";
 
   /* ---------- reading names aloud (Web Speech API) ---------- */
@@ -441,7 +442,12 @@
       root.querySelectorAll(sel + "." + cls).forEach(function(e){ e.classList.remove(cls); });
       if (id) root.querySelectorAll(sel + "[" + key + '="' + id + '"]').forEach(function(e){ e.classList.add(cls); });
     }
-    function clearAll(){ ["on","ok","bad"].forEach(function(c){ mark(null, c); }); attach(null); tips.forEach(function(t){ t.classList.remove("show"); }); }
+    /* A landmark or joint lights up the bone(s) it belongs to. */
+    function parts(id){
+      root.querySelectorAll(".bone-only .sk-bone.par").forEach(function(e){ e.classList.remove("par"); });
+      if (id && B[id] && B[id].of) B[id].of.forEach(function(b){ root.querySelectorAll('.bone-only .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("par"); }); });
+    }
+    function clearAll(){ ["on","ok","bad"].forEach(function(c){ mark(null, c); }); attach(null); parts(null); tips.forEach(function(t){ t.classList.remove("show"); }); }
     /* Light up the origin (blue) and insertion (orange) bones of a muscle; the other muscles fade. */
     function attach(id){
       root.querySelectorAll(".mu-svg .sk-bone.mo,.mu-svg .sk-bone.mi").forEach(function(e){ e.classList.remove("mo", "mi"); });
@@ -471,7 +477,7 @@
       }
       var b = B[id];
       return '<h4 class="la-main"><span>' + b.pr + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en">' + (b.la ? 'בלטינית: <bdi lang="la">' + b.la + '</bdi>' : 'באנגלית: <bdi lang="en">' + b.en + '</bdi>') + '</span></div><div class="sk-chips"><span class="sk-chip ' + (b.g === AP ? "ap" : b.mk ? "mk" : "") + '">' + b.g + '</span>'
-        + (b.n ? '<span class="sk-chip">' + b.n + '</span>' : '') + '</div><p>' + b.fact + '</p>';
+        + (b.n ? '<span class="sk-chip">' + b.n + '</span>' : '') + (b.ofTxt ? '<span class="sk-chip">' + b.ofTxt + '</span>' : '') + '</div><p>' + b.fact + '</p>';
     }
     function showTip(id, ev){
       var stage = stages[sys === "mus" ? 1 : 0], tip = tips[sys === "mus" ? 1 : 0], r = stage.getBoundingClientRect(), x, y;
@@ -482,7 +488,7 @@
       tip.style.left = Math.max(90, Math.min(r.width - 90, x)) + "px"; tip.style.top = Math.max(34, y) + "px"; tip.classList.add("show");
     }
     function explore(id, ev){
-      if (sys === "mus") { reveal(id); attach(id); }
+      if (sys === "mus") { reveal(id); attach(id); } else parts(id);
       mark(id, "on"); panel.innerHTML = info(id); showTip(id, ev);
       root.querySelectorAll(".sk-list button").forEach(function(b){ b.classList.toggle("on", (b.dataset.pick || b.dataset.mpick) === id); });
     }
@@ -513,12 +519,12 @@
       quiz.target = quiz.deck.pop(); quiz.last = quiz.target; quiz.tries = 0;
       panel.innerHTML = question();
     }
-    function showAnswer(){ if (sys === "mus") { reveal(quiz.target); attach(quiz.target); } mark(quiz.target, "ok"); }
+    function showAnswer(){ if (sys === "mus") { reveal(quiz.target); attach(quiz.target); } else parts(quiz.target); mark(quiz.target, "ok"); }
     function answer(id, ev){
       if (!quiz.target) return;
       if (id === quiz.target) {
         if (quiz.tries === 0) quiz.right++; quiz.asked++;
-        mark(null, "bad"); mark(id, "ok"); if (sys === "mus") attach(id); showTip(id, ev);
+        mark(null, "bad"); mark(id, "ok"); if (sys === "mus") attach(id); else parts(id); showTip(id, ev);
         panel.innerHTML = '<p class="sk-q">✅ נכון!</p>' + info(id) + score();
         quiz.target = null; later(sys === "mus" ? 3600 : 2300);
       } else {
