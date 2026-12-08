@@ -274,7 +274,7 @@ td.lo{font-weight:700;color:var(--bad)}
 .tl-eg{font-size:14px;color:var(--muted);margin-top:4px}
 @media (max-width:560px){.tl-i{grid-template-columns:1fr}}
 table.nw{min-width:0}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261204b" defer></script><script src="/sync.js?v=20261204a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261208a" defer></script><script src="/sync.js?v=20261204a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head>
 <body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/enrichment/">העשרה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">תזונה לרצים</span></nav>

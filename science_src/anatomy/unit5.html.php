@@ -301,7 +301,7 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .dr-wl{margin:10px 0;line-height:1.9}.dr-wl a{color:var(--accent);font-weight:600}
 .dr-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 @media (max-width:520px){.drill{padding:14px 12px}.dr-cb{grid-template-columns:80px 1fr}.dr-name{font-size:21px}}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261204b" defer></script><script src="/sync.js?v=20261204a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261208a" defer></script><script src="/sync.js?v=20261204a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידה 5</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>07/12/2026</bdi></div>
@@ -539,6 +539,7 @@ html:()=>`
 <div class="block"><h3>איך לומדים את היחידה</h3>
 <p>היחידה היא סקירה של השרירים המרכזיים בגוף. לכל שריר כדאי לזכור ארבעה דברים: <b>איפה הוא נמצא</b>, מאיפה הוא <b>יוצא</b> (מוצא), איפה הוא <b>נאחז</b> (אחיזה), ו<b>מה הוא עושה</b> (פעולה). את התנועות עצמן (כפיפה, פשיטה, קירוב, הרחקה וכו') למדנו ב<a href="/science/anatomy/unit3/" style="color:var(--accent)">יחידות 2–3</a>.</p>
 <p>בסוף היחידה יש <b>תרגיל זיהוי</b>: מזהים שריר לפי תמונה, לפי פעולה או לפי המוצא והאחיזה.</p></div>
+<div class="block"><h3>💪 סימולטור שלד ושרירים</h3><p>רוצים לתרגל? ב<a href="/science/anatomy/skeleton/" style="color:var(--accent);font-weight:700">סימולטור</a> בוחרים "שרירים", לוחצים על שריר ורואים את המוצא, האחיזה והפעולה שלו, והעצמות שהוא מחובר אליהן נצבעות. יש גם מבחן: מוצאים שריר לפי השם שלו או לפי התיאור שלו.</p></div>
 
 <div class="block"><h3>מושגי ייחוס לעמידה אנטומית</h3>
 <p>כל המושגים מתארים מיקום <b>יחסי</b>: מבנה אחד ביחס למבנה אחר, כשהגוף בעמידה אנטומית.</p>
