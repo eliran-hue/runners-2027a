@@ -2,9 +2,16 @@
 declare(strict_types=1);
 require __DIR__ . '/_helpers.php';
 
-/* רשימת המשתמשים לעמוד הניהול: מייל, תאריכים, פרקים שהושלמו, וגישה לקורס המדעי. */
+/* רשימת המשתמשים לעמוד הניהול: מייל, תאריכים, פרקים שהושלמו, וגישה לקורס המדעי.
+   last_login_at = מתי התחבר בקוד מהמייל; last_seen_at / last_seen_path = הכניסה האחרונה שלו לעמוד באתר (מתוך page_views). */
 require_admin();
 ensure_schema();
+ensure_views_table(get_pdo());
+$seen = [];
+foreach (get_pdo()->query('SELECT pv.user_id, pv.path, pv.created_at FROM page_views pv
+    JOIN (SELECT user_id, MAX(id) AS mid FROM page_views WHERE user_id IS NOT NULL GROUP BY user_id) m ON m.mid = pv.id')->fetchAll() as $v) {
+    $seen[(int)$v['user_id']] = $v;
+}
 $rows = get_pdo()->query('SELECT u.id, u.email, u.display_name, u.created_at, u.last_login_at, u.science_access, u.branch_access, u.requested_course, p.data, p.updated_at
     FROM users u LEFT JOIN progress p ON p.user_id = u.id ORDER BY u.created_at DESC')->fetchAll();
 
@@ -29,6 +36,8 @@ foreach ($rows as $r) {
         'name' => $r['display_name'] ?? null,
         'created_at' => $r['created_at'],
         'last_login_at' => $r['last_login_at'],
+        'last_seen_at' => $seen[(int)$r['id']]['created_at'] ?? null,
+        'last_seen_path' => $seen[(int)$r['id']]['path'] ?? null,
         'progress_at' => $r['updated_at'],
         'done' => (object)$done,
         'branch' => has_branch($u),
