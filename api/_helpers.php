@@ -133,6 +133,34 @@ function ensure_views_table(PDO $pdo): void {
     }
 }
 
+/** Login history: one row per code login, the newest 50 kept per user (record_login()).
+    Created on first use; users who logged in before it existed get their last login copied in once. */
+function ensure_logins_table(PDO $pdo): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try { $pdo->query('SELECT 1 FROM logins LIMIT 1'); return; } catch (PDOException $e) {}
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS logins (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INT NOT NULL, created_at DATETIME NOT NULL)');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS lg_user ON logins (user_id)');
+    } else {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS logins (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            created_at DATETIME NOT NULL,
+            INDEX lg_user (user_id, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    $pdo->exec('INSERT INTO logins (user_id, created_at) SELECT id, last_login_at FROM users WHERE last_login_at IS NOT NULL');
+}
+
+function record_login(PDO $pdo, int $userId, string $at): void {
+    ensure_logins_table($pdo);
+    $pdo->prepare('INSERT INTO logins (user_id, created_at) VALUES (?, ?)')->execute([$userId, $at]);
+    $pdo->prepare('DELETE FROM logins WHERE user_id = ? AND id NOT IN (SELECT id FROM (SELECT id FROM logins WHERE user_id = ? ORDER BY id DESC LIMIT 50) t)')
+        ->execute([$userId, $userId]);
+}
+
 /** Admins come from config.php ('admin_emails'); this is the fallback. */
 function admin_emails(): array {
     $list = config()['admin_emails'] ?? ['eliranh84@gmail.com'];

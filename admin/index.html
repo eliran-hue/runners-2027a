@@ -42,6 +42,7 @@ td.num{color:var(--ink)}
 .del:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 td.act .pp{font-size:12px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.act .lg{font-size:11.5px;color:var(--muted)}.hl li.lgi{color:var(--ink)}
 .hist{font:600 12px var(--body);margin-top:3px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
 .histrow td{background:var(--bg)}.hl{font-size:13.5px}.hl small{color:var(--muted)}.hl ol{margin:8px 0 0;padding-inline-start:22px;columns:2 320px;column-gap:28px}.hl li{margin:2px 0;break-inside:avoid}.hl .pp{font-size:11.5px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
 .rst{font:600 12px var(--body);margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
@@ -197,7 +198,7 @@ td .sw + .sp{margin-top:4px}
     </div>
     <div class="tools-row"><input id="q" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש לפי שם או מייל"><span class="count" id="shown" style="color:var(--muted);font-size:14px"></span></div>
     <div class="tbl"><table>
-      <thead id="uHead"><tr><th data-sort="name"><button type="button" class="srt">שם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="email"><button type="button" class="srt">מייל<span class="ar" aria-hidden="true"></span></button></th><th data-sort="created"><button type="button" class="srt">נרשם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="login" title="מתי התחבר/ה בפעם האחרונה עם קוד מהמייל"><button type="button" class="srt">התחברות אחרונה<span class="ar" aria-hidden="true"></span></button></th><th data-sort="seen" title="הכניסה האחרונה לעמוד כלשהו באתר, ובאיזה עמוד"><button type="button" class="srt">פעילות אחרונה<span class="ar" aria-hidden="true"></span></button></th><th data-sort="branch"><button type="button" class="srt">קורס ענפי<span class="ar" aria-hidden="true"></span></button></th><th data-sort="science"><button type="button" class="srt">קורס מדעי<span class="ar" aria-hidden="true"></span></button></th><th><span class="sr">פעולות</span></th></tr></thead>
+      <thead id="uHead"><tr><th data-sort="name"><button type="button" class="srt">שם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="email"><button type="button" class="srt">מייל<span class="ar" aria-hidden="true"></span></button></th><th data-sort="created"><button type="button" class="srt">נרשם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="seen" title="הפעולה האחרונה באתר: כניסה לעמוד (ואיזה) או התחברות עם קוד מהמייל"><button type="button" class="srt">פעילות אחרונה<span class="ar" aria-hidden="true"></span></button></th><th data-sort="branch"><button type="button" class="srt">קורס ענפי<span class="ar" aria-hidden="true"></span></button></th><th data-sort="science"><button type="button" class="srt">קורס מדעי<span class="ar" aria-hidden="true"></span></button></th><th><span class="sr">פעולות</span></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     </section>
@@ -284,8 +285,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     name:u=>u.name||null,
     email:u=>u.email,
     created:u=>u.created_at||null,
-    login:u=>u.last_login_at||null,
-    seen:u=>u.last_seen_at||null,
+    seen:u=>actAt(u),
     branch:u=>(u.admin||u.branch?1e4:0)+brDone(u),
     science:u=>(u.admin||u.science?1e4:0)+sciDone(u)
   };
@@ -328,7 +328,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       const c=bt.dataset.c;bt.closest(".acts").querySelectorAll("button").forEach(x=>x.disabled=true);
       setAccess(bt.dataset.ap,{branch:c!=="science",science:c!=="branch"}).catch(()=>{say("האישור נכשל. נסה שוב.");render()});
     });
-    $("sWeek").textContent=users.filter(u=>{const t=u.last_seen_at||u.last_login_at;return t&&new Date(t.replace(" ","T"))>week}).length;
+    $("sWeek").textContent=users.filter(u=>{const t=actAt(u);return t&&new Date(t.replace(" ","T"))>week}).length;
     $("shown").textContent=q?`מוצגים ${list.length} מתוך ${users.length}`:"";
     $("rows").innerHTML=list.length?list.map((u,i)=>{
       const b=brDone(u);
@@ -336,13 +336,13 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       const sd=sciDone(u);
       const sTitle=SCI_TOPICS.map(t=>`${t[0]}: ${u.done[t[1]]||0} מתוך ${t[2]}`).join(" · ");
       return `<tr><td class="nmc"><span class="nmv">${u.name?esc(u.name):'<span class="none">—</span>'}</span><button class="ed" type="button" data-name="${esc(u.email)}" aria-label="עריכת השם של ${esc(u.email)}" title="עריכת שם">✎</button></td><td class="em">${esc(u.email)}${u.admin?'<span class="tag">מנהל</span>':""}${wait?'<span class="tag wait">ממתין לאישור</span>':""}${pending?'<span class="tag">טרם התחבר</span>':""}</td>
-        <td class="dt">${fmt(u.created_at)}</td><td class="dt">${fmt(u.last_login_at)}</td>
-        <td class="dt act">${u.last_seen_at?`${fmt(u.last_seen_at)}<div class="pp" title="${esc(u.last_seen_path)}">${esc(pname(u.last_seen_path))}</div><button class="hist" type="button" data-hist="${esc(u.email)}" aria-expanded="${histOpen===u.email}">${histOpen===u.email?"הסתרה":"היסטוריה"}</button>`:'<span class="none">—</span>'}</td>
+        <td class="dt">${fmt(u.created_at)}</td>
+        <td class="dt act">${actAt(u)?`${fmt(actAt(u))}<div class="pp"${actIsLogin(u)?"":` title="${esc(u.last_seen_path)}"`}>${actIsLogin(u)?"🔑 התחברות":esc(pname(u.last_seen_path))}</div>${u.last_login_at&&!actIsLogin(u)?`<div class="lg">התחברות: ${fmt(u.last_login_at)}</div>`:""}<button class="hist" type="button" data-hist="${esc(u.email)}" aria-expanded="${histOpen===u.email}">${histOpen===u.email?"הסתרה":"היסטוריה"}</button>`:'<span class="none">—</span>'}</td>
         <td><label class="sw"><input type="checkbox" data-email="${esc(u.email)}" data-k="branch" ${u.branch?"checked":""} ${u.admin?"disabled":""} aria-label="גישה לקורס הענפי עבור ${esc(u.email)}"><span></span><em>${u.admin?"תמיד":u.branch?"מאושר":"חסום"}</em></label>
           <div class="sp num">${b} / ${BRANCH_TOTAL} פרקים${u.progress_at?` <button class="rst" type="button" data-reset="${esc(u.email)}">איפוס</button>`:""}</div></td>
         <td><label class="sw"><input type="checkbox" data-email="${esc(u.email)}" data-k="science" ${u.science?"checked":""} ${u.admin?"disabled":""} aria-label="גישה לקורס המדעי עבור ${esc(u.email)}"><span></span><em>${u.admin?"תמיד":u.science?"מאושר":"חסום"}</em></label>${(u.science||sd)?`<div class="sp" title="${sTitle}">${sd} / ${SCI_TOTAL} פרקים</div>`:""}</td>
         <td>${u.admin?"":`<button class="del" type="button" data-del="${esc(u.email)}" aria-label="מחיקת ${esc(u.email)}">מחיקה</button>`}</td></tr>`}).join("")
-      :`<tr><td colspan="8" class="empty">${q?"אין תוצאות לחיפוש הזה.":"עוד אין משתמשים רשומים."}</td></tr>`;
+      :`<tr><td colspan="7" class="empty">${q?"אין תוצאות לחיפוש הזה.":"עוד אין משתמשים רשומים."}</td></tr>`;
     $("rows").querySelectorAll("input[type=checkbox]").forEach(cb=>cb.onchange=()=>setAccess(cb.dataset.email,{[cb.dataset.k]:cb.checked},cb).catch(()=>say("השמירה נכשלה. נסה שוב.")));
     $("rows").querySelectorAll("[data-name]").forEach(bt=>bt.onclick=()=>editName(bt));
     $("rows").querySelectorAll("[data-hist]").forEach(bt=>bt.onclick=()=>{histOpen=histOpen===bt.dataset.hist?null:bt.dataset.hist;render()});
@@ -367,11 +367,14 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   /* ---------- פעילות אחרונה: הכניסות האחרונות של משתמש לעמודים (מתוך מונה הכניסות) ---------- */
   let histOpen=null;const HIST={};
   function pname(p){return PAGE_NAMES[p]||p||""}
+  /* הפעולה האחרונה: הכניסה האחרונה לעמוד או ההתחברות האחרונה, המאוחרת מביניהן */
+  function actAt(u){const a=u.last_seen_at||"",b=u.last_login_at||"";return (a>b?a:b)||null}
+  function actIsLogin(u){return !!u.last_login_at&&(!u.last_seen_at||u.last_login_at>u.last_seen_at)}
   function showHist(tr,em){
     const row=document.createElement("tr");row.className="histrow";
-    row.innerHTML=`<td colspan="8"><div class="hl"><b>הכניסות האחרונות לעמודים</b> <small>(עד 50. רענון של אותו עמוד תוך 5 דקות נספר פעם אחת)</small><div class="hlb">טוען...</div></div></td>`;
+    row.innerHTML=`<td colspan="7"><div class="hl"><b>הפעילות האחרונה</b> <small>(עד 50 כניסות לעמודים ועד 50 התחברויות. רענון של אותו עמוד תוך 5 דקות נספר פעם אחת)</small><div class="hlb">טוען...</div></div></td>`;
     tr.after(row);
-    const paint=v=>{row.querySelector(".hlb").innerHTML=v.length?`<ol>${v.map(x=>`<li><span class="dt">${fmt(x.created_at)}</span> · ${esc(pname(x.path))} <span class="pp">${esc(x.path)}</span></li>`).join("")}</ol>`:"עוד אין כניסות רשומות."};
+    const paint=v=>{row.querySelector(".hlb").innerHTML=v.length?`<ol>${v.map(x=>x.type==="login"?`<li class="lgi"><span class="dt">${fmt(x.created_at)}</span> · 🔑 <b>התחברות</b> (קוד מהמייל)</li>`:`<li><span class="dt">${fmt(x.created_at)}</span> · ${esc(pname(x.path))} <span class="pp">${esc(x.path)}</span></li>`).join("")}</ol>`:"עוד אין פעילות רשומה."};
     if(HIST[em]){paint(HIST[em]);return}
     fetch("/api/admin_activity.php?email="+encodeURIComponent(em),{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);HIST[em]=j.views;paint(j.views)})
       .catch(()=>{row.querySelector(".hlb").textContent="הטעינה נכשלה."});
