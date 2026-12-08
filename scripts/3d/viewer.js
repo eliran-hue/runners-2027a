@@ -100,7 +100,7 @@ export function create(el, opts) {
       if (id === st.on) col = isM ? C.onMus : C.onBone;
       if (id === st.ok) col = C.ok;
       if (id === st.bad) col = isM ? C.badMus : C.bad;
-      if (isM && focus) op = (id === st.on || id === st.ok) ? 0.55 : (id === st.bad ? 0.8 : 0.1);
+      if (isM && focus) op = (id === st.on || id === st.ok) ? 0.55 : (id === st.bad ? 0.8 : 0.14);
       const mat = m.material; mat.color.setHex(col);
       const tr = op < 1; if (mat.transparent !== tr) { mat.transparent = tr; mat.needsUpdate = true; }
       mat.opacity = op; mat.depthWrite = !tr;
@@ -123,7 +123,8 @@ export function create(el, opts) {
     ray.setFromCamera(v2, camera);
     const mh = ray.intersectObjects(marks.filter((s) => s.visible), false);
     if (mh.length) { if (opts.onPick) opts.onPick(mh[0].object.userData.id, e); return; }
-    const hits = ray.intersectObjects(all.filter((m) => m.visible && m.material.opacity > 0.3), false);
+    /* faded muscles stay clickable, so another muscle can be picked straight away */
+    const hits = ray.intersectObjects(all.filter((m) => m.visible && (m.material.opacity > 0.3 || muscles.has(m.userData.id))), false);
     if (opts.onPick) opts.onPick(hits.length ? hits[0].object.userData.id : null, e);
   });
 
