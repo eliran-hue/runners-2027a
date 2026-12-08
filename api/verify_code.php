@@ -52,7 +52,10 @@ if (!$user) {
     }
 }
 $first = !$user || empty($user['last_login_at']);
-$pdo->prepare('UPDATE users SET last_login_at = ? WHERE id = ?')->execute([now_sql(), $userId]);
+try { ensure_logins_table($pdo); } catch (PDOException $e) {}
+$loginAt = now_sql();
+$pdo->prepare('UPDATE users SET last_login_at = ? WHERE id = ?')->execute([$loginAt, $userId]);
+try { record_login($pdo, (int)$userId, $loginAt); } catch (PDOException $e) { /* the history is a nice-to-have; never block a login */ }
 
 $token = bin2hex(random_bytes(32));
 $pdo->prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)')

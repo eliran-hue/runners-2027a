@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS progress (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Login history (also created automatically by ensure_logins_table()): the newest 50 code logins per user.
+CREATE TABLE IF NOT EXISTS logins (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    created_at DATETIME NOT NULL,
+    INDEX lg_user (user_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Page-view counter (also created automatically by ensure_views_table()).
 -- No IP or browser details are stored: visitor is a random id kept in the visitor's browser.
 CREATE TABLE IF NOT EXISTS page_views (
