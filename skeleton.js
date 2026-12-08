@@ -216,7 +216,7 @@
   };
   var MORDER = Object.keys(MU);
   /* The 3D view lives in /3d/: skeleton3d.js (three.js + viewer) and anatomy3d.bin (BodyParts3D, simplified). */
-  var D3 = "/3d/", D3V = "2";
+  var D3 = "/3d/", D3V = "3";
   /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */
   function lt(t){ return t.replace(/([A-Za-z][A-Za-z0-9 .\-–]*[A-Za-z0-9])/g, '<bdi dir="ltr">$1</bdi>'); }
 
@@ -383,6 +383,9 @@
     + ".sk3d-bar{position:absolute;top:10px;inset-inline-start:10px;display:flex;gap:6px;z-index:2}.sk3d-bar button{font:700 13px var(--body);min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);cursor:pointer}"
     + ".sk3d-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--muted);font-weight:700}.sk3d-msg[hidden]{display:none}"
     + ".sk3d-help{display:none;margin:6px 0 0;text-align:center;color:var(--muted);font-size:13.5px}.sk.d3 .sk3d-help{display:block}"
+    + ".sk-clear{display:none;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;font:800 14px var(--body);min-height:38px;padding:6px 16px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}"
+    + ".sk.has-sel:not(.quiz) .sk-clear{display:inline-flex;align-items:center;gap:6px}.sk-clear:focus-visible,.sk-clear-p:focus-visible{outline:3px solid var(--accent);outline-offset:2px}"
+    + ".sk-clear-row{margin:10px 0 0!important}.sk-clear-p{font:700 14px var(--body);min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}"
     + "@media (max-width:520px){.sk-grid{grid-template-columns:minmax(0,1fr) 118px}.sk-panel h4{font-size:20px}}";
 
   /* ---------- reading names aloud (Web Speech API) ---------- */
@@ -435,11 +438,11 @@
       + '<span class="sk-seg mu-quizonly"><button type="button" data-qt="name" aria-pressed="true">לפי שם</button><button type="button" data-qt="clue" aria-pressed="false">לפי תיאור</button></span></div>'
       + '<div class="sk-stage sk3d-stage"><div class="sk3d-view"></div><div class="sk3d-bar" role="toolbar" aria-label="זווית מבט">'
       + '<button type="button" data-cam="front">מלפנים</button><button type="button" data-cam="back">מאחור</button><button type="button" data-cam="side">מהצד</button></div>'
-      + '<p class="sk3d-msg" hidden></p><div class="sk-tip"></div></div>'
+      + '<p class="sk3d-msg" hidden></p><div class="sk-tip"></div><button type="button" class="sk-clear" data-clear>✕ ביטול הבחירה</button></div>'
       + '<p class="sk3d-help">גוררים כדי לסובב, צובטים או גוללים כדי להגדיל, וגוררים בשתי אצבעות (או עם הלחצן הימני) כדי להזיז.</p>'
-      + '<div class="bone-only"><div class="sk-grid"><div class="sk-stage">' + front() + '<div class="sk-tip"></div></div>' + side() + '</div>'
+      + '<div class="bone-only"><div class="sk-grid"><div class="sk-stage">' + front() + '<div class="sk-tip"></div><button type="button" class="sk-clear" data-clear>✕ ביטול הבחירה</button></div>' + side() + '</div>'
       + '<div class="sk-legend"><span><i style="background:#93B4F5"></i>שלד הציר</span><span><i style="background:#F5C27A"></i>שלד הגפיים</span></div></div>'
-      + '<div class="mu-only"><div class="sk-stage mu-stage">' + muscleSvg(false) + muscleSvg(true) + '<div class="sk-tip"></div></div>'
+      + '<div class="mu-only"><div class="sk-stage mu-stage">' + muscleSvg(false) + muscleSvg(true) + '<div class="sk-tip"></div><button type="button" class="sk-clear" data-clear>✕ ביטול הבחירה</button></div>'
       + '<div class="mu-legend"><span><i class="dot o"></i>מוצא (Origin)</span><span><i class="dot i"></i>אחיזה (Insertion)</span></div></div>'
       + '<div class="sk-panel" aria-live="polite"></div>'
       + '<div class="sk-list bone-only" aria-label="רשימת העצמות">' + ORDER.map(function(id){ return '<button type="button" data-pick="' + id + '">' + B[id].pr + '</button>'; }).join("")
@@ -471,7 +474,7 @@
       if (id && B[id] && B[id].of) B[id].of.forEach(function(b){ root.querySelectorAll('.bone-only .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("par"); }); });
       st3.par = id && B[id] && B[id].of ? B[id].of : []; sync();
     }
-    function clearAll(){ ["on","ok","bad"].forEach(function(c){ mark(null, c); }); attach(null); parts(null); tips.forEach(function(t){ t.classList.remove("show"); }); }
+    function clearAll(){ root.classList.remove("has-sel"); ["on","ok","bad"].forEach(function(c){ mark(null, c); }); attach(null); parts(null); tips.forEach(function(t){ t.classList.remove("show"); }); }
     /* Light up the origin (blue) and insertion (orange) bones of a muscle; the other muscles fade. */
     function attach(id){
       root.querySelectorAll(".mu-svg .sk-bone.mo,.mu-svg .sk-bone.mi").forEach(function(e){ e.classList.remove("mo", "mi"); });
@@ -517,7 +520,7 @@
     function explore(id, ev){
       if (sys === "mus") { reveal(id); attach(id); } else parts(id);
       if (!ev) face(id);
-      mark(id, "on"); panel.innerHTML = info(id); showTip(id, ev);
+      mark(id, "on"); root.classList.add("has-sel"); panel.innerHTML = info(id) + '<p class="sk-clear-row"><button type="button" class="sk-clear-p" data-clear>✕ ביטול הבחירה</button></p>'; showTip(id, ev);
       root.querySelectorAll(".sk-list button").forEach(function(b){ b.classList.toggle("on", (b.dataset.pick || b.dataset.mpick) === id); });
     }
 
@@ -572,7 +575,7 @@
       if (mode === "quiz") { quiz = {right:0, asked:0, target:null}; newQ(); return; }
       quiz = null;
       panel.innerHTML = sys === "mus"
-        ? '<p class="sk-q">לוחצים על שריר כדי לראות את השם שלו</p><p class="sk-hint">מקבלים את המוצא, האחיזה והפעולה, והעצמות שהשריר מחובר אליהן נצבעות: מוצא בכחול ואחיזה בכתום. השרירים העמוקים (כמו הרומבואידים, זוקפי הגב והמותני-כסלי) נמצאים ב"שכבה עמוקה".</p>'
+        ? '<p class="sk-q">לוחצים על שריר כדי לראות את השם שלו</p><p class="sk-hint">מקבלים את המוצא, האחיזה והפעולה, והעצמות שהשריר מחובר אליהן נצבעות: מוצא בכחול ואחיזה בכתום. השרירים העמוקים (כמו הרומבואידים, זוקפי הגב והמותני-כסלי) נמצאים ב"שכבה עמוקה". כדי לבחור שריר אחר לוחצים עליו ישר, או על "✕ ביטול הבחירה".</p>'
         : '<p class="sk-q">לוחצים על עצם כדי לראות את השם שלה</p><p class="sk-hint">אפשר גם לבחור מהרשימה למטה. במצב "בחן את עצמך" מקבלים שם של עצם, וצריך למצוא אותה בשלד.</p>';
     }
 
@@ -590,7 +593,7 @@
       go.then(function(){
         return window.SK3D.create(stage3.querySelector(".sk3d-view"), { url: D3 + "anatomy3d.bin?v=" + D3V, muscles: MORDER, deep: MORDER.filter(function(m){ return MU[m].deep; }),
           onPick: function(id, ev){
-            if (!id) { tip3.classList.remove("show"); return; }
+            if (!id) { tip3.classList.remove("show"); if (mode === "explore" && root.classList.contains("has-sel")) start(); return; }
             if ((sys === "mus") !== !!MU[id] || (sys !== "mus" && !B[id])) return;
             pick(id, ev);
           } });
@@ -609,7 +612,8 @@
       if ((el = c(".mu"))) { pick(el.dataset.m, e); return; }
       if ((el = c(".bone-only .sk-bone"))) { pick(el.dataset.b, el.closest(".sk-sideview") ? null : e); return; }
       if ((el = c("[data-pick]")) || (el = c("[data-mpick]"))) { explore(el.dataset.pick || el.dataset.mpick); return; }
-      if (c(".sk-stage:not(.sk3d-stage)") && !c(".sk-tip")) tips.forEach(function(t){ t.classList.remove("show"); });
+      if (c("[data-clear]")) { if (mode === "explore") start(); return; }
+      if (c(".sk-stage:not(.sk3d-stage)") && !c(".sk-tip")) { tips.forEach(function(t){ t.classList.remove("show"); }); if (mode === "explore" && root.classList.contains("has-sel")) start(); }
       if ((el = c("[data-dim]"))) { setDim(el.dataset.dim === "3"); return; }
       if ((el = c("[data-cam]"))) { if (v3) { v3.view(el.dataset.cam); tip3.classList.remove("show"); } return; }
       if ((el = c("[data-sys]"))) { if (el.dataset.sys === sys) return; sys = el.dataset.sys; clearAll();
