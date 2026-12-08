@@ -47,11 +47,12 @@
   function g(id, inner, hit){ var b = B[id];
     return '<g class="sk-bone" data-b="' + id + '" tabindex="0" role="button" aria-label="' + b.pr + '">' + inner + (hit ? '<path class="sk-hit" d="' + hit + '"/>' + '<path class="sk-hit" d="' + hit + '"' + M + '/>' : '') + '</g>'; }
 
-  function front(){
+  /* Bone shapes in front-view coordinates. back=true: the view from behind (no sternum; the whole scapula, with its spine). */
+  function bones(back){
     var s = "";
     // vertebral segments
     function verts(y0, y1, n, x0, x1){ var h = (y1 - y0) / n, o = ""; for (var i = 0; i < n; i++) o += '<rect x="' + x0 + '" y="' + (y0 + i * h + .6).toFixed(1) + '" width="' + (x1 - x0) + '" height="' + (h - 1.2).toFixed(1) + '" rx="2"/>'; return o; }
-    s += g("scapula", pair("M104,142 L126,146 L119,210 Z"), null);
+    s += g("scapula", back ? pair("M104,142 C114,140 124,140 130,144 L124,214 C116,200 108,178 106,160 C104,152 103,146 104,142 Z") + pairStroke("M129,158 C120,152 110,146 102,140", 2.6) : pair("M104,142 L126,146 L119,210 Z"), null);
     s += g("spineT", verts(136, 248, 12, 141, 159), null);
     // ribs
     var rt = "", rf = "", rfl = "";
@@ -62,12 +63,12 @@
       rf += pairStroke("M" + x + "," + y + " C" + (x - 14) + "," + (y - 4) + " " + (101 + j) + "," + (y + 2) + " " + (101 + j) + "," + (y + 16), 4.2); }
     rfl += pairStroke("M114,252 C108,254 104,258 103,266", 4) + pairStroke("M117,262 C112,265 109,269 108,276", 4);
     s += g("ribsTrue", rt, null) + g("ribsFalse", rf, null) + g("ribsFloat", rfl, null);
-    s += g("sternum", '<path d="M144,139 L156,139 L157,158 L155,161 L156,226 L150,237 L144,226 L145,161 L143,158 Z"/>', null);
+    if (!back) s += g("sternum", '<path d="M144,139 L156,139 L157,158 L155,161 L156,226 L150,237 L144,226 L145,161 L143,158 Z"/>', null);
     s += g("spineC", verts(94, 134, 7, 144, 156), null);
     s += g("clavicle", pairStroke("M146,137 C131,133 119,130 104,136", 6), "M146,137 C131,133 119,130 104,136");
     s += g("skull", '<path d="M150,10 C126,10 115,28 116,52 C117,66 122,74 125,80 C127,95 137,104 150,104 C163,104 173,95 175,80 C178,74 183,66 184,52 C185,28 174,10 150,10 Z"/>'
-      + '<ellipse class="sk-hole" cx="138" cy="58" rx="8" ry="7"/><ellipse class="sk-hole" cx="162" cy="58" rx="8" ry="7"/><path class="sk-hole" d="M150,66 L145,78 L155,78 Z"/>'
-      + '<path class="sk-hole" d="M134,88 C142,93 158,93 166,88" fill="none" stroke-width="1.6"/>', null);
+      + (back ? '' : '<ellipse class="sk-hole" cx="138" cy="58" rx="8" ry="7"/><ellipse class="sk-hole" cx="162" cy="58" rx="8" ry="7"/><path class="sk-hole" d="M150,66 L145,78 L155,78 Z"/>'
+      + '<path class="sk-hole" d="M134,88 C142,93 158,93 166,88" fill="none" stroke-width="1.6"/>'), null);
     s += g("humerus", pair("M95,146 C99,140 109,141 110,149 C110,155 106,158 104,160 L96,252 C100,254 101,260 97,265 L82,265 C78,260 80,254 86,252 L94,160 C92,156 92,150 95,146 Z"), null);
     s += g("ulna", pairStroke("M94,268 L87,364", 5), "M94,268 L87,364");
     s += g("radius", pairStroke("M83,272 L74,364", 6), "M83,272 L74,364");
@@ -99,6 +100,9 @@
       var n = f[4]; for (var k = 0; k < n; k++) { var a = k / n, b2 = (k + 1) / n - .06, x1 = f[0] + (f[2] - f[0]) * a, y1 = f[1] + (f[3] - f[1]) * a, x2 = f[0] + (f[2] - f[0]) * b2, y2 = f[1] + (f[3] - f[1]) * b2;
         fp += pairStroke("M" + x1.toFixed(1) + "," + y1.toFixed(1) + " L" + x2.toFixed(1) + "," + y2.toFixed(1), 2.6); } });
     s += g("footPhal", fp, null);
+    return s;
+  }
+  function front(){ var s = bones(false);
     return '<svg class="sk-front" viewBox="60 0 180 708" role="group" aria-label="השלד במבט מלפנים">'
       + '<text class="sk-side" x="66" y="22">ימין</text><text class="sk-side" x="234" y="22" text-anchor="end">שמאל</text>' + s + '</svg>';
   }
@@ -152,6 +156,120 @@
     });
   }
 
+  /* ---------- muscles (unit 5) ----------
+     o/i/a: origin, insertion and action, as in the unit-5 page. ob/ib: the bones (keys of B) lit up for origin/insertion.
+     deep: drawn in the deep layer only. Shapes are in the same coordinates as the bones (person's right side; mirrored). */
+  var RG = {up:"פלג גוף עליון", trunk:"גו", low:"פלג גוף תחתון"};
+  var MU = {
+    trap: {he:"טרפז", en:"Trapezius", reg:"up", o:"חוליות C1–T12 (בשלושה מקטעים)", i:"עצם הבריח (שליש לטרלי), האקרומיון וה-spine של השכמה", a:"הרמה, קירוב, הורדה וסיבוב כלפי מעלה של השכמה, ופשיטת הצוואר", ob:["spineC","spineT"], ib:["clavicle","scapula"]},
+    rhom: {he:"רומבואידים", en:"Rhomboids", reg:"up", deep:1, o:"חוליות C7–T5", i:"הגבול הפנימי (medial border) של השכמה", a:"קירוב, הרמה וסיבוב פנימי של השכמה", ob:["spineC","spineT"], ib:["scapula"]},
+    lev:  {he:"מרים השכמה", en:"Levator scapulae", reg:"up", deep:1, o:"צידי החוליות הצוואריות", i:"הגבול הפנימי העליון של השכמה", a:"הרמה וסיבוב פנימי של השכמה; בפעולה הפוכה פשיטת הצוואר", ob:["spineC"], ib:["scapula"]},
+    serr: {he:"משונן קדמי", en:"Serratus anterior", reg:"up", o:"צלעות 1–9, מהצד החיצוני", i:"החלק הפנימי של השכמה, מתחתיה", a:"הרחקת השכמה (protraction), הצמדתה לצלעות וסיבובה כלפי מעלה", ob:["ribsTrue","ribsFalse"], ib:["scapula"]},
+    delt: {he:"דלתא", en:"Deltoid", reg:"up", o:"עצם הבריח, האקרומיון וה-spine של השכמה", i:"Deltoid tuberosity בעצם הזרוע", a:"כמעט כל תנועות הכתף: כפיפה (קדמי), הרחקה (אמצעי), פשיטה (אחורי)", ob:["clavicle","scapula"], ib:["humerus"]},
+    teres:{he:"העגול הגדול", en:"Teres major", reg:"up", o:"המשטח החיצוני התחתון של השכמה", i:"ה-lesser tubercle של עצם הזרוע", a:"סיבוב פנימי, פשיטה וקירוב בכתף, כמו הרחב-גבי", ob:["scapula"], ib:["humerus"]},
+    lat:  {he:"רחב גבי", en:"Latissimus dorsi", reg:"up", o:"חוליות T6–T12, הפאציה הגבית-מותנית והחלק העליון של עצם הכסל", i:"החריץ לגיד הדו-ראשי (bicipital groove) בעצם הזרוע", a:"פשיטה, קירוב וסיבוב פנימי בכתף; בפעולה הפוכה הטיית אגן לפנים", ob:["spineT","spineL","ilium"], ib:["humerus"]},
+    pec:  {he:"חזה גדול", en:"Pectoralis major", reg:"up", o:"עצם הבריח, עצם החזה וסחוסי צלעות 1–6", i:"רכס ה-greater tubercle בעצם הזרוע", a:"קירוב אופקי, קירוב וסיבוב פנימי בכתף", ob:["clavicle","sternum","ribsTrue"], ib:["humerus"]},
+    bic:  {he:"דו-ראשי זרועי", en:"Biceps brachii", reg:"up", o:"הגלנואיד (ראש ארוך) ומקור העורב (ראש קצר)", i:"בליטת הרדיוס (radial tuberosity) ומעל האולנה", a:"כפיפת המרפק וסופינציה של האמה; מסייע בכפיפת הכתף", ob:["scapula"], ib:["radius","ulna"]},
+    tri:  {he:"תלת-ראשי זרועי", en:"Triceps brachii", reg:"up", o:"הגלנואיד (ראש ארוך) ועצם הזרוע (שני הראשים האחרים)", i:"זיז המרפק (olecranon) באולנה", a:"פשיטת המרפק; הראש הארוך מסייע בפשיטת הכתף", ob:["scapula","humerus"], ib:["ulna"]},
+    wflex:{he:"מכופפי שורש כף היד", en:"Wrist flexors", reg:"up", o:"הצד הפנימי התחתון של עצם הזרוע, בגיד משותף", i:"קדמת שורש כף היד והאצבעות", a:"כפיפה כפית, כפיפת האצבעות וסיוע בכפיפת המרפק", ob:["humerus"], ib:["carpals","metacarpals","handPhal"]},
+    wext: {he:"פושטי שורש כף היד", en:"Wrist extensors", reg:"up", o:"הצד החיצוני התחתון של עצם הזרוע, בגיד משותף", i:"גב שורש כף היד והאצבעות", a:"כפיפה גבית, פשיטת האצבעות וסיוע ביישור המרפק", ob:["humerus"], ib:["carpals","metacarpals","handPhal"]},
+    erect:{he:"זוקפי הגב", en:"Spinal erectors", reg:"trunk", deep:1, o:"עצם האגן, הסקרום וחוליות עמוד השדרה", i:"הצלעות וחוליות הגב", a:"פשיטת הגו, כפיפה צידית וסיבוב; בפעולה הפוכה הטיית אגן לפנים", ob:["ilium","sacrum","spineL"], ib:["ribsTrue","ribsFalse","ribsFloat","spineT","spineC"]},
+    rect: {he:"ישר בטני", en:"Rectus abdominis", reg:"trunk", o:"החלק העליון הקדמי של עצם החיק", i:"סחוסי צלעות 5–7 והחלק התחתון של עצם החזה", a:"כפיפת עמוד השדרה לפנים ולצד, והטיית אגן לאחור", ob:["pubis"], ib:["ribsTrue","sternum"]},
+    eobl: {he:"אלכסוני חיצוני", en:"External oblique", reg:"trunk", o:"הצד החיצוני של צלעות 5–12", i:"הקו הלבן, שפת עצם הכסל ועצם החיק", a:"כפיפת הגו וסיבוב הגו לצד הנגדי", ob:["ribsTrue","ribsFalse","ribsFloat"], ib:["ilium","pubis"]},
+    iobl: {he:"אלכסוני פנימי", en:"Internal oblique", reg:"trunk", deep:1, o:"הפאציה הגבית-מותנית ורכס עצם הכסל", i:"ארבע הצלעות התחתונות והקו הלבן", a:"כפיפת הגו וסיבוב הגו לאותו הצד", ob:["ilium"], ib:["ribsFalse","ribsFloat"]},
+    tabd: {he:"רוחבי בטני", en:"Transversus abdominis", reg:"trunk", deep:1, o:"הרצועה הגבית-מותנית, רכס הכסל ושש הצלעות התחתונות", i:"הקו הלבן ועצם החיק", a:"הגברת הלחץ התוך-בטני וייצוב עמוד השדרה המותני", ob:["ilium","ribsFalse","ribsFloat"], ib:["pubis"]},
+    psoas:{he:"מותני-כסלי", en:"Iliopsoas", reg:"low", deep:1, o:"חוליות ודיסקים T12–L5 והמשטח הפנימי של עצם הכסל", i:"התל הקטן (lesser trochanter) של עצם הירך", a:"כפיפה וסיבוב חיצוני של הירך; מגדיל לורדוזה כשהרגליים מקובעות", ob:["spineT","spineL","ilium"], ib:["femur"]},
+    gmax: {he:"עכוז גדול", en:"Gluteus maximus", reg:"low", o:"החלק האחורי של עצם הכסל, עצם העצה ועצם הזנב", i:"ה-iliotibial band, וחלק קטן בעצם הירך", a:"פשיטה וסיבוב חיצוני של הירך", ob:["ilium","sacrum","coccyx"], ib:["femur"]},
+    gmed: {he:"עכוז בינוני", en:"Gluteus medius", reg:"low", o:"החלק החיצוני של עצם הכסל", i:"התל הגדול (greater trochanter) של עצם הירך", a:"הרחקת הירך, ומניעת צניחת האגן בעמידה על רגל אחת", ob:["ilium"], ib:["femur"]},
+    tfl:  {he:"מותח הפאציה", en:"Tensor fasciae latae", reg:"low", o:"ASIS (הזיז הקדמי העליון של עצם הכסל)", i:"ה-iliotibial band, ודרכה מתחת ל-lateral condyle של השוקה", a:"הרחקה, כפיפה וסיבוב פנימי של הירך; מסייע בפשיטת הברך", ob:["ilium"], ib:["tibia"]},
+    add:  {he:"מקרבי הירך", en:"Hip adductors", reg:"low", o:"עצם החיק (pubis), ושריר אחד גם מעצם השת", i:"הצד הפנימי של עצם הירך לכל אורכה", a:"קירוב הירך", ob:["pubis","ischium"], ib:["femur"]},
+    ham:  {he:"המסטרינג", en:"Hamstrings", reg:"low", o:"עצם השת (ischium)", i:"ראש השוקית (fibula) והצד האחורי-פנימי של השוקה", a:"פשיטת הירך וכפיפת הברך", ob:["ischium"], ib:["fibula","tibia"]},
+    quad: {he:"ארבע-ראשי", en:"Quadriceps femoris", reg:"low", o:"עצם הכסל (ראש ישר) ועצם הירך (שלושת האחרים)", i:"דרך הפיקה לבליטת השוקה (tibial tuberosity)", a:"פשיטת הברך; הראש הישר גם מכופף את הירך", ob:["ilium","femur"], ib:["patella","tibia"]},
+    sart: {he:"חייט", en:"Sartorius", reg:"low", o:"ASIS (הזיז הקדמי העליון של עצם הכסל)", i:"מתחת ל-medial condyle של השוקה", a:"כפיפה, הרחקה וסיבוב חיצוני של הירך, וכפיפת הברך", ob:["ilium"], ib:["tibia"]},
+    gast: {he:"סובך", en:"Gastrocnemius", reg:"low", o:"הקצה התחתון של עצם הירך (שני ה-condyles)", i:"עצם העקב, דרך גיד אכילס", a:"כפיפת הברך וכפיפה כפית בקרסול", ob:["femur"], ib:["tarsals"]},
+    sol:  {he:"סוליה", en:"Soleus", reg:"low", o:"החלק האחורי של השוקה והשוקית", i:"עצם העקב, דרך גיד אכילס", a:"כפיפה כפית בקרסול בלבד", ob:["tibia","fibula"], ib:["tarsals"]},
+    tib:  {he:"שוקי קדמי", en:"Tibialis anterior", reg:"low", o:"הראש הלטרלי של עצם השוקה", i:"שורש כף הרגל, ליד הבוהן", a:"כפיפה גבית ואינוורסיה בקרסול", ob:["tibia"], ib:["tarsals","metatarsals"]}
+  };
+  var MORDER = Object.keys(MU);
+  /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */
+  function lt(t){ return t.replace(/([A-Za-z][A-Za-z0-9 .\-–]*[A-Za-z0-9])/g, '<bdi dir="ltr">$1</bdi>'); }
+
+  /* Faint body outline (arm + trunk/leg), person's right side; mirrored. */
+  var SKIN = "M104,140 C88,136 76,150 76,176 C75,206 75,236 71,262 C65,292 63,330 67,368 L101,368 C103,330 105,296 105,264 C106,234 108,204 108,174 Z"
+    + "M150,98 L140,98 C141,113 138,124 132,130 C123,134 113,136 104,140 L108,174 C102,198 100,216 102,238 C104,258 106,274 104,292 C99,308 95,332 95,358 C95,384 99,412 103,442 C106,472 111,496 113,514 C109,542 109,582 115,614 L119,648 L117,664 L147,664 C146,646 147,620 149,590 C150,560 149,530 148,504 C148,470 149,430 150,380 Z";
+
+  /* One muscle: its paths (pairs, person's right + mirrored left) plus optional fibre/tendon lines. */
+  function mg(id, inner, side){
+    var m = MU[id];
+    return '<g class="mu' + (m.deep ? " deep" : "") + '" data-m="' + id + '" tabindex="0" role="button" aria-label="' + m.he + '">' + inner + '</g>';
+  }
+  function mp(d){ return pair(d); }
+  function fib(d){ return '<path class="mu-fib" d="' + d + '"/><path class="mu-fib" d="' + d + '"' + M + '/>'; }
+  /* One side only: r = person's right (viewer's left in the front view). */
+  function one(d, mirror){ return '<path d="' + d + '"' + (mirror ? M : '') + '/>'; }
+
+  function musclesFront(){
+    var s = "";
+    /* deep layer */
+    s += mg("psoas", mp("M141,250 C137,270 135,298 135,322 C135,342 132,358 129,374 L122,374 C122,352 124,330 127,310 C129,288 133,268 137,250 Z")
+      + mp("M110,308 C118,301 128,304 133,312 L131,348 C125,356 123,362 125,372 L120,370 C116,352 110,332 110,308 Z") + fib("M137,262 L128,368") + fib("M116,314 L124,366"));
+    var io = "M104,248 C102,270 104,298 108,318 C118,313 127,306 133,300 L133,252 C124,247 113,245 104,248 Z";
+    s += mg("iobl", one(io) + '<path class="mu-fib" d="M108,312 L130,262 M114,314 L132,276 M106,292 L126,252 M120,312 L133,290"/>');
+    s += mg("tabd", one(io, true) + '<path class="mu-fib" d="M104,262 L133,262 M104,276 L133,276 M105,290 L133,290 M107,304 L133,304" transform="matrix(-1 0 0 1 300 0)"/>');
+    /* superficial layer */
+    s += mg("serr", mp("M110,204 L100,210 L106,216 L99,223 L106,229 L100,237 L107,243 L102,251 L110,256 L116,246 L113,232 L115,218 Z") + fib("M101,212 L113,218 M100,225 L113,230 M101,238 L114,242"));
+    s += mg("lat", mp("M101,178 C96,202 96,232 101,262 L105,258 C102,236 102,206 105,182 Z"));
+    s += mg("rect", mp("M148.4,231 L133,233 C131,262 132,300 136,330 C138,342 141,350 145,357 L148.4,357 Z") + fib("M133.5,256 L148.4,255 M133,280 L148.4,280 M134,304 L148.4,305"));
+    s += mg("eobl", mp("M112,226 C104,238 100,258 102,278 C102,292 104,306 106,318 C113,318 121,311 127,303 L132,299 C131,280 131,258 132,237 C126,233 118,229 112,226 Z") + fib("M106,244 L128,292 M103,262 L122,302 M110,232 L131,270"));
+    s += mg("pec", mp("M145,139 L145,222 C134,229 118,225 108,207 C104,197 100,185 98,173 L104,168 C108,160 112,150 116,141 C126,137 136,137 145,139 Z") + fib("M140,150 L106,172 M140,178 L106,180 M138,208 L106,188"));
+    s += mg("trap", mp("M141,100 C137,112 125,123 106,131 L118,134 C128,132 137,130 143,128 Z"));
+    s += mg("delt", mp("M120,134 C104,130 86,136 82,156 C80,175 84,195 90,208 L96,200 C98,180 104,160 112,150 C116,144 120,140 120,134 Z") + fib("M108,136 L92,198 M96,140 L88,190"));
+    s += mg("bic", mp("M104,170 C108,188 106,220 98,244 C96,252 94,258 92,266 L88,266 C86,258 86,250 86,242 C84,220 88,190 98,170 Z") + fib("M96,176 L92,258"));
+    s += mg("wflex", mp("M100,266 C104,284 100,322 95,360 L86,362 C84,330 82,300 84,272 C90,268 95,266 100,266 Z") + fib("M94,272 L90,356"));
+    s += mg("wext", mp("M83,266 C74,278 68,300 69,330 L73,362 L80,361 C79,330 80,300 85,270 Z"));
+    s += mg("gmed", mp("M105,300 C99,310 97,330 99,350 L103,352 C103,334 105,318 109,304 Z"));
+    s += mg("tfl", mp("M104,322 C98,338 97,362 101,392 L110,392 C110,370 110,344 110,324 Z") + '<path class="mu-band" d="M105,392 L118,514"/><path class="mu-band" d="M105,392 L118,514"' + M + '/>');
+    s += mg("add", mp("M128,372 C136,366 144,362 148.4,366 L148.4,384 C146,410 144,436 140,462 C136,440 128,410 120,386 Z") + fib("M146,370 L138,448 M136,370 L132,420"));
+    s += mg("quad", mp("M108,370 C100,400 98,440 106,476 C112,490 120,498 126,501 L126,470 C122,440 118,400 114,372 Z")
+      + mp("M114,356 C112,380 116,430 124,470 L126,499 L134,499 L134,470 C134,430 128,390 120,356 Z")
+      + mp("M132,442 C142,454 147,474 144,497 L137,501 L133,470 Z") + '<path class="mu-band" d="M133,516 L134,530"/><path class="mu-band" d="M133,516 L134,530"' + M + '/>');
+    s += mg("sart", mp("M105,321 L112,325 C120,380 138,440 148,498 L146,528 L140,528 L142,500 C132,446 112,384 104,329 Z"));
+    s += mg("gast", mp("M143,534 C151,552 152,582 147,606 L143,605 C145,580 143,556 141,538 Z"));
+    s += mg("sol", mp("M145,584 C149,602 147,620 143,632 L141,630 C143,612 143,598 143,588 Z"));
+    s += mg("tib", mp("M122,533 C118,562 120,600 128,630 L135,648 L139,646 L133,628 C129,600 129,562 129,533 Z"));
+    return s;
+  }
+  function musclesBack(){
+    var s = "";
+    /* deep layer */
+    s += mg("erect", mp("M148.4,340 L139,336 C133,300 131,260 133,220 C135,180 138,150 142,120 L148.4,118 Z") + fib("M143,130 L142,330 M138,180 L137,320"));
+    s += mg("lev", mp("M144,100 L149,102 L147,118 C140,126 134,136 130,146 L126,142 C130,128 136,114 144,100 Z"));
+    s += mg("rhom", mp("M148.4,128 L148.4,194 C140,201 132,207 125,213 L129,150 C136,140 143,132 148.4,128 Z") + fib("M148,140 L129,160 M148,158 L128,180 M148,176 L126,200"));
+    /* superficial layer */
+    s += mg("sol", mp("M120,560 C118,590 122,616 130,634 L138,634 C146,616 148,590 146,566 C142,590 138,602 134,606 C128,600 122,584 120,560 Z"));
+    s += mg("gast", mp("M124,512 C115,530 115,562 124,594 L132,603 C132,572 132,540 132,512 Z") + mp("M134,512 C146,526 150,560 142,598 L134,604 C134,572 134,540 134,512 Z")
+      + '<path class="mu-band" d="M134,602 L134,656"/><path class="mu-band" d="M134,602 L134,656"' + M + '/>');
+    s += mg("ham", mp("M129,398 C120,432 114,470 117,508 L121,527 L127,525 L126,500 C127,462 131,430 136,400 Z") + mp("M136,400 C139,432 143,470 145,500 L145,528 L139,529 L138,502 C135,470 131,432 131,402 Z") + fib("M126,410 L120,500 M138,410 L142,500"));
+    s += mg("add", mp("M146,382 C148.4,410 147,440 145,462 L141,458 C142,432 142,406 139,394 Z"));
+    s += mg("gmed", mp("M106,306 C114,300 126,300 134,304 L128,328 C120,334 112,346 110,360 L102,356 C98,340 100,320 106,306 Z"));
+    s += mg("gmax", mp("M146,312 C148.4,330 148.4,350 146,372 C140,388 128,396 112,398 C104,388 102,372 106,360 C114,344 124,330 136,316 C140,312 144,310 146,312 Z") + fib("M144,330 L112,370 M146,352 L114,388 M140,320 L110,358"));
+    s += mg("eobl", mp("M102,250 C99,268 100,288 104,304 L110,300 C108,284 107,266 108,250 Z"));
+    s += mg("lat", mp("M148.4,190 L148.4,297 C138,299 124,299 112,303 C106,280 102,250 102,220 C102,200 102,186 104,176 L110,178 C116,194 126,200 134,200 C140,198 144,194 148.4,190 Z") + fib("M146,210 L108,188 M146,240 L106,196 M146,272 L104,206"));
+    s += mg("teres", mp("M125,205 C117,197 109,187 103,177 L107,171 C115,179 123,189 131,199 Z"));
+    s += mg("wflex", mp("M96,270 C101,300 99,332 93,361 L89,360 C93,332 95,302 93,272 Z"));
+    s += mg("wext", mp("M86,266 C77,282 72,310 73,340 L75,362 L89,361 C93,330 95,300 93,270 Z") + fib("M84,276 L80,356"));
+    s += mg("tri", mp("M104,166 C112,186 110,220 100,250 L94,266 L86,266 C82,250 80,226 82,206 C84,190 88,176 96,168 Z") + fib("M92,180 L90,258 M100,186 L96,246"));
+    s += mg("delt", mp("M104,140 C92,140 82,150 82,166 C82,184 86,198 90,208 L96,200 C98,186 104,172 112,160 C118,152 124,152 128,156 C120,146 112,140 104,140 Z") + fib("M118,150 L92,198 M106,146 L88,188"));
+    s += mg("trap", mp("M148.4,96 C146,108 142,120 128,128 C116,134 108,136 102,140 L108,146 C118,150 128,156 134,162 C138,190 142,220 148.4,250 Z") + fib("M146,110 L110,140 M146,170 L130,156 M146,220 L136,170"));
+    return s;
+  }
+  function muscleSvg(back){
+    return '<svg class="mu-svg ' + (back ? "mu-back" : "mu-front") + '" viewBox="60 0 180 708" role="group" aria-label="' + (back ? "השרירים במבט מאחור" : "השרירים במבט מלפנים") + '">'
+      + '<text class="sk-side" x="66" y="22">' + (back ? "שמאל" : "ימין") + '</text><text class="sk-side" x="234" y="22" text-anchor="end">' + (back ? "ימין" : "שמאל") + '</text>'
+      + '<g class="mu-skin">' + pair(SKIN) + '</g><g class="mu-bones" aria-hidden="true">' + bones(back).replace(/ tabindex="0" role="button"/g, "") + '</g>'
+      + '<g class="mu-all">' + (back ? musclesBack() : musclesFront()) + '</g></svg>';
+  }
+
   /* ---------- styles ---------- */
   var CSS = ""
     + ".sk{--skf:#F4ECDA;--sks:#A89676;--skh:#D9CBAA;--skl:#C2AD80;margin:6px 0 4px;color:var(--ink)}"
@@ -177,8 +295,8 @@
     + ".sk-bone.on .sk-line:not(.sk-lhit){stroke:var(--accent)!important}"
     + ".sk-bone.ok path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk-bone.ok rect,.sk-bone.ok ellipse:not(.sk-hole){fill:#059669;stroke:#065F46}.sk-bone.ok .sk-line:not(.sk-lhit){stroke:#059669!important}"
     + ".sk-bone.bad path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk-bone.bad rect,.sk-bone.bad ellipse:not(.sk-hole){fill:#DC2626;stroke:#7F1D1D}.sk-bone.bad .sk-line:not(.sk-lhit){stroke:#DC2626!important}"
-    + ".sk.groups .sk-bone[data-g=ax] path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk.groups .sk-bone[data-g=ax] rect,.sk.groups .sk-bone[data-g=ax] ellipse:not(.sk-hole){fill:#93B4F5}.sk.groups .sk-bone[data-g=ax] .sk-line{stroke:#93B4F5}"
-    + ".sk.groups .sk-bone[data-g=ap] path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk.groups .sk-bone[data-g=ap] rect,.sk.groups .sk-bone[data-g=ap] ellipse:not(.sk-hole){fill:#F5C27A}.sk.groups .sk-bone[data-g=ap] .sk-line{stroke:#F5C27A}"
+    + ".sk.groups .bone-only .sk-bone[data-g=ax] path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk.groups .bone-only .sk-bone[data-g=ax] rect,.sk.groups .bone-only .sk-bone[data-g=ax] ellipse:not(.sk-hole){fill:#93B4F5}.sk.groups .bone-only .sk-bone[data-g=ax] .sk-line{stroke:#93B4F5}"
+    + ".sk.groups .bone-only .sk-bone[data-g=ap] path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk.groups .bone-only .sk-bone[data-g=ap] rect,.sk.groups .bone-only .sk-bone[data-g=ap] ellipse:not(.sk-hole){fill:#F5C27A}.sk.groups .bone-only .sk-bone[data-g=ap] .sk-line{stroke:#F5C27A}"
     + ".sk-legend{display:none;gap:12px;font-size:13.5px;color:var(--muted);margin-top:6px;justify-content:center}.sk.groups .sk-legend{display:flex}"
     + ".sk-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-inline-end:5px}"
     + ".sk-side{font:700 9px var(--body);fill:var(--muted)}.sk-cap{font:800 12px var(--body);fill:var(--ink)}.sk-dir{font:600 10px var(--body);fill:var(--muted)}.sk-rl{font:800 12px var(--body);fill:var(--ink)}.sk-cv{font:italic 600 10.5px var(--body);fill:var(--muted)}"
@@ -204,6 +322,29 @@
     + ".sk-list button.on{background:var(--accent);border-color:var(--accent);color:#fff}"
     + ".sk-again{font:700 15px var(--body);color:#fff;background:var(--accent);border:0;border-radius:999px;padding:8px 18px;cursor:pointer}"
     + ".sk-quizonly{display:none}.sk.quiz .sk-quizonly{display:inline-flex}.sk.quiz .sk-list{display:none}"
+    + ".sk{--muf:#C95A4B;--mus:#7A2A22;--muh:#DE7A6A;--skin:color-mix(in srgb,#EDB894 30%,var(--paper));--skins:color-mix(in srgb,#C99474 55%,var(--paper))}"
+    + ":root[data-theme=dark] .sk{--muf:#C0594B;--mus:#3B120E;--muh:#D9786A}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sk{--muf:#C0594B;--mus:#3B120E;--muh:#D9786A}}"
+    + ".sk-sys{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:10px}.sk-sys button{font:800 15.5px var(--body);min-height:44px;padding:6px 20px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}"
+    + ".sk-sys button[aria-pressed=true]{background:var(--accent);color:#fff}.sk-sys button:focus-visible,.sk-seg button:focus-visible,.mu:focus-visible{outline:3px solid var(--accent);outline-offset:2px}"
+    + ".sk-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.sk-bar .sk-seg button{border:0;border-radius:0;min-height:38px}"
+    + ".sk-bar .sk-seg button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,var(--paper));color:var(--accent);border-color:transparent}"
+    + ".sk.sys-bone .mu-only,.sk.sys-mus .bone-only{display:none!important}.mu-quizonly{display:none!important}.sk.quiz .mu-quizonly{display:inline-flex!important}"
+    + ".mu-svg{width:100%;max-width:330px;height:auto;display:block;margin:0 auto;touch-action:manipulation}.sk.view-front .mu-back,.sk.view-back .mu-front{display:none}"
+    + ".sk.layer-1 .mu.deep,.sk.layer-2 .mu:not(.deep){display:none}"
+    + ".sk .mu-skin path{fill:var(--skin);stroke:var(--skins);stroke-width:1}"
+    + ".sk .mu-bones{pointer-events:none;opacity:.8}"
+    + ".mu{cursor:pointer;outline:none;transition:opacity .2s}.sk .mu path{fill:var(--muf);stroke:var(--mus);stroke-width:.7!important}"
+    + ".sk .mu path.mu-fib{fill:none;stroke:var(--mus);stroke-width:.45!important;opacity:.5;pointer-events:none}.sk .mu path.mu-band{fill:none;stroke:#E9D8BF;stroke-width:3.2!important;stroke-linecap:round}"
+    + ".sk .mu:hover path:not(.mu-fib):not(.mu-band){fill:var(--muh)}"
+    + ".sk.mu-focus .mu:not(.on):not(.ok):not(.bad){opacity:.2}.sk.mu-focus .mu.on,.sk.mu-focus .mu.ok{opacity:.7}"
+    + ".sk .mu.on path:not(.mu-fib):not(.mu-band){fill:#E8432D;stroke:#7F1D1D}"
+    + ".sk .mu.ok path:not(.mu-fib):not(.mu-band){fill:#059669;stroke:#065F46}.sk .mu.bad path:not(.mu-fib):not(.mu-band){fill:#7C3AED;stroke:#3B0764}"
+    + ".sk .mu-svg .sk-bone.mo path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk .mu-svg .sk-bone.mo rect,.sk .mu-svg .sk-bone.mo ellipse:not(.sk-hole){fill:#3B82F6;stroke:#1E3A8A}.sk .mu-svg .sk-bone.mo .sk-line{stroke:#3B82F6!important}"
+    + ".sk .mu-svg .sk-bone.mi path:not(.sk-hit):not(.sk-hole):not(.sk-lhit),.sk .mu-svg .sk-bone.mi rect,.sk .mu-svg .sk-bone.mi ellipse:not(.sk-hole){fill:#F59E0B;stroke:#92400E}.sk .mu-svg .sk-bone.mi .sk-line{stroke:#F59E0B!important}"
+    + ".sk.mu-focus .mu-bones{opacity:1}"
+    + ".mu-legend{display:flex;gap:14px;justify-content:center;font-size:13.5px;color:var(--muted);margin-top:6px}"
+    + ".dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}.dot.o{background:#3B82F6}.dot.i{background:#F59E0B}"
+    + ".mu-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:8px 0 0}.mu-dl dt{font-weight:800;white-space:nowrap}.mu-dl dd{margin:0}"
     + "@media (max-width:520px){.sk-grid{grid-template-columns:minmax(0,1fr) 118px}.sk-panel h4{font-size:20px}}";
 
   /* ---------- reading names aloud (Web Speech API) ---------- */
@@ -222,11 +363,11 @@
   if (canSpeak) { loadVoices(); try { speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; } }
   /* The foreign term shown in the bubble and read aloud: the one in the slide's parentheses, else the course/English term. */
   function term(b){ var t = (b.pr.match(/\(([A-Za-z][^)]*)\)/) || [])[1] || b.en.replace(/ \(.*\)$/, ""); return t.replace(/[\u0590-\u05FF()]/g, "").trim() || b.la; }
-  function say(id, btn){
+  function say(id, btn, text){
     if (!canSpeak) return;
-    var b = B[id]; speechSynthesis.cancel(); console.info("[skeleton] read aloud v16 (en)");
+    speechSynthesis.cancel();
     /* Read the term shown in the bubble (as in the presentation) with an English voice; never Hebrew. */
-    var u1 = new SpeechSynthesisUtterance(term(b)), v1 = voice(["en-us", "en-gb", "en"]);
+    var u1 = new SpeechSynthesisUtterance(text || term(B[id])), v1 = voice(["en-us", "en-gb", "en"]);
     u1.lang = v1 ? v1.lang : "en-US"; if (v1) { try { u1.voice = v1; } catch (e) {} }
     u1.rate = .85;
     var q = [u1];
@@ -238,96 +379,168 @@
   function init(root){
     if (root.dataset.init) return; root.dataset.init = "1";
     if (!document.getElementById("skCss")) { var st = document.createElement("style"); st.id = "skCss"; st.textContent = CSS; document.head.appendChild(st); }
-    root.className = "sk";
-    root.innerHTML = '<div class="sk-bar" role="toolbar" aria-label="מצב הסימולטור">'
+    root.className = "sk sys-bone view-front layer-1";
+    root.innerHTML = '<div class="sk-sys" role="toolbar" aria-label="מה מציגים">'
+      + '<button type="button" data-sys="bone" aria-pressed="true">🦴 שלד</button>'
+      + '<button type="button" data-sys="mus" aria-pressed="false">💪 שרירים</button></div>'
+      + '<div class="sk-bar" role="toolbar" aria-label="מצב הסימולטור">'
       + '<button type="button" data-mode="explore" aria-pressed="true">🔍 חקירה</button>'
       + '<button type="button" data-mode="quiz" aria-pressed="false">🎯 בחן את עצמך</button>'
-      + '<button type="button" data-groups aria-pressed="false">צבע לפי שלד הציר / הגפיים</button>'
+      + '<button type="button" class="bone-only" data-groups aria-pressed="false">צבע לפי שלד הציר / הגפיים</button>'
       + '<button type="button" class="sk-quizonly" data-skip>דלג</button></div>'
-      + '<div class="sk-grid"><div class="sk-stage">' + front() + '<div class="sk-tip"></div></div>' + side() + '</div>'
-      + '<div class="sk-legend"><span><i style="background:#93B4F5"></i>שלד הציר</span><span><i style="background:#F5C27A"></i>שלד הגפיים</span></div>'
+      + '<div class="sk-bar mu-only" role="toolbar" aria-label="תצוגת השרירים">'
+      + '<span class="sk-seg"><button type="button" data-view="front" aria-pressed="true">מלפנים</button><button type="button" data-view="back" aria-pressed="false">מאחור</button></span>'
+      + '<span class="sk-seg"><button type="button" data-layer="1" aria-pressed="true">שכבה שטחית</button><button type="button" data-layer="2" aria-pressed="false">שכבה עמוקה</button></span>'
+      + '<span class="sk-seg mu-quizonly"><button type="button" data-qt="name" aria-pressed="true">לפי שם</button><button type="button" data-qt="clue" aria-pressed="false">לפי תיאור</button></span></div>'
+      + '<div class="bone-only"><div class="sk-grid"><div class="sk-stage">' + front() + '<div class="sk-tip"></div></div>' + side() + '</div>'
+      + '<div class="sk-legend"><span><i style="background:#93B4F5"></i>שלד הציר</span><span><i style="background:#F5C27A"></i>שלד הגפיים</span></div></div>'
+      + '<div class="mu-only"><div class="sk-stage mu-stage">' + muscleSvg(false) + muscleSvg(true) + '<div class="sk-tip"></div></div>'
+      + '<div class="mu-legend"><span><i class="dot o"></i>מוצא (Origin)</span><span><i class="dot i"></i>אחיזה (Insertion)</span></div></div>'
       + '<div class="sk-panel" aria-live="polite"></div>'
-      + '<div class="sk-list" aria-label="רשימת העצמות">' + ORDER.map(function(id){ return '<button type="button" data-pick="' + id + '">' + B[id].pr + '</button>'; }).join("") + '</div>';
+      + '<div class="sk-list bone-only" aria-label="רשימת העצמות">' + ORDER.map(function(id){ return '<button type="button" data-pick="' + id + '">' + B[id].pr + '</button>'; }).join("") + '</div>'
+      + '<div class="sk-list mu-only" aria-label="רשימת השרירים">' + MORDER.map(function(id){ return '<button type="button" data-mpick="' + id + '">' + MU[id].he + '<small lang="en">' + MU[id].en + '</small></button>'; }).join("") + '</div>';
     buildVerts(root);
-    var panel = root.querySelector(".sk-panel"), tip = root.querySelector(".sk-tip"), stage = root.querySelector(".sk-stage");
+    var panel = root.querySelector(".sk-panel"), stages = root.querySelectorAll(".sk-stage"), tips = root.querySelectorAll(".sk-tip");
     root.querySelectorAll(".sk-bone").forEach(function(el){ el.setAttribute("data-g", B[el.dataset.b].g === AX ? "ax" : "ap"); });
-    var mode = "explore", sel = null, quiz = null;
+    var sys = "bone", mode = "explore", view = "front", layer = 1, qt = "name", quiz = null, timer = 0;
+    /* The next quiz question comes after a pause; switching mode or system cancels it. */
+    function later(ms){ clearTimeout(timer); timer = setTimeout(newQ, ms); }
+    function S(){ return sys === "mus" ? MU : B; }
+    function deck(){ return sys === "mus" ? MORDER : ORDER; }
+    function nm(id){ return sys === "mus" ? MU[id].he : B[id].pr; }
 
+    /* ----- highlighting ----- */
     function mark(id, cls){
-      root.querySelectorAll(".sk-bone." + cls).forEach(function(e){ e.classList.remove(cls); });
-      if (id) root.querySelectorAll('.sk-bone[data-b="' + id + '"]').forEach(function(e){ e.classList.add(cls); });
+      var sel = sys === "mus" ? ".mu" : ".bone-only .sk-bone", key = sys === "mus" ? "data-m" : "data-b";
+      root.querySelectorAll(sel + "." + cls).forEach(function(e){ e.classList.remove(cls); });
+      if (id) root.querySelectorAll(sel + "[" + key + '="' + id + '"]').forEach(function(e){ e.classList.add(cls); });
     }
+    function clearAll(){ ["on","ok","bad"].forEach(function(c){ mark(null, c); }); attach(null); tips.forEach(function(t){ t.classList.remove("show"); }); }
+    /* Light up the origin (blue) and insertion (orange) bones of a muscle; the other muscles fade. */
+    function attach(id){
+      root.querySelectorAll(".mu-svg .sk-bone.mo,.mu-svg .sk-bone.mi").forEach(function(e){ e.classList.remove("mo", "mi"); });
+      root.classList.toggle("mu-focus", !!id);
+      if (!id) return;
+      MU[id].ob.forEach(function(b){ root.querySelectorAll('.mu-svg .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("mo"); }); });
+      MU[id].ib.forEach(function(b){ root.querySelectorAll('.mu-svg .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("mi"); }); });
+    }
+    function setView(v){ view = v; root.classList.toggle("view-front", v === "front"); root.classList.toggle("view-back", v === "back");
+      root.querySelectorAll("[data-view]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.view === v)); }); }
+    function setLayer(l){ layer = l; root.classList.toggle("layer-1", l === 1); root.classList.toggle("layer-2", l === 2);
+      root.querySelectorAll("[data-layer]").forEach(function(b){ b.setAttribute("aria-pressed", String(+b.dataset.layer === l)); }); }
+    /* Make a muscle visible: switch to its layer, and to the other view if it isn't drawn in this one. */
+    function reveal(id){
+      var l = MU[id].deep ? 2 : 1; if (layer !== l) setLayer(l);
+      if (!root.querySelector(".mu-" + view + ' .mu[data-m="' + id + '"]')) setView(view === "front" ? "back" : "front");
+    }
+
+    /* ----- panel and bubble ----- */
+    function sayBtn(id){ return canSpeak ? '<button type="button" class="sk-say" data-say="' + id + '" aria-label="הקראת השם ' + tterm(id) + '" title="הקראה">🔊</button>' : ''; }
+    function tterm(id){ return MU[id] && sys === "mus" ? MU[id].en : term(B[id]); }
     function info(id){
+      if (sys === "mus") { var m = MU[id];
+        return '<h4 class="la-main"><span>' + m.he + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en" lang="en" dir="ltr">' + m.en + '</span></div>'
+          + '<div class="sk-chips"><span class="sk-chip">' + RG[m.reg] + '</span><span class="sk-chip ap">' + (m.deep ? "שכבה עמוקה" : "שכבה שטחית") + '</span></div>'
+          + '<dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(m.o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(m.i) + '</dd><dt>פעולה</dt><dd>' + lt(m.a) + '</dd></dl>';
+      }
       var b = B[id];
-      return '<h4 class="la-main"><span>' + b.pr + '</span>' + (canSpeak ? '<button type="button" class="sk-say" data-say="' + id + '" aria-label="הקראת השם ' + term(b) + '" title="הקראה">🔊</button>' : '') + '</h4><div class="he-sub"><span class="en">בלטינית: <bdi lang="la">' + b.la + '</bdi></span></div><div class="sk-chips"><span class="sk-chip ' + (b.g === AP ? "ap" : "") + '">' + b.g + '</span>'
+      return '<h4 class="la-main"><span>' + b.pr + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en">בלטינית: <bdi lang="la">' + b.la + '</bdi></span></div><div class="sk-chips"><span class="sk-chip ' + (b.g === AP ? "ap" : "") + '">' + b.g + '</span>'
         + (b.n ? '<span class="sk-chip">' + b.n + '</span>' : '') + '</div><p>' + b.fact + '</p>';
     }
     function showTip(id, ev){
-      var r = stage.getBoundingClientRect(), x, y;
+      var stage = stages[sys === "mus" ? 1 : 0], tip = tips[sys === "mus" ? 1 : 0], r = stage.getBoundingClientRect(), x, y;
       if (ev && ev.clientX) { x = ev.clientX - r.left; y = ev.clientY - r.top; }
-      else { var bb = root.querySelector('.sk-front .sk-bone[data-b="' + id + '"]'); if (!bb) { tip.classList.remove("show"); return; } var q = bb.getBoundingClientRect(); x = q.left + q.width / 2 - r.left; y = q.top - r.top + 6; }
-      tip.innerHTML = '<span class="tl" lang="en" dir="ltr">' + term(B[id]) + '</span>'
-        + (canSpeak ? '<button type="button" class="sk-say" data-say="' + id + '" aria-label="הקראת השם ' + term(B[id]) + '" title="הקראה">🔊</button>' : '');
+      else { var bb = sys === "mus" ? root.querySelector(".mu-" + view + ' .mu[data-m="' + id + '"]') : root.querySelector('.sk-front .sk-bone[data-b="' + id + '"]');
+        if (!bb) { tip.classList.remove("show"); return; } var q = bb.getBoundingClientRect(); x = q.left + q.width / 2 - r.left; y = q.top - r.top + 6; }
+      tip.innerHTML = '<span class="tl" lang="en" dir="ltr">' + tterm(id) + '</span>' + sayBtn(id);
       tip.style.left = Math.max(90, Math.min(r.width - 90, x)) + "px"; tip.style.top = Math.max(34, y) + "px"; tip.classList.add("show");
     }
     function explore(id, ev){
-      sel = id; mark(id, "on"); panel.innerHTML = info(id); showTip(id, ev);
-      root.querySelectorAll(".sk-list button").forEach(function(b){ b.classList.toggle("on", b.dataset.pick === id); });
+      if (sys === "mus") { reveal(id); attach(id); }
+      mark(id, "on"); panel.innerHTML = info(id); showTip(id, ev);
+      root.querySelectorAll(".sk-list button").forEach(function(b){ b.classList.toggle("on", (b.dataset.pick || b.dataset.mpick) === id); });
     }
-    /* Each round asks every bone exactly once, in random order (a shuffled deck), so questions don't repeat. */
+
+    /* ----- quiz: each round asks every item exactly once, in random order (a shuffled deck) ----- */
+    function score(){ return '<p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>'; }
     function deal(){
-      var d = ORDER.slice();
+      var d = deck().slice();
       for (var i = d.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, t = d[i]; d[i] = d[j]; d[j] = t; }
       if (quiz.last && d[d.length - 1] === quiz.last && d.length > 1) { var t2 = d[0]; d[0] = d[d.length - 1]; d[d.length - 1] = t2; }
       quiz.deck = d;
     }
+    function question(){
+      var n = deck().length, t = quiz.target, prog = '<p class="sk-score">שאלה ' + (n - quiz.deck.length) + ' מתוך ' + n + ' · ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>';
+      if (sys !== "mus") return '<p class="sk-q">איפה נמצא/ת: <b>' + B[t].pr + '</b>?</p><p class="sk-hint">לוחצים על העצם בשלד' + (/spine|sacrum|coccyx/.test(t) ? ' (אפשר גם במבט מהצד)' : '') + '.</p>' + prog;
+      var hint = '<p class="sk-hint">לוחצים על השריר. אפשר להחליף מבט (מלפנים / מאחור) ושכבה (שטחית / עמוקה).</p>';
+      if (qt === "name") return '<p class="sk-q">איפה נמצא השריר: <b>' + MU[t].he + '</b>?</p>' + hint + prog;
+      return '<p class="sk-q">איזה שריר מתאים לתיאור?</p><dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(MU[t].o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(MU[t].i) + '</dd><dt>פעולה</dt><dd>' + lt(MU[t].a) + '</dd></dl>' + hint + prog;
+    }
     function newQ(){
       if (!quiz.deck) deal();
+      clearAll();
       if (!quiz.deck.length) {
-        tip.classList.remove("show"); mark(null, "ok"); mark(null, "bad"); mark(null, "on");
-        panel.innerHTML = '<p class="sk-q">🏁 סיימת סבב: כל ' + ORDER.length + ' העצמות!</p><p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + ' (נכון בניסיון הראשון)</p>'
+        panel.innerHTML = '<p class="sk-q">🏁 סיימת סבב: כל ' + deck().length + (sys === "mus" ? ' השרירים!' : ' העצמות!') + '</p><p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + ' (נכון בניסיון הראשון)</p>'
           + '<p><button type="button" class="sk-again" data-again>סבב חדש</button></p>';
         return;
       }
-      quiz.target = quiz.deck.pop(); quiz.last = quiz.target; quiz.tries = 0; tip.classList.remove("show");
-      mark(null, "ok"); mark(null, "bad"); mark(null, "on");
-      panel.innerHTML = '<p class="sk-q">איפה נמצא/ת: <b>' + B[quiz.target].pr + '</b>?</p><p class="sk-hint">לוחצים על העצם בשלד' + (/spine|sacrum|coccyx/.test(quiz.target) ? ' (אפשר גם במבט מהצד)' : '') + '.</p><p class="sk-score">שאלה ' + (ORDER.length - quiz.deck.length) + ' מתוך ' + ORDER.length + ' · ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>';
+      quiz.target = quiz.deck.pop(); quiz.last = quiz.target; quiz.tries = 0;
+      panel.innerHTML = question();
     }
+    function showAnswer(){ if (sys === "mus") { reveal(quiz.target); attach(quiz.target); } mark(quiz.target, "ok"); }
     function answer(id, ev){
       if (!quiz.target) return;
       if (id === quiz.target) {
         if (quiz.tries === 0) quiz.right++; quiz.asked++;
-        mark(id, "ok"); showTip(id, ev);
-        panel.innerHTML = '<p class="sk-q">✅ נכון!</p>' + info(id) + '<p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>';
-        quiz.target = null; setTimeout(newQ, 2300);
+        mark(null, "bad"); mark(id, "ok"); if (sys === "mus") attach(id); showTip(id, ev);
+        panel.innerHTML = '<p class="sk-q">✅ נכון!</p>' + info(id) + score();
+        quiz.target = null; later(sys === "mus" ? 3600 : 2300);
       } else {
         quiz.tries++; mark(id, "bad"); showTip(id, ev);
         if (quiz.tries >= 2) {
-          quiz.asked++; mark(quiz.target, "ok");
-          panel.innerHTML = '<p class="sk-q">לא בדיוק. לחצת על <bdi>' + B[id].pr + '</bdi>.</p><p><bdi>' + B[quiz.target].pr + '</bdi> מסומן/ת עכשיו בירוק.</p><p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>';
-          quiz.target = null; setTimeout(newQ, 2600);
+          quiz.asked++; showAnswer();
+          panel.innerHTML = '<p class="sk-q">לא בדיוק. לחצת על <bdi>' + nm(id) + '</bdi>.</p><p>התשובה: <bdi><b>' + nm(quiz.target) + '</b></bdi>, מסומן/ת עכשיו בירוק.</p>' + score();
+          quiz.target = null; later(3000);
         } else {
-          panel.innerHTML = '<p class="sk-q">זה <bdi>' + B[id].pr + '</bdi>. נסו שוב: איפה <b>' + B[quiz.target].pr + '</b>?</p><p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>';
+          panel.innerHTML = '<p class="sk-q">זה <bdi>' + nm(id) + '</bdi>. נסו שוב.</p>' + question().replace(/<p class="sk-score">[\s\S]*$/, "") + score();
         }
       }
     }
     function pick(id, ev){ if (mode === "quiz") answer(id, ev); else explore(id, ev); }
+    function start(){
+      clearTimeout(timer); clearAll(); root.querySelectorAll(".sk-list button").forEach(function(b){ b.classList.remove("on"); });
+      if (mode === "quiz") { quiz = {right:0, asked:0, target:null}; newQ(); return; }
+      quiz = null;
+      panel.innerHTML = sys === "mus"
+        ? '<p class="sk-q">לוחצים על שריר כדי לראות את השם שלו</p><p class="sk-hint">מקבלים את המוצא, האחיזה והפעולה, והעצמות שהשריר מחובר אליהן נצבעות: מוצא בכחול ואחיזה בכתום. השרירים העמוקים (כמו הרומבואידים, זוקפי הגב והמותני-כסלי) נמצאים ב"שכבה עמוקה".</p>'
+        : '<p class="sk-q">לוחצים על עצם כדי לראות את השם שלה</p><p class="sk-hint">אפשר גם לבחור מהרשימה למטה. במצב "בחן את עצמך" מקבלים שם של עצם, וצריך למצוא אותה בשלד.</p>';
+    }
+
     root.addEventListener("click", function(e){
-      var sb = e.target.closest && e.target.closest("[data-say]"); if (sb) { e.stopPropagation(); say(sb.dataset.say, sb); return; }
-      var bone = e.target.closest && e.target.closest(".sk-bone"); if (bone) { pick(bone.dataset.b, bone.closest(".sk-sideview") ? null : e); return; }
-      var p = e.target.closest && e.target.closest("[data-pick]"); if (p) { explore(p.dataset.pick); return; }
-      if (e.target.closest && e.target.closest(".sk-stage") && !e.target.closest(".sk-tip")) tip.classList.remove("show");
-      var m = e.target.closest && e.target.closest("[data-mode]");
-      if (m) { mode = m.dataset.mode; root.classList.toggle("quiz", mode === "quiz");
-        root.querySelectorAll("[data-mode]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === m)); });
-        if (mode === "quiz") { quiz = {right:0, asked:0, target:null}; newQ(); } else { mark(null, "ok"); mark(null, "bad"); start(); } return; }
-      if (e.target.closest && e.target.closest("[data-groups]")) { var on = root.classList.toggle("groups"); e.target.closest("[data-groups]").setAttribute("aria-pressed", String(on)); return; }
-      if (e.target.closest && e.target.closest("[data-again]") && quiz) { quiz.right = 0; quiz.asked = 0; quiz.deck = null; deal(); newQ(); return; }
-      if (e.target.closest && e.target.closest("[data-skip]") && quiz) { quiz.asked++; mark(quiz.target, "ok"); var t = quiz.target; quiz.target = null; panel.innerHTML = '<p class="sk-q"><bdi>' + B[t].pr + '</bdi> מסומן/ת בירוק.</p><p class="sk-score">ניקוד: ' + quiz.right + ' מתוך ' + quiz.asked + '</p>'; setTimeout(newQ, 1800); }
+      var c = function(s){ return e.target.closest && e.target.closest(s); }, el;
+      if ((el = c("[data-say]"))) { e.stopPropagation(); say(el.dataset.say, el, sys === "mus" ? MU[el.dataset.say].en : null); return; }
+      if ((el = c(".mu"))) { pick(el.dataset.m, e); return; }
+      if ((el = c(".bone-only .sk-bone"))) { pick(el.dataset.b, el.closest(".sk-sideview") ? null : e); return; }
+      if ((el = c("[data-pick]")) || (el = c("[data-mpick]"))) { explore(el.dataset.pick || el.dataset.mpick); return; }
+      if (c(".sk-stage") && !c(".sk-tip")) tips.forEach(function(t){ t.classList.remove("show"); });
+      if ((el = c("[data-sys]"))) { if (el.dataset.sys === sys) return; sys = el.dataset.sys; clearAll();
+        root.classList.toggle("sys-bone", sys === "bone"); root.classList.toggle("sys-mus", sys === "mus");
+        root.querySelectorAll("[data-sys]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === el)); }); start(); return; }
+      if ((el = c("[data-mode]"))) { mode = el.dataset.mode; root.classList.toggle("quiz", mode === "quiz");
+        root.querySelectorAll("[data-mode]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === el)); }); start(); return; }
+      if ((el = c("[data-view]"))) { setView(el.dataset.view); return; }
+      if ((el = c("[data-layer]"))) { setLayer(+el.dataset.layer); return; }
+      if ((el = c("[data-qt]"))) { qt = el.dataset.qt; root.querySelectorAll("[data-qt]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === el)); }); if (mode === "quiz") start(); return; }
+      if ((el = c("[data-groups]"))) { var on = root.classList.toggle("groups"); el.setAttribute("aria-pressed", String(on)); return; }
+      if (c("[data-again]") && quiz) { quiz.right = 0; quiz.asked = 0; quiz.deck = null; deal(); newQ(); return; }
+      if (c("[data-skip]") && quiz && quiz.target) { quiz.asked++; var t = quiz.target; showAnswer(); quiz.target = null;
+        panel.innerHTML = '<p class="sk-q"><bdi>' + nm(t) + '</bdi> מסומן/ת בירוק.</p>' + score(); later(2200); }
     });
-    root.addEventListener("keydown", function(e){ if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("sk-bone")) { e.preventDefault(); pick(e.target.dataset.b); } });
-    function start(){ sel = null; mark(null, "on"); root.querySelectorAll(".sk-list button").forEach(function(b){ b.classList.remove("on"); });
-      panel.innerHTML = '<p class="sk-q">לוחצים על עצם כדי לראות את השם שלה</p><p class="sk-hint">אפשר גם לבחור מהרשימה למטה. במצב "בחן את עצמך" מקבלים שם של עצם, וצריך למצוא אותה בשלד.</p>'; }
+    root.addEventListener("keydown", function(e){
+      if (e.key !== "Enter" && e.key !== " ") return; var t = e.target.classList;
+      if (t && t.contains("mu")) { e.preventDefault(); pick(e.target.dataset.m); }
+      else if (t && t.contains("sk-bone") && e.target.closest(".bone-only")) { e.preventDefault(); pick(e.target.dataset.b); }
+    });
     start();
   }
   function scan(){ var el = document.getElementById("skelSim"); if (el && !el.dataset.init) init(el); }

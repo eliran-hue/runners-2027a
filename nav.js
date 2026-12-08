@@ -54,7 +54,7 @@
     ["/branch/enrichment/", "העשרה", [["/branch/nutrition/", "תזונה לרצים"]]]
   ];
   var SCIENCE = [
-    ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד"], ["/science/anatomy/unit1/", "יחידה 1: מערכות גוף האדם"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת השלד"], ["/science/anatomy/unit4/", "יחידה 4: רקמת השריר"], ["/science/anatomy/unit5/", "יחידה 5: שרירים"]]],
+    ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד ושרירים"], ["/science/anatomy/unit1/", "יחידה 1: מערכות גוף האדם"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת השלד"], ["/science/anatomy/unit4/", "יחידה 4: רקמת השריר"], ["/science/anatomy/unit5/", "יחידה 5: שרירים"]]],
     [null, "פיזיולוגיה"],
     [null, "קניזיולוגיה"]
   ];
