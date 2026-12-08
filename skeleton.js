@@ -45,7 +45,12 @@
   B.jAC = {ofTxt:"בין השכמה (האקרומיון) לעצם הבריח", of:["scapula","clavicle"], pr:"מפרק אקרומיו-קלביקולרי (Acromioclavicular)", la:"Articulatio acromioclavicularis", en:"Acromioclavicular joint", g:JTG, mk:"jt", fact:"בין זיז האקרומיון בשכמה לקצה החיצוני של עצם הבריח. מיוצב בקפסולה נוקשה וברצועות חזקות."};
   B.jSC = {ofTxt:"בין עצם הבריח לעצם החזה", of:["clavicle","sternum"], pr:"מפרק סטרנו-קלביקולרי (Sternoclavicular)", la:"Articulatio sternoclavicularis", en:"Sternoclavicular joint", g:JTG, mk:"jt", fact:"בין הקצה הפנימי של עצם הבריח לעצם החזה. שותף לנשיאת העומסים על הגפה, ודרכו הגפה העליונה מתחברת לשלד הציר."};
   B.jST = {ofTxt:"בין השכמה לצלעות", of:["scapula","ribsTrue","ribsFalse"], pr:"מפרק סקפולו-תורקלי (Scapulothoracic)", en:"Scapulothoracic joint", g:JTG, mk:"jt", fact:"לא מפרק אמיתי, אלא המגע בין השכמה לצלעות (בית החזה). תורם כשליש מטווח התנועה של הכתף. השרירים שמניעים את השכמה, כמו המשונן הקדמי, הרומבואידים והטרפז, פועלים כאן."};
-  var LMORDER = ["acromion","glenoid","latCond","jGH","jAC","jSC","jST"];
+  B.medCond = {ofTxt:"חלק מעצם השוקה", of:["tibia"], pr:"קונדיל מדיאלי של השוקה (Medial condyle)", la:"Condylus medialis tibiae", en:"Medial condyle", g:LMG, mk:"lm", fact:"הבליטה הפנימית בראש עצם השוקה, מתחת לברך. מתחתיה נאחז החייט (Sartorius). מולה, בצד החיצוני, נמצא ה-lateral condyle."};
+  B.femCond = {ofTxt:"חלק מעצם הירך", of:["femur"], pr:"קונדילים של עצם הירך (Femoral condyles)", la:"Condyli femoris", en:"Femoral condyles", g:LMG, mk:"lm", fact:"שתי הבליטות בקצה התחתון של עצם הירך: אחת פנימית (medial condyle) ואחת חיצונית (lateral condyle). הן יושבות על ראש השוקה ויוצרות איתו את מפרק הברך. משתיהן יוצא הסובך (Gastrocnemius)."};
+  B.tibTub = {ofTxt:"חלק מעצם השוקה", of:["tibia"], pr:"בליטת השוקה (Tibial tuberosity)", la:"Tuberositas tibiae", en:"Tibial tuberosity", g:LMG, mk:"lm", fact:"בליטה בחזית עצם השוקה, קצת מתחת לברך. בה נאחז הארבע-ראשי, דרך הגיד שעובר מעל הפיקה."};
+  B.medMall = {ofTxt:"חלק מעצם השוקה", of:["tibia"], pr:"בליטת הקרסול הפנימית (Medial malleolus)", la:"Malleolus medialis", en:"Medial malleolus", g:LMG, mk:"lm", fact:"הבליטה בצד הפנימי של הקרסול, בקצה התחתון של עצם השוקה. בצד החיצוני יש בליטה דומה, ה-lateral malleolus, שהיא הקצה התחתון של השוקית. שתיהן חובקות את הקפץ (Talus) במפרק הקרסול."};
+  B.jHip = {ofTxt:"בין האגן לעצם הירך", of:["ilium","ischium","pubis","femur"], pr:"מפרק הירך (Hip joint)", la:"Articulatio coxae", en:"Hip joint", g:JTG, mk:"jt", fact:"בין האגן לעצם הירך: ראש עצם הירך יושב בשקע באגן (Acetabulum), שנוצר במפגש של שלוש העצמות: כסל, שת וחיק. מפרק סינוביאלי רב-צירי (כדורי), עם תנועה לכל הכיוונים."};
+  var LMORDER = ["acromion","glenoid","latCond","medCond","femCond","tibTub","medMall","jGH","jAC","jSC","jST","jHip"];
   var ORDER = ["skull","spineC","clavicle","scapula","sternum","ribsTrue","ribsFalse","ribsFloat","spineT","humerus","radius","ulna","carpals","metacarpals","handPhal","spineL","ilium","ischium","pubis","sacrum","coccyx","femur","patella","tibia","fibula","tarsals","metatarsals","footPhal"];
 
   /* ---------- drawing (front view; viewer's left = person's right; paired bones are mirrored) ---------- */
@@ -116,10 +121,10 @@
   /* Clickable markers: landmarks on the person's right (viewer's left), joints mirrored to the person's left. */
   function marks(){
     function mk(id, inner){ return '<g class="sk-bone sk-mark ' + B[id].mk + '" data-b="' + id + '" tabindex="0" role="button" aria-label="' + B[id].pr + '">' + inner + '</g>'; }
-    function dot(x, y){ return '<circle class="m" cx="' + x + '" cy="' + y + '" r="3.6"/><circle class="h" cx="' + x + '" cy="' + y + '" r="8"/>'; }
+    function dot(x, y){ return '<circle class="m" cx="' + x + '" cy="' + y + '" r="3.6"/><circle class="h" cx="' + x + '" cy="' + y + '" r="7"/>'; }
     function ring(x, y, rx, ry){ return '<ellipse class="m" cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + (ry || rx) + '"/><ellipse class="h" cx="' + x + '" cy="' + y + '" rx="' + Math.max(8, rx + 3) + '" ry="' + Math.max(8, (ry || rx) + 3) + '"/>'; }
-    return '<g class="sk-marks">' + mk("acromion", dot(101, 135)) + mk("glenoid", dot(110, 154)) + mk("latCond", dot(124, 526))
-      + mk("jST", ring(183, 178, 7, 22)) + mk("jGH", ring(198, 152, 6)) + mk("jAC", ring(195, 134, 4.6)) + mk("jSC", ring(155, 138, 4.6)) + '</g>';
+    return '<g class="sk-marks">' + mk("acromion", dot(101, 135)) + mk("glenoid", dot(110, 154)) + mk("latCond", dot(124, 526)) + mk("medCond", dot(144, 526)) + mk("femCond", dot(121, 505) + dot(145, 505)) + mk("tibTub", dot(135, 539)) + mk("medMall", dot(142.5, 640))
+      + mk("jST", ring(183, 178, 7, 22)) + mk("jGH", ring(198, 152, 6)) + mk("jAC", ring(195, 134, 4.6)) + mk("jSC", ring(155, 138, 4.6)) + mk("jHip", ring(170, 354, 7)) + '</g>';
   }
   function front(){ var s = bones(false) + marks();
     return '<svg class="sk-front" viewBox="60 0 180 708" role="group" aria-label="השלד במבט מלפנים">'
@@ -548,7 +553,7 @@
         : '<p class="sk-q">לוחצים על עצם כדי לראות את השם שלה</p><p class="sk-hint">אפשר גם לבחור מהרשימה למטה. במצב "בחן את עצמך" מקבלים שם של עצם, וצריך למצוא אותה בשלד.</p>';
     }
 
-    var LMHELP = '<p class="sk-q">נקודות ומפרקים</p><p class="sk-hint">נקודות ציון על עצמות (עיגול מלא) מסומנות בצד ימין של הגוף, ומפרקי הכתף (טבעת) בצד שמאל. לוחצים על סימון כדי לראות מה הוא. במצב "בחן את עצמך" הם נכנסים גם לשאלות.</p>';
+    var LMHELP = '<p class="sk-q">נקודות ומפרקים</p><p class="sk-hint">נקודות ציון על עצמות (עיגול מלא) מסומנות בצד ימין של הגוף, ומפרקים (טבעת: הכתף והירך) בצד שמאל. לוחצים על סימון כדי לראות מה הוא. במצב "בחן את עצמך" הם נכנסים גם לשאלות.</p>';
     root.addEventListener("click", function(e){
       var c = function(s){ return e.target.closest && e.target.closest(s); }, el;
       if ((el = c("[data-say]"))) { e.stopPropagation(); say(el.dataset.say, el, sys === "mus" ? MU[el.dataset.say].en : null); return; }
