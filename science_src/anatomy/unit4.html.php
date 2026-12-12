@@ -73,6 +73,13 @@ figure{margin:0}
 .figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start}
 .figrow .fig{margin-top:0}
 figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+/* embedded videos from the presentation (youtube-nocookie), with a link to open them on YouTube */
+.yv{margin-top:12px}
+.yv .vbox{position:relative;aspect-ratio:16/9;max-width:560px;background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.yv .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yv figcaption a{color:var(--accent);font-weight:600}
+.vrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:4px}
+.vrow .yv .vbox{max-width:none}
 details.more{margin-top:12px}
 details.more summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:600 15px var(--body);color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:999px;padding:6px 14px;list-style:none}
 details.more summary::-webkit-details-marker{display:none}
@@ -400,7 +407,7 @@ html:()=>`
 <li><b>פסי Z:</b> שומרים על המבנה, ובעזרתם הסרקומרים מחוברים זה לזה במבנה מסודר.</li>
 </ul></li>
 </ul>
-<p style="margin-top:6px">סרטון הסבר מהמצגת: <a href="https://www.youtube.com/watch?v=QVLYw4mhUIg" target="_blank" rel="noopener" style="color:var(--accent)">YouTube ↗</a></p></div>
+<figure class="fig yv"><div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/QVLYw4mhUIg?rel=0" title="סרטון הסבר מהמצגת: הסרקומר" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>▶ סרטון הסבר מהמצגת: הסרקומר · <a href="https://www.youtube.com/watch?v=QVLYw4mhUIg" target="_blank" rel="noopener">פתיחה ביוטיוב ↗</a></figcaption></figure></div>
 
 <div class="block"><h3>תיאוריית החלקת הסיבים</h3>
 <p>בתוך הסרקומר, האקטין והמיוזין מסודרים לסירוגין, האחד על פני השני. כשהשריר מקבל פקודה מהמוח להתכווץ, <b>המיוזין מחליק על פני האקטין</b> בעזרת בליטות קטנות (ראשי המיוזין). נוצרת ביניהם חפיפה גדולה יותר, ובזכותה <b>כל השריר מתקצר</b>.</p>
@@ -415,7 +422,7 @@ ${fig("sliding","למעלה: סרקומר רפוי. למטה: סרקומר מכ�
 </ul></div>
 <div class="block"><h3>שלב אחר שלב</h3>
 ${steps()}
-<p style="margin-top:8px">סרטונים מהמצגת: <a href="https://www.youtube.com/watch?v=G34nyeD_glA" target="_blank" rel="noopener" style="color:var(--accent)">סרטון 1 ↗</a> · <a href="https://www.youtube.com/watch?v=eSACVKKALWs" target="_blank" rel="noopener" style="color:var(--accent)">סרטון 2 ↗</a></p></div>
+<div class="vrow"><figure class="fig yv"><div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/G34nyeD_glA?rel=0" title="סרטון 1 מהמצגת: מנגנון ההתכווצות" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>▶ סרטון 1 מהמצגת: מנגנון ההתכווצות · <a href="https://www.youtube.com/watch?v=G34nyeD_glA" target="_blank" rel="noopener">פתיחה ביוטיוב ↗</a></figcaption></figure><figure class="fig yv"><div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/eSACVKKALWs?rel=0" title="סרטון 2 מהמצגת: מנגנון ההתכווצות" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>▶ סרטון 2 מהמצגת: מנגנון ההתכווצות · <a href="https://www.youtube.com/watch?v=eSACVKKALWs" target="_blank" rel="noopener">פתיחה ביוטיוב ↗</a></figcaption></figure></div></div>
 <div class="trick"><b class="tag">טריק לזכירה</b><b>"עצב, סידן, נקשר, דוחף"</b>. הסידן הוא <b>המפתח</b> שפותח את המנעול, ה-ATP הוא <b>הדלק</b>. בלי סידן אין חיבור, ובלי ATP אין דחיפה.</div>
 `,
 quiz:[

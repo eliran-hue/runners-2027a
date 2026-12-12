@@ -261,8 +261,13 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .mus-p{margin:0}.mus-p .plate{background:transparent;border:0;padding:0;display:flex;justify-content:center}
 .mus-p img{border-radius:10px}
 .mus-p img{display:block;max-height:280px;width:auto;max-width:100%}
-.vid{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font:600 14.5px var(--body);color:var(--accent);text-decoration:none}
-.vid:hover{text-decoration:underline}
+/* embedded videos from the presentation (youtube-nocookie), with a link to open them on YouTube */
+.yv{margin-top:12px}
+.yv .vbox{position:relative;aspect-ratio:16/9;max-width:560px;background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.yv .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yv figcaption a{color:var(--accent);font-weight:600}
+.vrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:4px}
+.vrow .yv .vbox{max-width:none}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}
 .part{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-width:0}
 .part .pn{font-weight:800;margin-bottom:2px}
@@ -321,7 +326,7 @@ const fig=(k,c,h)=>`<figure class="fig"><div class="plate"><img src="${IMG[k]}" 
 const figs=(...a)=>`<div class="figrow">${a.join("")}</div>`;
 const more=(label,...d)=>`<details class="more"><summary>${label}</summary><div>${d.join("")}</div></details>`;
 const L=t=>`<span class="lat">${t}</span>`;
-const vid=(id,label)=>`<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶ ${label||"סרטון הסבר מהמצגת"} ↗</a>`;
+const vid=(id,label)=>`<figure class="fig yv"><div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${label||"סרטון הסבר מהמצגת"}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>▶ ${label||"סרטון הסבר מהמצגת"} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">פתיחה ביוטיוב ↗</a></figcaption></figure>`;
 const trick=t=>`<div class="trick"><b class="tag">טריק לזכירה</b>${t}</div>`;
 const warn=t=>`<div class="block warn"><h3>שימו לב</h3><p>${t}</p></div>`;
 const run=t=>`<div class="block"><h3>חיבור לריצה</h3><p>${t}</p></div>`;
@@ -503,8 +508,8 @@ function mus(id,opt){
     ${m.parts?"":row(["מוצא","ko"],m.o)+row(["אחיזה","ki"],m.i)}
     ${row(["פעולה","ka"],list(m.a))}
     ${m.extra?`<p class="mx">${m.extra}</p>`:""}
-    ${m.vid?vid(m.vid):""}
   </div>${m.img?`<figure class="mus-p"><div class="plate"><img src="${IMG[m.img]}" alt="${m.en}" loading="lazy"></div></figure>`:""}</div>
+  ${m.vid?vid(m.vid,`סרטון הסבר מהמצגת: ${m.he}`):""}
   ${parts}${opt.after||""}</article>`;
 }
 
@@ -649,7 +654,7 @@ ${mus("erect")}
 <ol><li>בהגנה על איברים פנימיים ובתמיכה בהם</li><li>בנשימה (עוזרים בהרמת הסרעפת)</li><li>בשמירה על יציבות האגן ועמוד השדרה</li><li>בהגברת הלחץ התוך-בטני</li></ol>
 <p>הם נאחזים בצלעות, בעצם האגן, בעצם הכסל, בפאציה הגבית וב<b>קו הלבן</b> ${L("linea alba")}: רצועת גידים אורכית שנוצרת מאיחוי הרקמות הגידיות של שאר שרירי הבטן. השרירים פועלים בסנכרון בכפיפה לפנים ולצדדים, בסיבוב עמוד השדרה ובסיבוב עצם האגן.</p>
 ${fig("layers","כיווני הסיבים של שרירי הבטן",280)}
-<p style="margin-top:6px">${vid("4MeLHSjESlU","סרטון על שרירי הבטן")} · ${vid("EdeBTHMFLKY","סרטון נוסף")}</p></div>
+<div class="vrow">${vid("4MeLHSjESlU","סרטון על שרירי הבטן")}${vid("EdeBTHMFLKY","סרטון נוסף על שרירי הבטן")}</div></div>
 ${trick("ארבע השכבות <b>מבחוץ פנימה</b>: ישר בטני ← אלכסוני חיצוני ← אלכסוני פנימי ← רוחבי בטני (העמוק ביותר). והרוחבי הוא <b>\"חגורת הבטן\"</b> של הגוף: הסיבים שלו אופקיים, כמו חגורה, והוא לא מניע אלא <b>מייצב</b>.")}
 ${mus("rect")}
 ${mus("eobl")}
@@ -673,7 +678,7 @@ quiz:[
 
 {id:"hip",short:"5.6 האגן והירך",title:"שרירי האגן ומפרק הירך",sub:"מותני-כסלי, רצפת האגן, עכוז גדול ובינוני, TFL ומקרבי הירך",
 html:()=>`
-${mus("psoas",{after:`<p style="margin:8px 0 0">${vid("31I6OQajLFQ","סרטון על Psoas ו-Iliacus")}</p>`})}
+${mus("psoas",{after:vid("31I6OQajLFQ","סרטון על Psoas ו-Iliacus")})}
 ${trick("<b>Ilio</b> = עצם ה<b>כסל</b> (Ilium), <b>Psoas</b> = <b>מותן</b>. שני השמות, שריר אחד בתפקוד: <b>מרים את הברך</b> (כפיפת ירך). ומי שיושב הרבה מקצר אותו, ואז הוא מושך את החוליות קדימה ומגדיל את הלורדוזה.")}
 <div class="block"><h3>רצפת האגן</h3>
 <p>במצגת רצפת האגן מופיעה באיורים בלבד: שכבה של שרירים שסוגרת את האגן מלמטה.</p>
