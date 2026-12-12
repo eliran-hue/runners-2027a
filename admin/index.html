@@ -142,7 +142,14 @@ td.act .lg{font-size:11.5px;color:var(--muted)}.hl li.lgi{color:var(--ink)}
 .scr:first-child{border-top:0}
 .scr input,.scr select{font:inherit;font-size:15px;width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .scr input:focus,.scr select:focus{border-color:var(--accent)}
-.scr input[type=date]{font-variant-numeric:tabular-nums}
+.scr input[data-f=d]{font-variant-numeric:tabular-nums;text-align:right}
+/* date as dd/mm/yyyy (the browser's own date field follows its language, e.g. mm/dd/yyyy); the calendar button opens a hidden native picker */
+.dwrap{position:relative;display:flex;align-items:center;min-width:0}
+.dwrap input[data-f=d]{padding-left:38px}
+.dwrap .cal{position:absolute;left:3px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.dwrap .cal:hover{color:var(--accent);background:var(--accent-soft)}
+.dwrap .dpick{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+.scr input.inv{border-color:#c0392b}
 .scr.bad input[data-f=t]{border-color:#c0392b}
 .scr.past>*:not(.scx){opacity:.6}
 .scr .scx{display:flex;align-items:center;gap:6px}
@@ -487,7 +494,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   function scDraw(){
     const today=new Date().toLocaleDateString("sv-SE");
     $("scList").innerHTML=scRows.length?`<div class="scr schd" aria-hidden="true"><span>תאריך</span><span>סוג</span><span>כותרת</span><span>הערה (לא חובה)</span><span></span></div>`+scRows.map((r,i)=>`<div class="scr${r.d&&r.d<today?" past":""}" data-i="${i}">
-      <input type="date" data-f="d" value="${esc(r.d)}" aria-label="תאריך" required>
+      <span class="dwrap"><input type="text" data-f="d" value="${dmy(r.d)}" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" dir="ltr" aria-label="תאריך (יום/חודש/שנה)" required><button type="button" class="cal" data-cal aria-label="בחירה מלוח שנה" title="בחירה מלוח שנה"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" class="dpick" value="${esc(r.d)}" tabindex="-1" aria-hidden="true"></span>
       <select data-f="k" aria-label="סוג">${Object.entries(SK).map(([k,l])=>`<option value="${k}"${k===r.k?" selected":""}>${l}</option>`).join("")}</select>
       <input type="text" data-f="t" value="${esc(r.t)}" maxlength="120" placeholder="למשל: מבחן באנטומיה" aria-label="כותרת">
       <input type="text" data-f="n" value="${esc(r.n||"")}" maxlength="160" placeholder="שעה, מקום..." aria-label="הערה (לא חובה)">
@@ -507,9 +514,22 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     if(scDirty()&&!await ask({title:"לעבור קורס בלי לשמור?",text:`השינויים בלוח של ${SCN[scCourse]} לא נשמרו, והם יימחקו.`,ok:"לעבור בלי לשמור",danger:true}))return;
     scLoad(b.dataset.sc);
   });
+  /* dates are typed and shown as dd/mm/yyyy, and stored as yyyy-mm-dd */
+  function dmy(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");return m?`${m[3]}/${m[2]}/${m[1]}`:""}
+  function isoOf(t){const m=/^\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})\s*$/.exec(t||"");if(!m)return "";
+    const d=+m[1],mo=+m[2],y=+m[3],x=new Date(Date.UTC(y,mo-1,d));
+    return x.getUTCFullYear()===y&&x.getUTCMonth()===mo-1&&x.getUTCDate()===d?`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`:""}
   $("scList").addEventListener("input",e=>{const f=e.target.dataset.f,row=e.target.closest(".scr");if(!f||!row)return;
+    if(f==="d"){const el=e.target;
+      if(e.inputType==="insertText"&&/^\d{2}$|^\d{1,2}\/\d{2}$/.test(el.value))el.value+="/";
+      const iso=isoOf(el.value);scRows[+row.dataset.i].d=iso;el.classList.toggle("inv",!!el.value.trim()&&!iso&&el.value.length>=8);scState();return}
     scRows[+row.dataset.i][f]=e.target.value;if(f==="t")row.classList.toggle("bad",!e.target.value.trim());scState()});
-  $("scList").addEventListener("change",e=>{if(e.target.dataset.f==="d")scDraw()});
+  $("scList").addEventListener("change",e=>{const row=e.target.closest(".scr");if(!row)return;
+    if(e.target.classList.contains("dpick")){if(e.target.value){scRows[+row.dataset.i].d=e.target.value;scDraw()}return}
+    if(e.target.dataset.f==="d"){if(isoOf(e.target.value))scDraw();else e.target.classList.toggle("inv",!!e.target.value.trim())}});
+  $("scList").addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(!b)return;const dp=b.parentNode.querySelector(".dpick");
+    const iso=scRows[+b.closest(".scr").dataset.i].d;if(iso)dp.value=iso;
+    try{dp.showPicker()}catch(_){dp.focus();dp.click()}});
   $("scList").addEventListener("click",async e=>{const b=e.target.closest("[data-rm]");if(!b)return;const r=scRows[+b.dataset.rm];
     if((r.t||"").trim()&&!await ask({title:"למחוק את האירוע?",text:`${r.t}${r.d?" ("+r.d.split("-").reverse().join("/")+")":""}\nהמחיקה תישמר רק כשתלחץ "שמירה".`,ok:"למחוק",danger:true}))return;
     scRows.splice(+b.dataset.rm,1);scDraw()});
@@ -519,7 +539,8 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   $("scSave").onclick=()=>{
     const m=$("scMsg"),ev=scClean(scRows);
     const bad=ev.findIndex(e=>!e.d||!e.t);
-    if(bad>=0){m.className="msg err";m.textContent=!ev[bad].d?"לכל אירוע צריך תאריך.":"לכל אירוע צריך כותרת.";const row=$("scList").querySelector(`.scr[data-i="${bad}"]`);if(row){row.classList.add("bad");row.querySelector(`input[data-f=${!ev[bad].d?"d":"t"}]`).focus()}return}
+    if(bad>=0){const dt=($("scList").querySelector(`.scr[data-i="${bad}"] input[data-f=d]`)||{}).value||"";
+      m.className="msg err";m.textContent=!ev[bad].d?(dt.trim()?`התאריך "${dt}" לא תקין. כותבים יום/חודש/שנה, למשל 28/12/2026.`:"לכל אירוע צריך תאריך."):"לכל אירוע צריך כותרת.";const row=$("scList").querySelector(`.scr[data-i="${bad}"]`);if(row){row.classList.add("bad");row.querySelector(`input[data-f=${!ev[bad].d?"d":"t"}]`).focus()}return}
     $("scSave").disabled=true;m.className="msg";m.textContent="שומר...";
     fetch("/api/schedule.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({course:scCourse,events:ev})})
       .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);scSaved=j.events;scRows=j.events.map(e=>({...e}));scDraw();m.className="msg";m.textContent=`נשמר. הלוח של ${SCN[scCourse]} עודכן באתר.`})
