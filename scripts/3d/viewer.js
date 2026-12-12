@@ -72,7 +72,7 @@ export function create(el, opts) {
   const marks = []; let showMarks = false;
   let sys = "bone", layer = 1, st = {}, groups = false, raf = 0, center = new Vector3(), dist = 3000;
 
-  function render() { raf = 0; controls.update(); renderer.render(scene, camera); }
+  function render() { raf = 0; controls.update(); renderer.render(scene, camera); if (opts.onView) opts.onView(); }
   function req() { if (!raf) raf = requestAnimationFrame(render); }
   controls.addEventListener("change", req);
   function size() {
@@ -122,10 +122,10 @@ export function create(el, opts) {
     const r = canvas.getBoundingClientRect(); v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(v2, camera);
     const mh = ray.intersectObjects(marks.filter((s) => s.visible), false);
-    if (mh.length) { if (opts.onPick) opts.onPick(mh[0].object.userData.id, e); return; }
+    if (mh.length) { if (opts.onPick) opts.onPick(mh[0].object.userData.id, e, mh[0].object); return; }
     /* faded muscles stay clickable, so another muscle can be picked straight away */
     const hits = ray.intersectObjects(all.filter((m) => m.visible && (m.material.opacity > 0.3 || muscles.has(m.userData.id))), false);
-    if (opts.onPick) opts.onPick(hits.length ? hits[0].object.userData.id : null, e);
+    if (opts.onPick) opts.onPick(hits.length ? hits[0].object.userData.id : null, e, hits.length ? hits[0].object : null);
   });
 
   return fetch(opts.url).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); }).then((buf) => {
@@ -167,6 +167,22 @@ export function create(el, opts) {
         const ms = byId[id]; if (!ms) return null; const b = new Box3(); ms.forEach((m) => b.expandByObject(m));
         const c = new Vector3(); b.getCenter(c); c.project(camera); const r = canvas.getBoundingClientRect();
         return { x: (c.x + 1) / 2 * r.width, y: (1 - c.y) / 2 * r.height };
+      },
+      /* the part's outline on screen (canvas pixels), so the name label can sit beside it rather than on it */
+      rect(id, only) {
+        const ms = only ? [only] : byId[id]; if (!ms) return null;
+        const r = canvas.getBoundingClientRect(), v = new Vector3(), b = new Box3();
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const m of ms) {
+          if (!m.visible) continue;
+          b.setFromObject(m);
+          for (let i = 0; i < 8; i++) {
+            v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+            const x = (v.x + 1) / 2 * r.width, y = (1 - v.y) / 2 * r.height;
+            x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+          }
+        }
+        return x0 === Infinity ? null : { x0, y0, x1, y1, w: r.width, h: r.height };
       },
       resize: size,
       destroy() { if (ro) ro.disconnect(); renderer.dispose(); canvas.remove(); }
