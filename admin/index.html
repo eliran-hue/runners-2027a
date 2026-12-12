@@ -21,11 +21,16 @@ button.stat:hover,.seg button:hover{border-color:var(--accent)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font:600 13.5px var(--body);color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;text-align:right;min-width:74px}
 .seg button b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
-.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#16A34A;margin-inline-end:7px;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,#16A34A 28%,transparent);animation:livePulse 2s ease-in-out infinite}
-:root[data-theme="dark"] .live{background:#4ADE80;box-shadow:0 0 0 3px color-mix(in srgb,#4ADE80 30%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .live{background:#4ADE80;box-shadow:0 0 0 3px color-mix(in srgb,#4ADE80 30%,transparent)}}
-@keyframes livePulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,#16A34A 0%,transparent)}}
-@media (prefers-reduced-motion:reduce){.live{animation:none}}
+/* how recently a user was active: green up to 24h, light orange 1–3 days, dark orange 3–7 days, red over a week (no dot = never) */
+.live{--lc:#16A34A;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lc);margin-inline-end:7px;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 25%,transparent)}
+.live.l1{--lc:#16A34A;animation:livePulse 2s ease-in-out infinite}
+.live.l2{--lc:#FDBA74}.live.l3{--lc:#EA580C}.live.l4{--lc:#DC2626}
+:root[data-theme="dark"] .live.l1{--lc:#4ADE80}:root[data-theme="dark"] .live.l2{--lc:#FED7AA}:root[data-theme="dark"] .live.l3{--lc:#F97316}:root[data-theme="dark"] .live.l4{--lc:#F87171}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .live.l1{--lc:#4ADE80}:root:not([data-theme="light"]) .live.l2{--lc:#FED7AA}:root:not([data-theme="light"]) .live.l3{--lc:#F97316}:root:not([data-theme="light"]) .live.l4{--lc:#F87171}}
+@keyframes livePulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lc) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.live.l1{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:-4px 0 10px}
+.legend span{white-space:nowrap}.legend .live{margin-inline-end:5px;animation:none}
 button.stat:focus-visible,.seg button:focus-visible,.fclr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .fclr{font:600 14px var(--body);color:var(--accent);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
 form.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -224,6 +229,7 @@ td .sw + .sp{margin-top:4px}
       <div class="msg" id="addMsg" role="status"></div>
     </div>
     <div class="tools-row"><input id="q" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש לפי שם או מייל"><span class="count" id="shown" style="color:var(--muted);font-size:14px"></span></div>
+    <div class="legend" aria-label="מקרא: פעילות אחרונה"><span><span class="live l1"></span>עד 24 שעות</span><span><span class="live l2"></span>יום עד 3 ימים</span><span><span class="live l3"></span>3 ימים עד שבוע</span><span><span class="live l4"></span>יותר משבוע</span><span>בלי עיגול: לא התחבר מעולם</span></div>
     <div class="tbl"><table>
       <thead id="uHead"><tr><th data-sort="name"><button type="button" class="srt">שם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="email"><button type="button" class="srt">מייל<span class="ar" aria-hidden="true"></span></button></th><th data-sort="created"><button type="button" class="srt">נרשם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="seen" title="הפעולה האחרונה באתר: כניסה לעמוד (ואיזה) או התחברות עם קוד מהמייל"><button type="button" class="srt">פעילות אחרונה<span class="ar" aria-hidden="true"></span></button></th><th data-sort="branch"><button type="button" class="srt">קורס ענפי<span class="ar" aria-hidden="true"></span></button></th><th data-sort="science"><button type="button" class="srt">קורס מדעי<span class="ar" aria-hidden="true"></span></button></th><th><span class="sr">פעולות</span></th></tr></thead>
       <tbody id="rows"></tbody>
@@ -340,7 +346,9 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   let filt="active";
   const week=()=>Date.now()-7*864e5;
   /* active in the last 24 hours: a green dot next to the last activity */
-  const in24=u=>{const t=actAt(u);return !!t&&Date.now()-new Date(t.replace(" ","T"))<864e5};
+  const LIVE=[null,"פעילות ב-24 השעות האחרונות","פעילות לפני יום עד 3 ימים","פעילות לפני 3 ימים עד שבוע","פעילות לפני יותר משבוע"];
+  const liveLvl=u=>{const t=actAt(u);if(!t)return 0;const h=(Date.now()-new Date(t.replace(" ","T")))/36e5;return h<24?1:h<72?2:h<168?3:4};
+  const liveDot=u=>{const l=liveLvl(u);return l?`<span class="live l${l}" title="${LIVE[l]}" aria-label="${LIVE[l]}" role="img"></span>`:""};
   const inWeek=u=>{const t=actAt(u);return !!t&&new Date(t.replace(" ","T"))>week()};
   const FILT={active:["פעילים",u=>!!u.active],inactive:["לא פעילים",u=>!u.active],all:["כל המשתמשים",()=>true],
     pending:["ממתינים לאישור",u=>isPending(u)],branch:["עם גישה לקורס הענפי",u=>!!u.branch],science:["עם גישה לקורס המדעי",u=>!!u.science],week:["פעילים בשבוע האחרון",inWeek]};
@@ -378,7 +386,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       const sTitle=SCI_TOPICS.map(t=>`${t[0]}: ${u.done[t[1]]||0} מתוך ${t[2]}`).join(" · ");
       return `<tr><td class="nmc"><span class="nmv">${u.name?esc(u.name):'<span class="none">—</span>'}</span><button class="ed" type="button" data-name="${esc(u.email)}" aria-label="עריכת השם של ${esc(u.email)}" title="עריכת שם">✎</button></td><td class="em">${esc(u.email)}${u.admin?'<span class="tag">מנהל</span>':""}${wait?'<span class="tag wait">ממתין לאישור</span>':""}${pending?'<span class="tag">טרם התחבר</span>':""}</td>
         <td class="dt">${fmt(u.created_at)}</td>
-        <td class="dt act">${actAt(u)?`${in24(u)?'<span class="live" title="פעילות ב-24 השעות האחרונות" aria-label="פעילות ב-24 השעות האחרונות" role="img"></span>':""}${fmt(actAt(u))}<div class="pp"${actIsLogin(u)?"":` title="${esc(u.last_seen_path)}"`}>${actIsLogin(u)?"🔑 התחברות":esc(pname(u.last_seen_path))}</div>${u.last_login_at&&!actIsLogin(u)?`<div class="lg">התחברות: ${fmt(u.last_login_at)}</div>`:""}<button class="hist" type="button" data-hist="${esc(u.email)}" aria-expanded="${histOpen===u.email}">${histOpen===u.email?"הסתרה":"היסטוריה"}</button>`:'<span class="none">—</span>'}</td>
+        <td class="dt act">${actAt(u)?`${liveDot(u)}${fmt(actAt(u))}<div class="pp"${actIsLogin(u)?"":` title="${esc(u.last_seen_path)}"`}>${actIsLogin(u)?"🔑 התחברות":esc(pname(u.last_seen_path))}</div>${u.last_login_at&&!actIsLogin(u)?`<div class="lg">התחברות: ${fmt(u.last_login_at)}</div>`:""}<button class="hist" type="button" data-hist="${esc(u.email)}" aria-expanded="${histOpen===u.email}">${histOpen===u.email?"הסתרה":"היסטוריה"}</button>`:'<span class="none">—</span>'}</td>
         <td><label class="sw"><input type="checkbox" data-email="${esc(u.email)}" data-k="branch" ${u.branch?"checked":""} ${u.admin?"disabled":""} aria-label="גישה לקורס הענפי עבור ${esc(u.email)}"><span></span><em>${u.admin?"תמיד":u.branch?"מאושר":"חסום"}</em></label>
           <div class="sp num">${b} / ${BRANCH_TOTAL} פרקים${u.progress_at?` <button class="rst" type="button" data-reset="${esc(u.email)}">איפוס</button>`:""}</div></td>
         <td><label class="sw"><input type="checkbox" data-email="${esc(u.email)}" data-k="science" ${u.science?"checked":""} ${u.admin?"disabled":""} aria-label="גישה לקורס המדעי עבור ${esc(u.email)}"><span></span><em>${u.admin?"תמיד":u.science?"מאושר":"חסום"}</em></label>${(u.science||sd)?`<div class="sp" title="${sTitle}">${sd} / ${SCI_TOTAL} פרקים</div>`:""}</td>
