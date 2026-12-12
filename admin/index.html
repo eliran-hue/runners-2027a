@@ -31,6 +31,9 @@ button.stat:hover,.seg button:hover{border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.live.l1{animation:none}}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:-4px 0 10px}
 .live.on{margin-inline-end:8px}
+.live.n0{--lc:#9CA3AF}
+:root[data-theme="dark"] .live.n0{--lc:#6B7280}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .live.n0{--lc:#6B7280}}
 .legend span{white-space:nowrap}.legend .live{margin-inline-end:5px;animation:none}
 button.stat:focus-visible,.seg button:focus-visible,.fclr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .fclr{font:600 14px var(--body);color:var(--accent);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
@@ -350,6 +353,9 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   const LIVE=[null,"פעילות ב-24 השעות האחרונות","פעילות לפני יום עד 3 ימים","פעילות לפני 3 ימים עד שבוע","פעילות לפני יותר משבוע"];
   const liveLvl=u=>{const t=actAt(u);if(!t)return 0;const h=(Date.now()-new Date(t.replace(" ","T")))/36e5;return h<24?1:h<72?2:h<168?3:4};
   const onHour=u=>{const t=actAt(u);return !!t&&Date.now()-new Date(t.replace(" ","T"))<36e5};
+  /* dot by the name: green = active in the last hour, red = not in the last hour, grey = nothing yet beyond registering */
+  const nameDot=u=>{const [c,t]=!u.active?["n0","עוד לא הייתה פעילות מעבר לרישום"]:onHour(u)?["l1","פעיל באתר בשעה האחרונה"]:["l4","לא היה פעיל באתר בשעה האחרונה"];
+    return `<span class="live on ${c}" title="${t}" aria-label="${t}" role="img"></span>`};
   const liveDot=u=>{const l=liveLvl(u);return l?`<span class="live l${l}" title="${LIVE[l]}" aria-label="${LIVE[l]}" role="img"></span>`:""};
   const inWeek=u=>{const t=actAt(u);return !!t&&new Date(t.replace(" ","T"))>week()};
   const FILT={active:["פעילים",u=>!!u.active],inactive:["לא פעילים",u=>!u.active],all:["כל המשתמשים",()=>true],
@@ -386,7 +392,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       const pending=!u.last_login_at,wait=isPending(u);
       const sd=sciDone(u);
       const sTitle=SCI_TOPICS.map(t=>`${t[0]}: ${u.done[t[1]]||0} מתוך ${t[2]}`).join(" · ");
-      return `<tr><td class="nmc">${onHour(u)?'<span class="live l1 on" title="פעיל באתר בשעה האחרונה" aria-label="פעיל באתר בשעה האחרונה" role="img"></span>':""}<span class="nmv">${u.name?esc(u.name):'<span class="none">—</span>'}</span><button class="ed" type="button" data-name="${esc(u.email)}" aria-label="עריכת השם של ${esc(u.email)}" title="עריכת שם">✎</button></td><td class="em">${esc(u.email)}${u.admin?'<span class="tag">מנהל</span>':""}${wait?'<span class="tag wait">ממתין לאישור</span>':""}${pending?'<span class="tag">טרם התחבר</span>':""}</td>
+      return `<tr><td class="nmc">${nameDot(u)}<span class="nmv">${u.name?esc(u.name):'<span class="none">—</span>'}</span><button class="ed" type="button" data-name="${esc(u.email)}" aria-label="עריכת השם של ${esc(u.email)}" title="עריכת שם">✎</button></td><td class="em">${esc(u.email)}${u.admin?'<span class="tag">מנהל</span>':""}${wait?'<span class="tag wait">ממתין לאישור</span>':""}${pending?'<span class="tag">טרם התחבר</span>':""}</td>
         <td class="dt">${fmt(u.created_at)}</td>
         <td class="dt act">${actAt(u)?`${liveDot(u)}${fmt(actAt(u))}<div class="pp"${actIsLogin(u)?"":` title="${esc(u.last_seen_path)}"`}>${actIsLogin(u)?"🔑 התחברות":esc(pname(u.last_seen_path))}</div>${u.last_login_at&&!actIsLogin(u)?`<div class="lg">התחברות: ${fmt(u.last_login_at)}</div>`:""}<button class="hist" type="button" data-hist="${esc(u.email)}" aria-expanded="${histOpen===u.email}">${histOpen===u.email?"הסתרה":"היסטוריה"}</button>`:'<span class="none">—</span>'}</td>
         <td><label class="sw"><input type="checkbox" data-email="${esc(u.email)}" data-k="branch" ${u.branch?"checked":""} ${u.admin?"disabled":""} aria-label="גישה לקורס הענפי עבור ${esc(u.email)}"><span></span><em>${u.admin?"תמיד":u.branch?"מאושר":"חסום"}</em></label>
