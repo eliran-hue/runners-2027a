@@ -29,7 +29,7 @@ button.stat:hover,.seg button:hover{border-color:var(--accent)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .live.l1{--lc:#4ADE80}:root:not([data-theme="light"]) .live.l2{--lc:#FED7AA}:root:not([data-theme="light"]) .live.l3{--lc:#F97316}:root:not([data-theme="light"]) .live.l4{--lc:#F87171}}
 @keyframes livePulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lc) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.live.l1{animation:none}}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:-4px 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:12px 0 12px;padding-inline:4px}
 .live.on{margin-inline-end:8px}
 .live.n0{--lc:#9CA3AF}
 :root[data-theme="dark"] .live.n0{--lc:#6B7280}
@@ -233,7 +233,7 @@ td .sw + .sp{margin-top:4px}
       <div class="msg" id="addMsg" role="status"></div>
     </div>
     <div class="tools-row"><input id="q" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש לפי שם או מייל"><span class="count" id="shown" style="color:var(--muted);font-size:14px"></span></div>
-    <div class="legend" aria-label="מקרא: פעילות אחרונה"><span><span class="live l1"></span>עד 24 שעות</span><span><span class="live l2"></span>יום עד 3 ימים</span><span><span class="live l3"></span>3 ימים עד שבוע</span><span><span class="live l4"></span>יותר משבוע</span><span>בלי עיגול: לא התחבר מעולם</span></div>
+    <div class="legend" aria-label="מקרא: פעילות אחרונה"><span><span class="live l1"></span>עד 24 שעות</span><span><span class="live l2"></span>יום עד 3 ימים</span><span><span class="live l3"></span>3 ימים עד שבוע</span><span><span class="live l4"></span>יותר משבוע</span></div>
     <div class="tbl"><table>
       <thead id="uHead"><tr><th data-sort="name"><button type="button" class="srt">שם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="email"><button type="button" class="srt">מייל<span class="ar" aria-hidden="true"></span></button></th><th data-sort="created"><button type="button" class="srt">נרשם<span class="ar" aria-hidden="true"></span></button></th><th data-sort="seen" title="הפעולה האחרונה באתר: כניסה לעמוד (ואיזה) או התחברות עם קוד מהמייל"><button type="button" class="srt">פעילות אחרונה<span class="ar" aria-hidden="true"></span></button></th><th data-sort="branch"><button type="button" class="srt">קורס ענפי<span class="ar" aria-hidden="true"></span></button></th><th data-sort="science"><button type="button" class="srt">קורס מדעי<span class="ar" aria-hidden="true"></span></button></th><th><span class="sr">פעולות</span></th></tr></thead>
       <tbody id="rows"></tbody>
