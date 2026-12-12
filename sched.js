@@ -4,7 +4,7 @@
 (function(){
   const list=document.getElementById("schedList");if(!list)return;
   const course=list.dataset.course;
-  const KIND={lesson:"שיעור",meet:"מפגש",work:"סדנה",lab:"מעבדה",exam:"מבחן",other:"אחר"};
+  const KIND={lesson:"שיעור",prac:"שיעור מעשי",meet:"מפגש",front:"מפגש פרונטלי",zoom:"מפגש בזום",work:"סדנה",lab:"מעבדה",exam:"מבחן",other:"אחר"};
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function draw(events){
     const today=new Date();today.setHours(0,0,0,0);let next=null;

@@ -478,7 +478,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       .catch(()=>{bs.forEach(b=>b.disabled=false);m.className="msg err";m.textContent="השמירה נכשלה. נסה שוב."});
   });
   /* ---------- לוח זמנים: עריכה של האירועים בעמוד כל קורס (api/schedule.php) ---------- */
-  const SK={lesson:"שיעור",meet:"מפגש",work:"סדנה",lab:"מעבדה",exam:"מבחן",other:"אחר"};
+  const SK={lesson:"שיעור",prac:"שיעור מעשי",meet:"מפגש",front:"מפגש פרונטלי",zoom:"מפגש בזום",work:"סדנה",lab:"מעבדה",exam:"מבחן",other:"אחר"};
   const SCN={branch:"הקורס הענפי",science:"הקורס המדעי"};
   let scCourse="branch",scSaved=[],scRows=[];
   const scDirty=()=>JSON.stringify(scClean(scRows))!==JSON.stringify(scSaved);

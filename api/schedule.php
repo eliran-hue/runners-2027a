@@ -8,7 +8,7 @@ require __DIR__ . '/_helpers.php';
    כל עוד המנהל לא שמר לוח, מוחזר לוח ברירת המחדל שהיה כתוב בעמודים עד 07/12/2026. */
 header('Cache-Control: private, no-store');
 
-const SCHED_KINDS = ['lesson' => 'שיעור', 'meet' => 'מפגש', 'work' => 'סדנה', 'lab' => 'מעבדה', 'exam' => 'מבחן', 'other' => 'אחר'];
+const SCHED_KINDS = ['lesson' => 'שיעור', 'prac' => 'שיעור מעשי', 'meet' => 'מפגש', 'front' => 'מפגש פרונטלי', 'zoom' => 'מפגש בזום', 'work' => 'סדנה', 'lab' => 'מעבדה', 'exam' => 'מבחן', 'other' => 'אחר'];
 const SCHED_DEFAULT = [
     'branch' => [
         ['d' => '2027-01-01', 'k' => 'work', 't' => 'סדנת מתודיקה: סבב ראשון'],

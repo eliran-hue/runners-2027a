@@ -24,6 +24,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tl li[data-k=lesson] .tl-kind{color:#C4B5FD}}
 .tl li[data-k=lab] .tl-kind{color:#1F7A4D;background:color-mix(in srgb,#1F7A4D 10%,transparent)}
 .tl li[data-k=other] .tl-kind{color:var(--muted);background:transparent}
+.tl li[data-k=prac] .tl-kind{color:#B45309;background:color-mix(in srgb,#B45309 10%,transparent)}
+:root[data-theme=dark] .tl li[data-k=prac] .tl-kind{color:#FCD34D}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tl li[data-k=prac] .tl-kind{color:#FCD34D}}
+.tl li[data-k=zoom] .tl-kind{color:#0E7490;background:color-mix(in srgb,#0E7490 10%,transparent)}
+:root[data-theme=dark] .tl li[data-k=zoom] .tl-kind{color:#67E8F9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tl li[data-k=zoom] .tl-kind{color:#67E8F9}}
 .tl-rel{font-size:13.5px;color:var(--muted);white-space:nowrap}
 .tl li.next{border:2px solid var(--accent);background:var(--accent-soft)}
 .tl li.next .tl-rel{color:var(--accent);font-weight:700}
@@ -92,5 +98,5 @@ document.querySelectorAll(".prog").forEach(p=>{
 
 
 </script>
-<script src="/sched.js?v=20261212a"></script>
+<script src="/sched.js?v=20261212b"></script>
 </body></html>
