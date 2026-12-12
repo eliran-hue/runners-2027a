@@ -54,7 +54,7 @@
     ["/branch/enrichment/", "העשרה", [["/branch/nutrition/", "תזונה לרצים"]]]
   ];
   var SCIENCE = [
-    ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד ושרירים"], ["/science/anatomy/unit1/", "יחידה 1: מערכות גוף האדם"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת השלד"], ["/science/anatomy/unit4/", "יחידה 4: רקמת השריר"], ["/science/anatomy/unit5/", "יחידה 5: שרירים"]]],
+    ["/science/anatomy/", "אנטומיה", [["/science/anatomy/skeleton/", "סימולטור שלד ושרירים"], ["/science/anatomy/unit1/", "יחידה 1: מערכות גוף האדם"], ["/science/anatomy/unit3/", "יחידות 2–3: מערכת השלד"], ["/science/anatomy/unit4/", "יחידה 4: רקמת השריר"], ["/science/anatomy/unit5/", "יחידה 5: שרירים"], ["/science/anatomy/exam/", "שאלות הכנה למבחן"]]],
     [null, "פיזיולוגיה"],
     [null, "קניזיולוגיה"]
   ];
@@ -67,7 +67,7 @@
     "/branch/theory/": "📈", "/branch/training/": "📘", "/branch/planning/": "🗓️", "/branch/methodology/": "📣",
     "/branch/enrichment/": "✨", "/branch/nutrition/": "🍝",
     "/science/": "🔬", "/science/anatomy/": "🩻", "/science/anatomy/skeleton/": "🦴",
-    "/science/anatomy/unit1/": "🧍", "/science/anatomy/unit3/": "🦿", "/science/anatomy/unit4/": "💪", "/science/anatomy/unit5/": "🏋️",
+    "/science/anatomy/unit1/": "🧍", "/science/anatomy/unit3/": "🦿", "/science/anatomy/unit4/": "💪", "/science/anatomy/unit5/": "🏋️", "/science/anatomy/exam/": "📝",
     "פיזיולוגיה": "⚡", "קניזיולוגיה": "🤸", "branch": "🏃", "science": "🔬"
   };
   function ic(k){ return ICON[k] ? '<span class="ic" aria-hidden="true">' + ICON[k] + '</span>' : ''; }

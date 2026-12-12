@@ -4,7 +4,7 @@
 <title>אנטומיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261208a" defer></script><script src="/sync.js?v=20261204a" defer></script><style>.topic .ldate{color:var(--muted);font-weight:600;letter-spacing:0}</style><style>.exam-note{display:inline-block;margin:10px 0 0;padding:8px 14px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line)}.exam-note a{color:var(--accent);font-weight:600}</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261212a" defer></script><script src="/sync.js?v=20261204a" defer></script><style>.topic .ldate{color:var(--muted);font-weight:600;letter-spacing:0}</style><style>.exam-note{display:inline-block;margin:10px 0 0;padding:8px 14px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line)}.exam-note a{color:var(--accent);font-weight:600}</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">אנטומיה</span></nav>
   <div class="eyebrow">קורס מדעי</div>
@@ -16,6 +16,10 @@
   <div class="grid">
     <a class="topic wide" href="/science/anatomy/skeleton/" style="--c:var(--d4)">
       <div><div class="num">כלי עזר</div><h2>סימולטור שלד ושרירים</h2><p>לוחצים על עצם או על שריר ורואים את השם שלו, או בוחנים את עצמכם.</p></div><span class="go">לסימולטור ←</span>
+    </a>
+
+    <a class="topic wide" href="/science/anatomy/exam/" style="--c:var(--d3)">
+      <div><div class="num">הכנה למבחן</div><h2>שאלות הכנה למבחן</h2><p>שאלות הדוגמה של המרצה, ועוד שאלות באותו סגנון על כל היחידות. תרגול לפי נושא ומבחן מדומה עם ציון.</p></div><span class="go">לשאלות ←</span>
     </a>
 
     <a class="topic" href="/science/anatomy/unit1/" style="--c:var(--d1)">
