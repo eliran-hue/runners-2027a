@@ -216,7 +216,7 @@
   };
   var MORDER = Object.keys(MU);
   /* The 3D view lives in /3d/: skeleton3d.js (three.js + viewer) and anatomy3d.bin (BodyParts3D, simplified). */
-  var D3 = "/3d/", D3V = "3";
+  var D3 = "/3d/", D3V = "4";
   /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */
   function lt(t){ return t.replace(/([A-Za-z][A-Za-z0-9 .\-–]*[A-Za-z0-9])/g, '<bdi dir="ltr">$1</bdi>'); }
 
@@ -386,6 +386,9 @@
     + ".sk-clear{display:none;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;font:800 14px var(--body);min-height:38px;padding:6px 16px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}"
     + ".sk.has-sel:not(.quiz) .sk-clear{display:inline-flex;align-items:center;gap:6px}.sk-clear:focus-visible,.sk-clear-p:focus-visible{outline:3px solid var(--accent);outline-offset:2px}"
     + ".sk-clear-row{margin:10px 0 0!important}.sk-clear-p{font:700 14px var(--body);min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}"
+    + ".sk-tip.side{transform:none}.sk-tip.side::after{content:\"\";position:absolute;width:0;height:0;border:6px solid transparent}"
+    + ".sk-tip.at-r::after{right:100%;top:var(--ax,50%);margin-top:-6px;border-right-color:var(--ink)}.sk-tip.at-l::after{left:100%;top:var(--ax,50%);margin-top:-6px;border-left-color:var(--ink)}"
+    + ".sk-tip.at-t::after{top:100%;left:var(--ax,50%);margin-left:-6px;border-top-color:var(--ink)}.sk-tip.at-b::after{bottom:100%;left:var(--ax,50%);margin-left:-6px;border-bottom-color:var(--ink)}"
     + "@media (max-width:520px){.sk-grid{grid-template-columns:minmax(0,1fr) 118px}.sk-panel h4{font-size:20px}}";
 
   /* ---------- reading names aloud (Web Speech API) ---------- */
@@ -508,7 +511,27 @@
       return '<h4 class="la-main"><span>' + b.pr + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en">' + (b.la ? 'בלטינית: <bdi lang="la">' + b.la + '</bdi>' : 'באנגלית: <bdi lang="en">' + b.en + '</bdi>') + '</span></div><div class="sk-chips"><span class="sk-chip ' + (b.g === AP ? "ap" : b.mk ? "mk" : "") + '">' + b.g + '</span>'
         + (b.n ? '<span class="sk-chip">' + b.n + '</span>' : '') + (b.ofTxt ? '<span class="sk-chip">' + b.ofTxt + '</span>' : '') + '</div><p>' + b.fact + '</p>';
     }
+    /* 3D: the name label goes beside the part (left or right of it, else above or below), never on top of it,
+       with a small arrow toward it; it follows the part while the model is turned. */
+    var tipId3 = null, tipObj3 = null, hitObj3 = null;
+    function place3(){
+      var rc = v3 && tipId3 && v3.rect(tipId3, tipObj3);
+      if (!rc) { tip3.classList.remove("show"); return; }
+      var tw = tip3.offsetWidth, th = tip3.offsetHeight, g = 12, m = 6, cx = (rc.x0 + rc.x1) / 2, cy = (rc.y0 + rc.y1) / 2, x, y, side;
+      var clampY = function(v){ return Math.max(m, Math.min(rc.h - th - m, v)); }, clampX = function(v){ return Math.max(m, Math.min(rc.w - tw - m, v)); };
+      var room = { r: rc.w - rc.x1 - g - m, l: rc.x0 - g - m, t: rc.y0 - g - m, b: rc.h - rc.y1 - g - m };
+      if (room.r >= tw || room.l >= tw) { side = room.r >= room.l ? "r" : "l"; x = side === "r" ? rc.x1 + g : rc.x0 - g - tw; y = clampY(cy - th / 2); }
+      else if (room.t >= th || room.b >= th) { side = room.t >= th ? "t" : "b"; y = side === "t" ? rc.y0 - g - th : rc.y1 + g; x = clampX(cx - tw / 2); }
+      else { side = "t"; x = clampX(cx - tw / 2); y = m; }
+      tip3.className = "sk-tip side at-" + side + " show"; tip3.style.left = x + "px"; tip3.style.top = y + "px";
+      /* point the arrow at the part's centre even when the label was pushed back inside the view */
+      tip3.style.setProperty("--ax", (side === "r" || side === "l" ? Math.max(8, Math.min(th - 8, cy - y)) : Math.max(10, Math.min(tw - 10, cx - x))) + "px");
+    }
     function showTip(id, ev){
+      if (d3) {
+        tip3.innerHTML = '<span class="tl" lang="en" dir="ltr">' + tterm(id) + '</span>' + sayBtn(id);
+        tipId3 = id; tipObj3 = null; place3(); return;   /* the whole part, both sides: the label stays clear of all of it */
+      }
       var stage = d3 ? stage3 : stages[sys === "mus" ? 1 : 0], tip = d3 ? tip3 : root.querySelector((sys === "mus" ? ".mu-stage" : ".bone-only .sk-stage") + " .sk-tip"), r = stage.getBoundingClientRect(), x, y;
       if (ev && ev.clientX) { x = ev.clientX - r.left; y = ev.clientY - r.top; }
       else if (d3) { var sp = v3 && v3.screen(id); if (!sp) { tip.classList.remove("show"); return; } x = sp.x; y = sp.y; }
@@ -592,7 +615,9 @@
       var go = window.SK3D ? Promise.resolve() : new Promise(function(res, rej){ var sc = document.createElement("script"); sc.src = D3 + "skeleton3d.js?v=" + D3V; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
       go.then(function(){
         return window.SK3D.create(stage3.querySelector(".sk3d-view"), { url: D3 + "anatomy3d.bin?v=" + D3V, muscles: MORDER, deep: MORDER.filter(function(m){ return MU[m].deep; }),
-          onPick: function(id, ev){
+          onView: function(){ if (tip3.classList.contains("show")) place3(); },
+          onPick: function(id, ev, obj){
+            hitObj3 = obj || null;
             if (!id) { tip3.classList.remove("show"); if (mode === "explore" && root.classList.contains("has-sel")) start(); return; }
             if ((sys === "mus") !== !!MU[id] || (sys !== "mus" && !B[id])) return;
             pick(id, ev);
