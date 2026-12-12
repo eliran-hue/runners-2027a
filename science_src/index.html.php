@@ -28,28 +28,35 @@
 .tl li.next .tl-rel{color:var(--accent);font-weight:700}
 .tl li.past{opacity:.55}
 @media (max-width:520px){.tl li{grid-template-columns:auto 1fr;row-gap:4px}.tl li .tl-t{grid-column:2}.tl-kind{justify-self:start}.tl-rel{grid-column:2}.tl-date{grid-row:span 3}}
-</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">קורס מדעי</span></nav>
   <h1>קורס מדעי</h1>
 </header>
 <main class="wrap">
   <div class="grid">
-    <a class="topic" href="/science/anatomy/" style="--c:var(--d1)">
-      <h2>אנטומיה</h2><p>מבנה הגוף: מהתא ועד השלד, המפרקים והשרירים.</p><ul><li>יחידה 1: מערכות גוף האדם</li><li>יחידות 2–3: מערכת השלד</li><li>יחידה 4: רקמת השריר</li><li>יחידה 5: שרירים</li><li>שאלות הכנה למבחן</li></ul>
-      <div class="prog" data-keys="sci.anat1:3,sci.anat3:5,sci.anat4:6,sci.anat5:8"><div class="bar"><i></i></div><div class="t"><span class="st">22 פרקים</span><span class="go">לנושא ←</span></div></div>
+    <a class="topic wide" href="/science/anatomy/skeleton/" style="--c:var(--d4)">
+      <div><div class="num">כלי עזר</div><h2>סימולטור שלד ושרירים</h2><p>לוחצים על עצם או על שריר ורואים את השם שלו, או בוחנים את עצמכם.</p></div><span class="go">לסימולטור ←</span>
     </a>
 
-    <a class="topic soon" aria-disabled="true" style="--c:var(--d2)">
-      <h2>פיזיולוגיה</h2><p>איך מערכות הגוף עובדות במנוחה ובמאמץ.</p>
-      <span class="badge">בקרוב</span>
+    <a class="topic wide" href="/science/anatomy/exam/" style="--c:var(--d3)">
+      <div><div class="num">הכנה למבחן</div><h2>שאלות הכנה למבחן באנטומיה</h2><p>שאלות הדוגמה של המרצה, ועוד שאלות באותו סגנון על כל היחידות. תרגול לפי נושא ומבחן מדומה עם ציון.</p></div><span class="go">לשאלות ←</span>
     </a>
 
-    <a class="topic soon" aria-disabled="true" style="--c:var(--d3)">
-      <h2>קניזיולוגיה</h2><p>מדע התנועה: איך הגוף זז ולמה.</p>
-      <span class="badge">בקרוב</span>
+    <div class="hub-sep" role="separator"><span>נושאי הקורס</span></div>
+
+    <a class="topic wide" href="/science/anatomy/" style="--c:var(--d1)">
+      <div><h2>אנטומיה</h2><p>מבנה הגוף: מהתא ועד השלד, המפרקים והשרירים. 4 יחידות לימוד.</p></div><span class="go">לנושא ←</span>
+      <div class="prog" data-keys="sci.anat1:3,sci.anat3:5,sci.anat4:6,sci.anat5:8"><div class="bar"><i></i></div><div class="t"><span class="st">22 פרקים</span></div></div>
     </a>
 
+    <a class="topic wide soon" aria-disabled="true" style="--c:var(--d2)">
+      <div><h2>פיזיולוגיה</h2><p>איך מערכות הגוף עובדות במנוחה ובמאמץ.</p></div><span class="badge">בקרוב</span>
+    </a>
+
+    <a class="topic wide soon" aria-disabled="true" style="--c:var(--d3)">
+      <div><h2>קניזיולוגיה</h2><p>מדע התנועה: איך הגוף זז ולמה.</p></div><span class="badge">בקרוב</span>
+    </a>
   </div>
 
   <section class="sched" aria-labelledby="schedH">
@@ -73,9 +80,9 @@ document.querySelectorAll(".prog").forEach(p=>{
   p.dataset.keys.split(",").forEach(kv=>{const [k,c]=kv.split(":");t+=+c;
     try{const d=JSON.parse(localStorage.getItem(k+".done")||"{}")||{};n+=Math.min(+c,Object.values(d).filter(Boolean).length)}catch(e){}});
   p.querySelector(".bar i").style.width=(t?Math.min(100,n/t*100):0)+"%";
-  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
+  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.closest(".topic").querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
 });
 
 </script>
-<script src="/sched.js?v=20261207a"></script>
+<script src="/sched.js?v=20261212a"></script>
 </body></html>

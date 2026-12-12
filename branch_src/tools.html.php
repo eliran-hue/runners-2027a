@@ -45,7 +45,7 @@ details.tool>:last-child{margin-bottom:20px}
 .zt-imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
 .zt-imp .res b.up{color:var(--ok)}.zt-imp .res b.down{color:#d9534f}
 .zt-was{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">מחשבונים וכלי עזר</span></nav>
   <div class="eyebrow">קורס ענפי</div>
@@ -105,7 +105,7 @@ document.querySelectorAll(".prog").forEach(p=>{
   p.dataset.keys.split(",").forEach(kv=>{const [k,c]=kv.split(":");t+=+c;
     try{const d=JSON.parse(localStorage.getItem(k+".done")||"{}")||{};n+=Math.min(+c,Object.values(d).filter(Boolean).length)}catch(e){}});
   p.querySelector(".bar i").style.width=(t?Math.min(100,n/t*100):0)+"%";
-  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
+  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.closest(".topic").querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
 });
 /* מחשבון דופק מטרה. אותו מפתח שמירה כמו בפרק "לב ודופק" (phys.calc), כך שהערכים משותפים ונשמרים גם בחשבון. */
 (function(){

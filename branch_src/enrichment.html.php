@@ -26,7 +26,7 @@
 .topic.wide .subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}
 .topic.wide .subs li{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg);margin:0}
 .topic.wide .subs li::before{display:none}
-</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">העשרה</span></nav>
   <h1>העשרה</h1>
@@ -35,7 +35,7 @@
 <main class="wrap">
   <div class="grid">
     <a class="topic wide" href="/branch/nutrition/" style="--c:var(--d3)">
-      <div><h2>תזונה לרצים</h2><p>הרצאה של ניר פינק, פיזיולוג מאמץ ודיאטן ספורט: מה אוכלים ושותים לפני, במהלך ואחרי ריצה ארוכה.</p><ul class="subs"><li>פחמימות והעמסה</li><li>חלבון</li><li>שומנים</li><li>נוזלים</li><li>סביב האימון</li><li>תוספים</li></ul></div>
+      <div><h2>תזונה לרצים</h2><p>הרצאה של ניר פינק, פיזיולוג מאמץ ודיאטן ספורט: מה אוכלים ושותים לפני, במהלך ואחרי ריצה ארוכה.</p></div>
       <span class="go">לנושא ←</span>
     </a>
   </div>
@@ -48,7 +48,7 @@ document.querySelectorAll(".prog").forEach(p=>{
   p.dataset.keys.split(",").forEach(kv=>{const [k,c]=kv.split(":");t+=+c;
     try{const d=JSON.parse(localStorage.getItem(k+".done")||"{}")||{};n+=Math.min(+c,Object.values(d).filter(Boolean).length)}catch(e){}});
   p.querySelector(".bar i").style.width=(t?Math.min(100,n/t*100):0)+"%";
-  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
+  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.closest(".topic").querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
 });
 
 

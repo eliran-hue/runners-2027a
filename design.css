@@ -224,3 +224,14 @@ a.topic.soon:hover{transform:none}
   :root:not([data-theme="light"]) a.topic::after,:root:not([data-theme="light"]) .lockcard::after{
     background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--c,var(--accent)) 22%,transparent),transparent 60%)}
 }
+
+/* Hub pages: every card is one row, like the tool cards (title and text, the link beside them);
+   a topic's progress bar runs along the bottom. A divider separates the tools from the topics. */
+a.topic.wide{gap:6px 20px}
+a.topic.wide>div:first-child{flex:1 1 300px;min-width:0}
+a.topic.wide .prog{flex:1 1 100%;margin-top:4px;padding-top:0}
+a.topic.wide .prog .bar{height:6px}
+a.topic.wide .prog .t{margin-top:4px;font-size:13.5px}
+a.topic.wide .badge{align-self:center}
+.hub-sep{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:8px 0 -2px;color:var(--muted);font-weight:700;font-size:14px;letter-spacing:.03em}
+.hub-sep::before,.hub-sep::after{content:"";flex:1;height:1px;background:var(--line)}

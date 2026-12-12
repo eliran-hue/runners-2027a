@@ -4,7 +4,7 @@
 <title>שאלות הכנה למבחן · אנטומיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261212a" defer></script><script src="/sync.js?v=20261204a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5">
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261212a" defer></script><script src="/sync.js?v=20261204a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
 <style>
 /* שאלות הכנה למבחן: בחירת נושא, תרגול שאלה-שאלה, מבחן מדומה והטעויות שלי */
 :root{--sel:#1E3A8A;--bad:#C62828;--okBg:color-mix(in srgb,var(--ok) 13%,var(--paper));--badBg:color-mix(in srgb,#DC2626 11%,var(--paper))}

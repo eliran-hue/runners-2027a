@@ -26,7 +26,7 @@
 .topic.wide .subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}
 .topic.wide .subs li{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg);margin:0}
 .topic.wide .subs li::before{display:none}
-</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">תורת האימון</span></nav>
   <h1>תורת האימון</h1>
@@ -35,18 +35,21 @@
 <main class="wrap">
   <div class="grid">
     <a class="topic wide" href="/branch/training/" style="--c:var(--d4)">
-      <div><h2>עקרונות תורת האימון</h2><p>גורמי ההישג, מרכיבי הכושר, עקרונות האימון, הערכת עצימות, אזורי אימון, שיטות האימון וטכניקת ריצה.</p><ul class="subs"><li>גורמי ההישג ומרכיבי הכושר</li><li>עקרונות האימון והחימום</li><li>עצימות ואזורי אימון</li><li>שיטות האימון</li><li>טכניקת ריצה</li></ul></div>
-      <div class="prog" data-keys="train:13"><div class="bar"><i></i></div><div class="t"><span class="st">13 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <div><h2>עקרונות תורת האימון</h2><p>גורמי ההישג, מרכיבי הכושר, עקרונות האימון, הערכת עצימות, אזורי אימון, שיטות האימון וטכניקת ריצה.</p></div>
+      <span class="go">לנושא ←</span>
+      <div class="prog" data-keys="train:13"><div class="bar"><i></i></div><div class="t"><span class="st">13 פרקים</span></div></div>
     </a>
 
     <a class="topic wide" href="/branch/planning/" style="--c:var(--d2)">
-      <div><h2>תכנון אימונים</h2><p>מיחידת האימון, דרך המחזור השבועי והחודשי, ועד מחזור הפסגה.</p><ul class="subs"><li>יחידת האימון ומבנה היחידה</li><li>המחזור השבועי (מיקרו)</li><li>המחזור החודשי (מזו)</li><li>מחזור הפסגה (מאקרו)</li></ul></div>
-      <div class="prog" data-keys="plan:5"><div class="bar"><i></i></div><div class="t"><span class="st">5 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <div><h2>תכנון אימונים</h2><p>מיחידת האימון, דרך המחזור השבועי והחודשי, ועד מחזור הפסגה.</p></div>
+      <span class="go">לנושא ←</span>
+      <div class="prog" data-keys="plan:5"><div class="bar"><i></i></div><div class="t"><span class="st">5 פרקים</span></div></div>
     </a>
 
     <a class="topic wide" href="/branch/methodology/" style="--c:var(--boneInk)">
-      <div><h2>מתודיקה באימון</h2><p>איך מדריכים ומאמנים קבוצה: הדרך להעביר את החומר למתאמנים.</p><ul class="subs"><li>העקרונות הדידקטיים ושלבי הלמידה</li><li>הדגמה והדרכה</li><li>ארגון קבוצה</li></ul></div>
-      <div class="prog" data-keys="meth:5"><div class="bar"><i></i></div><div class="t"><span class="st">5 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <div><h2>מתודיקה באימון</h2><p>איך מדריכים ומאמנים קבוצה: הדרך להעביר את החומר למתאמנים.</p></div>
+      <span class="go">לנושא ←</span>
+      <div class="prog" data-keys="meth:5"><div class="bar"><i></i></div><div class="t"><span class="st">5 פרקים</span></div></div>
     </a>
   </div>
   <div class="tip"><b>איך מסמנים פרק כ"הושלם"?</b> עונים על הבוחן בסוף הפרק, ומקבלים לפחות 70%. הנקודה ליד שם הפרק נצבעת בירוק, והפס מתקדם.</div>
@@ -59,7 +62,7 @@ document.querySelectorAll(".prog").forEach(p=>{
   p.dataset.keys.split(",").forEach(kv=>{const [k,c]=kv.split(":");t+=+c;
     try{const d=JSON.parse(localStorage.getItem(k+".done")||"{}")||{};n+=Math.min(+c,Object.values(d).filter(Boolean).length)}catch(e){}});
   p.querySelector(".bar i").style.width=(t?Math.min(100,n/t*100):0)+"%";
-  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
+  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.closest(".topic").querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
 });
 
 

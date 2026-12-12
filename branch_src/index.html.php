@@ -33,7 +33,7 @@
 .topic.wide .subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}
 .topic.wide .subs li{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg);margin:0}
 .topic.wide .subs li::before{display:none}
-</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=5"></head><body>
+</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">קורס ענפי</span></nav>
   <h1>קורס ענפי</h1>
@@ -45,18 +45,22 @@
       <span class="go">לכלים ←</span>
     </a>
 
+    <div class="hub-sep" role="separator"><span>נושאי הקורס</span></div>
+
     <a class="topic wide" href="/branch/body/" style="--c:var(--d1)">
-      <div><h2>אנטומיה ופיזיולוגיה</h2><p>איך הגוף בנוי ואיך הוא עובד בזמן ריצה.</p><ul class="subs"><li>האנטומיה של הריצה</li><li>הפיזיולוגיה של הריצה</li></ul></div>
-      <div class="prog" data-keys="anat:5,phys:7"><div class="bar"><i></i></div><div class="t"><span class="st">12 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <div><h2>אנטומיה ופיזיולוגיה</h2><p>איך הגוף בנוי ואיך הוא עובד בזמן ריצה.</p></div>
+      <span class="go">לנושא ←</span>
+      <div class="prog" data-keys="anat:5,phys:7"><div class="bar"><i></i></div><div class="t"><span class="st">12 פרקים</span></div></div>
     </a>
 
     <a class="topic wide" href="/branch/theory/" style="--c:var(--d4)">
-      <div><h2>תורת האימון</h2><p>איך בונים כושר, מתכננים אימונים ומדריכים קבוצה.</p><ul class="subs"><li>עקרונות תורת האימון</li><li>תכנון אימונים</li><li>מתודיקה באימון</li></ul></div>
-      <div class="prog" data-keys="train:13,plan:5,meth:5"><div class="bar"><i></i></div><div class="t"><span class="st">23 פרקים</span><span class="go">לנושא ←</span></div></div>
+      <div><h2>תורת האימון</h2><p>איך בונים כושר, מתכננים אימונים ומדריכים קבוצה.</p></div>
+      <span class="go">לנושא ←</span>
+      <div class="prog" data-keys="train:13,plan:5,meth:5"><div class="bar"><i></i></div><div class="t"><span class="st">23 פרקים</span></div></div>
     </a>
 
     <a class="topic wide" href="/branch/enrichment/" style="--c:var(--d2)">
-      <div><h2>העשרה</h2><p>הרצאות וחומרים שמרחיבים את הידע מעבר לתוכנית הקורס.</p><ul class="subs"><li>תזונה לרצים</li></ul></div>
+      <div><h2>העשרה</h2><p>הרצאות וחומרים שמרחיבים את הידע מעבר לתוכנית הקורס.</p></div>
       <span class="go">לנושא ←</span>
     </a>
   </div>
@@ -83,10 +87,10 @@ document.querySelectorAll(".prog").forEach(p=>{
   p.dataset.keys.split(",").forEach(kv=>{const [k,c]=kv.split(":");t+=+c;
     try{const d=JSON.parse(localStorage.getItem(k+".done")||"{}")||{};n+=Math.min(+c,Object.values(d).filter(Boolean).length)}catch(e){}});
   p.querySelector(".bar i").style.width=(t?Math.min(100,n/t*100):0)+"%";
-  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
+  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.closest(".topic").querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
 });
 
 
 </script>
-<script src="/sched.js?v=20261207a"></script>
+<script src="/sched.js?v=20261212a"></script>
 </body></html>
