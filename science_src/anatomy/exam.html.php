@@ -16,6 +16,10 @@ main{padding-block:8px 70px}
 .xs-h{font:800 22px var(--display);margin:34px 0 4px;color:var(--ink)}
 .xs-sub{color:var(--muted);margin:0 0 4px;max-width:62ch}
 .grid{margin-top:14px}
+.grid.xg{gap:10px}
+.grid a.topic.xc{padding:12px 16px 12px;gap:4px;border-top-width:4px}
+.grid a.topic.xc h2{font-size:19px;font-weight:800;line-height:1.3}
+.grid a.topic.xc .best{padding-top:0}
 a.topic .best{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;color:var(--muted);margin-top:auto;padding-top:4px}
 a.topic .best b{color:var(--ink)}
 a.topic .go{font-weight:700;color:var(--c);white-space:nowrap}
@@ -319,12 +323,12 @@ let mockLen=store.get(K.len,20);if(!MIX[mockLen])mockLen=20;
 function picker(){
   const res=store.get(K.res,{}),best=store.get(K.best,{}),hist=store.get(K.mock,[]),wr=wrongIds();
   const card=s=>{const qs=Q.filter(s.f),ok=qs.filter(q=>res[q.id]===1).length,b=best[s.k];
-    return `<a class="topic" href="#t=${s.k}" style="--c:var(${s.c})"><div class="num">${qs.length} שאלות${s.k==="sample"?" · ⭐":""}</div><h2>${fx(s.t)}</h2><p>${fx(s.d)}</p>
-    <div class="best"><span>${ok?`ענית נכון על <b>${ok}</b> מתוך ${qs.length}`:"עוד לא תרגלת"}${b!=null?` · שיא בסבב: <b>${b}%</b>`:""}</span><span class="go">${ok?"לתרגל שוב ←":"לתרגול ←"}</span></div></a>`};
+    return `<a class="topic xc" href="#t=${s.k}" style="--c:var(${s.c})"><h2>${s.k==="sample"?"⭐ ":""}${fx(s.t)}</h2>
+    <div class="best"><span>${qs.length} שאלות · ${ok?`ענית נכון על <b>${ok}</b>`:"עוד לא תרגלת"}${b!=null?` · שיא: <b>${b}%</b>`:""}</span><span class="go">${ok?"לתרגל שוב ←":"לתרגול ←"}</span></div></a>`};
   app.innerHTML=`
   <h2 class="xs-h">תרגול לפי נושא</h2>
   <p class="xs-sub">שאלה אחרי שאלה. אחרי כל תשובה מופיע הסבר קצר וקישור לפרק שבו החומר נמצא.</p>
-  <div class="grid">${SETS.map(card).join("")}</div>
+  <div class="grid xg">${SETS.map(card).join("")}</div>
 
   <h2 class="xs-h">מבחן מדומה</h2>
   <div class="panel">
