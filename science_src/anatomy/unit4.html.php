@@ -237,8 +237,9 @@ details.more[open] summary::before{content:"−"}
 .ji{font-size:28px;color:var(--accent);display:grid;place-items:center;background:var(--accent-soft);border-radius:8px;height:44px}
 .jl{margin-top:3px}.jl span{color:var(--muted)}
 .jfacts{display:grid;gap:6px;margin-top:8px}
-.jfacts>div{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:15px}
-.jfacts span{color:var(--muted);font-weight:600}
+/* label at the side, the value flows as one line of text (bold words and Latin terms stay inline) */
+.jfacts>div{position:relative;padding-inline-start:78px;font-size:15px;line-height:1.55}
+.jfacts>div>span:first-child{position:absolute;inset-inline-start:0;top:0;width:70px;color:var(--muted);font-weight:600}
 .unitTag{color:var(--accent)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid3 .mini{text-align:center}.grid3 .k{font:700 26px var(--display);color:var(--accent)}
 .hier{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:460px;margin:0 auto}

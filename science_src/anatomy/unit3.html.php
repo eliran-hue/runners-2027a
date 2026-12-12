@@ -236,8 +236,9 @@ details.more[open] summary::before{content:"−"}
 .ji{font-size:28px;color:var(--accent);display:grid;place-items:center;background:var(--accent-soft);border-radius:8px;height:44px}
 .jl{margin-top:3px}.jl span{color:var(--muted)}
 .jfacts{display:grid;gap:6px;margin-top:8px}
-.jfacts>div{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:15px}
-.jfacts span{color:var(--muted);font-weight:600}
+/* label at the side, the value flows as one line of text (bold words and Latin terms stay inline) */
+.jfacts>div{position:relative;padding-inline-start:78px;font-size:15px;line-height:1.55}
+.jfacts>div>span:first-child{position:absolute;inset-inline-start:0;top:0;width:70px;color:var(--muted);font-weight:600}
 .unitTag{color:var(--accent)}
 </style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261212a" defer></script><script src="/sync.js?v=20261204a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 
