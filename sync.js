@@ -14,7 +14,7 @@
     return o;
   }
   function parse(s){ try { return JSON.parse(s); } catch(e) { return null; } }
-  /* Completed chapters are kept from both sides; everything else prefers this device. */
+  /* Completed chapters are kept from both sides, saved quiz rounds by the newer one per topic; everything else prefers this device. */
   function merge(local, server){
     var out = {}, k;
     for (k in server) out[k] = server[k];
@@ -25,6 +25,13 @@
         for (x in b) if (b[x]) m[x] = true;
         for (x in a) if (a[x]) m[x] = true;
         out[k] = JSON.stringify(m);
+      }
+      /* Saved quiz rounds ({topic:{t,...}}): per topic, the newer one wins, so a round made on another device is not lost. */
+      if (/\.last$/.test(k) && local[k] != null && server[k] != null) {
+        var la = parse(local[k]) || {}, sb = parse(server[k]) || {}, n = {}, y;
+        for (y in sb) n[y] = sb[y];
+        for (y in la) if (!n[y] || ((la[y] && la[y].t) || 0) >= ((n[y] && n[y].t) || 0)) n[y] = la[y];
+        out[k] = JSON.stringify(n);
       }
     }
     return out;

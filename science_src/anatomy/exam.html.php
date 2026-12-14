@@ -4,7 +4,7 @@
 <title>שאלות הכנה למבחן · אנטומיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261212a" defer></script><script src="/sync.js?v=20261204a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261212a" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
 <style>
 /* שאלות הכנה למבחן: בחירת נושא, תרגול שאלה-שאלה, מבחן מדומה והטעויות שלי */
 :root{--sel:#1E3A8A;--bad:#C62828;--okBg:color-mix(in srgb,var(--ok) 13%,var(--paper));--badBg:color-mix(in srgb,#DC2626 11%,var(--paper))}
@@ -76,6 +76,8 @@ a.topic .go{font-weight:700;color:var(--c);white-space:nowrap}
 .units b{display:block;color:var(--ink);font-size:17px}
 .sticky{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:4;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-2,0 6px 20px rgba(0,0,0,.12));padding:10px 14px}
 .filter{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.xact{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.btn.link.rst{color:var(--bad)}
 .resume{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-size:15px}
 .resume .btn.link{min-height:0;padding:0 4px;font-size:15px}
 .m{unicode-bidi:isolate;white-space:nowrap}
@@ -337,7 +339,7 @@ function picker(){
   const res=store.get(K.res,{}),best=store.get(K.best,{}),hist=store.get(K.mock,[]),wr=wrongIds();
   const card=s=>{const qs=Q.filter(s.f),ok=qs.filter(q=>res[q.id]===1).length,b=best[s.k],sv=loadLast(s.k);
     return `<a class="topic xc" href="#t=${s.k}" style="--c:var(${s.c})"><h2>${s.k==="sample"?"⭐ ":""}${fx(s.t)}</h2>
-    <div class="best"><span>${qs.length} שאלות · ${ok?`ענית נכון על <b>${ok}</b>`:"עוד לא תרגלת"}${b!=null?` · שיא: <b>${b}%</b>`:""}</span><span class="go">${sv?(sv.done?"לתשובות שלי ←":"להמשיך ←"):ok?"לתרגל שוב ←":"לתרגול ←"}</span></div></a>`};
+    <div class="best"><span>${qs.length} שאלות · ${ok?`ענית נכון על <b>${ok}</b>`:"עוד לא תרגלת"}${b!=null?` · שיא: <b>${b}%</b>`:""}</span><span class="go">${sv&&sv.done?"לתשובות שלי ←":sv&&sv.list.some(it=>it.pick!=null)?"להמשיך ←":ok?"לתרגל שוב ←":"לתרגול ←"}</span></div></a>`};
   app.innerHTML=`
   <h2 class="xs-h">תרגול לפי נושא</h2>
   <p class="xs-sub">שאלה אחרי שאלה. אחרי כל תשובה מופיע הסבר קצר וקישור לפרק שבו החומר נמצא.</p>
@@ -369,7 +371,7 @@ let P=null;
 /* the last full round of each topic is kept: question, order of the options and the answer picked.
    Coming back to a topic shows that round's answers (finished) or carries on from where it stopped. */
 function loadLast(key){
-  const L=(store.get(K.last,{})||{})[key];if(!L||!Array.isArray(L.l))return null;
+  const L=(store.get(K.last,{})||{})[key];if(!L||!Array.isArray(L.l)||!L.l.length)return null;
   const list=L.l.filter(x=>QI[x[0]]).map(([id,o,pk])=>{const q=QI[id];let ord=String(o).split("").map(Number);
     if(ord.length!==4||new Set(ord).size!==4)ord=ordOf(q);return {q,ord,pick:pk==null?null:+pk}});
   if(!list.length)return null;
@@ -377,6 +379,18 @@ function loadLast(key){
 }
 function saveLast(){if(!P||!P.save)return;const L=store.get(K.last,{})||{};
   L[P.key]={t:Date.now(),l:P.list.map(it=>[it.q.id,it.ord.join(""),it.pick])};store.set(K.last,L)}
+/* reset one topic: its saved round, its best score and the answers to its questions; then a new round */
+function resetTopic(key){
+  const s=SETS.find(x=>x.k===key);if(!s)return;
+  const ask=window.runnersDialog?window.runnersDialog({title:"לאפס את הנושא?",text:`"${s.t}": התשובות שסימנת, השיא וההתקדמות בנושא הזה יימחקו, ויתחיל סבב חדש. שאר הנושאים לא יושפעו.`,ok:"איפוס",danger:true}):Promise.resolve(confirm("לאפס את הנושא ולהתחיל מחדש?"));
+  ask.then(y=>{if(!y)return;
+    const L=store.get(K.last,{})||{};L[key]={t:Date.now(),l:[]};store.set(K.last,L);
+    const b=store.get(K.best,{})||{};delete b[key];store.set(K.best,b);
+    const res=store.get(K.res,{})||{};Q.filter(s.f).forEach(q=>delete res[q.id]);store.set(K.res,res);
+    practice(key,null,true);toBar()});
+}
+const rstBtn=key=>`<button type="button" class="btn link rst" data-rst="${key}">↺ איפוס הנושא</button>`;
+function bindRst(){app.querySelectorAll("[data-rst]").forEach(b=>b.onclick=()=>resetTopic(b.dataset.rst))}
 function practice(key,ids,fresh){
   const s=SETS.find(x=>x.k===key);
   if(!ids&&key!=="wrong"){const sv=loadLast(key);
@@ -398,7 +412,7 @@ function drawP(){
   const n=P.list.length;
   if(P.i>=n)return sumP();
   const it=P.list[P.i];
-  app.innerHTML=`<div class="xbar"><h2>${fx(P.title)}</h2><a class="btn link" href="#">→ לבחירת נושא</a></div>
+  app.innerHTML=`<div class="xbar"><h2>${fx(P.title)}</h2><span class="xact">${P.save?rstBtn(P.key):""}<a class="btn link" href="#">→ לבחירת נושא</a></span></div>
   ${P.resumed&&P.list.some(it=>it.pick!=null)?`<p class="resume">ממשיכים מהמקום שעצרת. <button type="button" class="btn link" id="restart">להתחיל סבב חדש</button></p>`:""}
   <div class="xmeta">שאלה ${P.i+1} מתוך ${n} · נכונות: ${P.ok}</div><div class="pbar" aria-hidden="true"><i style="width:${P.i/n*100}%"></i></div>
   <article class="qc" id="qc">${tags(it.q)}<div class="qt"><span class="n">${P.i+1}.</span>${fx(it.q.q)}</div>${qpic(it.q)}<div class="opts">${optsHTML(it)}</div><div class="fb" hidden></div></article>
@@ -412,17 +426,19 @@ function drawP(){
   });
   nx.onclick=()=>{P.i++;P.resumed=false;drawP();toBar()};
   const rs=document.getElementById("restart");if(rs)rs.onclick=()=>{practice(P.key,null,true);toBar()};
+  bindRst();
 }
 function sumP(){
   const n=P.list.length,p=Math.round(P.ok/n*100);
   if(!P.partial){const b=store.get(K.best,{});if(b[P.key]==null||p>b[P.key]){b[P.key]=p;store.set(K.best,b)}}
-  app.innerHTML=`<div class="xbar"><h2>${fx(P.title)}</h2><a class="btn link" href="#">→ לבחירת נושא</a></div>
+  app.innerHTML=`<div class="xbar"><h2>${fx(P.title)}</h2><span class="xact">${P.save?rstBtn(P.key):""}<a class="btn link" href="#">→ לבחירת נושא</a></span></div>
   <div class="panel sum"><div class="big"><bdi dir="ltr">${P.ok} / ${n}</bdi></div><div class="pct">${p}%</div><p>${msg(p)}</p>
   <div class="nav2">${P.wrong.length?`<button type="button" class="btn primary" id="again">סבב רק על הטעויות (${P.wrong.length})</button>`:""}
   ${P.save?`<button type="button" class="btn" id="seeAll">לכל התשובות שלי</button>`:""}${P.key==="wrong"?"":`<button type="button" class="btn" id="fresh">סבב חדש</button>`}<a class="btn" href="#">לבחירת נושא</a></div></div>`;
   const sa=document.getElementById("seeAll");if(sa)sa.onclick=()=>{review(P.key,loadLast(P.key));toBar()};
   const a=document.getElementById("again");if(a)a.onclick=()=>{practice(P.key,P.wrong.slice());toBar()};
   const f=document.getElementById("fresh");if(f)f.onclick=()=>{practice(P.key,null,true);toBar()};
+  bindRst();
 }
 
 /* ---------- 2b. a finished round: every question with the answer that was picked ---------- */
@@ -431,7 +447,7 @@ function review(key,sv){const s=SETS.find(x=>x.k===key);R={key,title:s.t,list:sv
 function drawR(){
   const n=R.list.length,ok=R.list.filter(it=>it.pick===it.q.a).length,p=Math.round(ok/n*100),nw=n-ok;
   const d=R.t?(t=>`${String(t.getDate()).padStart(2,"0")}/${String(t.getMonth()+1).padStart(2,"0")}/${t.getFullYear()}`)(new Date(R.t)):"";
-  app.innerHTML=`<div class="xbar"><h2>${fx(R.title)}</h2><a class="btn link" href="#">→ לבחירת נושא</a></div>
+  app.innerHTML=`<div class="xbar"><h2>${fx(R.title)}</h2><span class="xact">${rstBtn(R.key)}<a class="btn link" href="#">→ לבחירת נושא</a></span></div>
   <div class="panel sum"><p style="margin-top:0">התשובות שלך בסבב האחרון${d?` (<bdi>${d}</bdi>)`:""}</p><div class="big"><bdi dir="ltr">${ok} / ${n}</bdi></div><div class="pct">${p}%</div>
   <div class="nav2"><button type="button" class="btn primary" id="rFresh">סבב חדש</button>${nw?`<button type="button" class="btn" id="rWrong">סבב רק על הטעויות (${nw})</button>`:""}<a class="btn" href="#">לבחירת נושא</a></div></div>
   <div class="filter chips" role="group" aria-label="תצוגה"><button type="button" class="chip" data-v="all" aria-pressed="${R.view==="all"}">כל השאלות (${n})</button><button type="button" class="chip" data-v="wrong" aria-pressed="${R.view==="wrong"}">רק הטעויות (${nw})</button></div>
@@ -441,6 +457,7 @@ function drawR(){
   app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{R.view=b.dataset.v;drawR();const f=app.querySelector(".filter");if(f)f.scrollIntoView({block:"start"})});
   document.getElementById("rFresh").onclick=()=>{practice(R.key,null,true);toBar()};
   const w=document.getElementById("rWrong");if(w)w.onclick=()=>{practice(R.key,R.list.filter(it=>it.pick!==it.q.a).map(it=>it.q.id));toBar()};
+  bindRst();
 }
 
 /* ---------- 3. mock exam: answer everything, then submit ---------- */
