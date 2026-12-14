@@ -320,6 +320,7 @@ const qpic=q=>q.img?`<img class="qimg" src="${XIMG[q.img]}" alt="תמונה מה
 function optsHTML(it){return it.ord.map((oi,j)=>`<button type="button" class="opt" data-o="${oi}" aria-pressed="false"><span class="L" aria-hidden="true">${LET[j]}</span><span>${fx(it.q.o[oi])}</span></button>`).join("")}
 function fbHTML(it){
   const q=it.q,ok=it.pick===q.a,j=it.ord.indexOf(q.a);
+  if(it.unknown)return `<span class="v">טעית בשאלה הזו.</span> התשובה שסימנת אז לא נשמרה. התשובה הנכונה: <b>${LET[j]}</b>. ${fx(q.e)}${readLink(q)}`;
   return `<span class="v">${it.pick==null?"לא נענתה.":ok?"נכון!":"לא נכון."}</span> ${ok?"":`התשובה הנכונה: <b>${LET[j]}</b>. `}${fx(q.e)}${readLink(q)}`;
 }
 function markOpts(card,it){
@@ -371,11 +372,24 @@ let P=null;
 /* the last full round of each topic is kept: question, order of the options and the answer picked.
    Coming back to a topic shows that round's answers (finished) or carries on from where it stopped. */
 function loadLast(key){
-  const L=(store.get(K.last,{})||{})[key];if(!L||!Array.isArray(L.l)||!L.l.length)return null;
+  const L=(store.get(K.last,{})||{})[key];
+  if(!L)return fromRes(key);
+  if(!Array.isArray(L.l)||!L.l.length)return null;
   const list=L.l.filter(x=>QI[x[0]]).map(([id,o,pk])=>{const q=QI[id];let ord=String(o).split("").map(Number);
     if(ord.length!==4||new Set(ord).size!==4)ord=ordOf(q);return {q,ord,pick:pk==null?null:+pk}});
   if(!list.length)return null;
+  /* a round that was opened but not answered yet doesn't hide the earlier answers */
+  if(list.every(it=>it.pick==null)){const rb=fromRes(key);if(rb)return rb}
   return {t:L.t,list,done:list.every(it=>it.pick!=null)};
+}
+/* Rounds finished before the answers were saved (14/12/2026) left only right/wrong per question (sci.anatx.res).
+   If every question of the topic has one, show that round: a right answer is the right option;
+   for a wrong one the option that was picked is unknown. Not after a reset (a dated empty entry). */
+function fromRes(key){
+  const s=SETS.find(x=>x.k===key);if(!s)return null;
+  const res=store.get(K.res,{})||{},qs=Q.filter(s.f);
+  if(!qs.length||!qs.every(q=>res[q.id]===0||res[q.id]===1))return null;
+  return {t:null,rebuilt:true,done:true,list:qs.map(q=>({q,ord:[0,1,2,3],pick:res[q.id]===1?q.a:null,unknown:res[q.id]!==1}))};
 }
 function saveLast(){if(!P||!P.save)return;const L=store.get(K.last,{})||{};
   L[P.key]={t:Date.now(),l:P.list.map(it=>[it.q.id,it.ord.join(""),it.pick])};store.set(K.last,L)}
@@ -443,14 +457,15 @@ function sumP(){
 
 /* ---------- 2b. a finished round: every question with the answer that was picked ---------- */
 let R=null;
-function review(key,sv){const s=SETS.find(x=>x.k===key);R={key,title:s.t,list:sv.list,t:sv.t,view:"all"};drawR()}
+function review(key,sv){const s=SETS.find(x=>x.k===key);R={key,title:s.t,list:sv.list,t:sv.t,rebuilt:!!sv.rebuilt,view:"all"};drawR()}
 function drawR(){
   const n=R.list.length,ok=R.list.filter(it=>it.pick===it.q.a).length,p=Math.round(ok/n*100),nw=n-ok;
   const d=R.t?(t=>`${String(t.getDate()).padStart(2,"0")}/${String(t.getMonth()+1).padStart(2,"0")}/${t.getFullYear()}`)(new Date(R.t)):"";
   app.innerHTML=`<div class="xbar"><h2>${fx(R.title)}</h2><span class="xact">${rstBtn(R.key)}<a class="btn link" href="#">→ לבחירת נושא</a></span></div>
-  <div class="panel sum"><p style="margin-top:0">התשובות שלך בסבב האחרון${d?` (<bdi>${d}</bdi>)`:""}</p><div class="big"><bdi dir="ltr">${ok} / ${n}</bdi></div><div class="pct">${p}%</div>
+  <div class="panel sum"><p style="margin-top:0">${R.rebuilt?"התשובות שלך מהפעם האחרונה שענית על כל שאלה":`התשובות שלך בסבב האחרון${d?` (<bdi>${d}</bdi>)`:""}`}</p><div class="big"><bdi dir="ltr">${ok} / ${n}</bdi></div><div class="pct">${p}%</div>
   <div class="nav2"><button type="button" class="btn primary" id="rFresh">סבב חדש</button>${nw?`<button type="button" class="btn" id="rWrong">סבב רק על הטעויות (${nw})</button>`:""}<a class="btn" href="#">לבחירת נושא</a></div></div>
   <div class="filter chips" role="group" aria-label="תצוגה"><button type="button" class="chip" data-v="all" aria-pressed="${R.view==="all"}">כל השאלות (${n})</button><button type="button" class="chip" data-v="wrong" aria-pressed="${R.view==="wrong"}">רק הטעויות (${nw})</button></div>
+  ${R.rebuilt&&nw?`<p class="resume">בשאלות שטעית בהן מסומנת רק התשובה הנכונה: התשובה שבחרת אז לא נשמרה. מעכשיו כל סבב נשמר במלואו.</p>`:""}
   ${R.view==="wrong"&&!nw?`<p class="xs-sub" style="margin-top:14px">אין טעויות בסבב הזה. 🎉</p>`:""}
   ${R.list.map((it,i)=>(R.view==="wrong"&&it.pick===it.q.a)?"":`<article class="qc" data-i="${i}">${tags(it.q)}<div class="qt"><span class="n">${i+1}.</span>${fx(it.q.q)}</div>${qpic(it.q)}<div class="opts">${optsHTML(it)}</div><div class="fb" hidden></div></article>`).join("")}`;
   app.querySelectorAll(".qc").forEach(card=>markOpts(card,R.list[+card.dataset.i]));
