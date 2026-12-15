@@ -6,7 +6,9 @@ require __DIR__ . '/_helpers.php';
    GET  → {threads:[{id, kind, page, title, at, upd, msgs:[{id, a:0|1, t, at, seen}]}], unread}
           a=1 הודעה של המנהל; seen = מתי הלומד ראה אותה (null = עוד לא).
    POST {action:"seen", ids:[threadId...]}  → מסמן שהלומד ראה את התשובות בשיחות האלה (בלי ids: בכולן).
-   POST {action:"reply", id, text}          → תגובה של הלומד בשיחה קיימת. נשלח מייל למנהל. */
+   POST {action:"reply", id, text}          → תגובה של הלומד בשיחה קיימת. נשלח מייל למנהל.
+   GET מחזיר גם welcome: {name} למשתמש מאושר שעוד לא ראה את הודעת "ברוכים הבאים"; POST {action:"welcome"} מסמן שראה.
+   הודעה אישית חדשה (לא משוב) נשלחת ל-feedback.php עם kind:"msg". */
 $u = require_user();
 if (!has_science($u) && !has_branch($u)) json_error('forbidden', 403);
 $pdo = get_pdo();
@@ -14,19 +16,29 @@ ensure_feedback_tables($pdo);
 $uid = (int)$u['id'];
 
 function inbox_out(PDO $pdo, int $uid): void {
+    global $u;
     $threads = feedback_threads($pdo, $uid);
+    ensure_welcome_column($pdo);
+    $w = $pdo->prepare('SELECT welcomed_at FROM users WHERE id = ?'); $w->execute([$uid]);
+    $welcome = ($w->fetchColumn() === null && !is_admin($u)) ? ['name' => ($u['display_name'] ?? '') ?: null] : null;
     $unread = 0;
     foreach ($threads as &$t) {
         unset($t['email'], $t['name'], $t['unread'], $t['acc']);
         foreach ($t['msgs'] as $m) if ($m['a'] === 1 && $m['seen'] === null) $unread++;
     }
-    json_out(['ok' => true, 'threads' => $threads, 'unread' => $unread]);
+    json_out(['ok' => true, 'threads' => $threads, 'unread' => $unread, 'welcome' => $welcome]);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') inbox_out($pdo, $uid);
 require_post();
 $in = json_input();
 $action = (string)($in['action'] ?? '');
+
+if ($action === 'welcome') {
+    ensure_welcome_column($pdo);
+    $pdo->prepare('UPDATE users SET welcomed_at = ? WHERE id = ? AND welcomed_at IS NULL')->execute([now_sql(), $uid]);
+    inbox_out($pdo, $uid);
+}
 
 if ($action === 'seen') {
     $ids = array_values(array_filter(array_map('intval', (array)($in['ids'] ?? [])), fn($x) => $x > 0));

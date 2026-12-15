@@ -1,6 +1,7 @@
 /* ההודעות שלי: מעטפה בסרגל העליון, חלון שיחות, וחלון שקופץ כשאלירן עונה על משוב.
    נטען מ-nav.js לכל משתמש מחובר ומאושר (בכל עמודי האתר). הנתונים מ-/api/inbox.php.
-   - המעטפה מופיעה רק למי ששלח משוב (ולמנהל תמיד), עם מספר התשובות שעוד לא נקראו.
+   - המעטפה מופיעה לכל משתמש מאושר, עם מספר התשובות שעוד לא נקראו. ממנה אפשר גם לכתוב לאלירן הודעה אישית (kind:"msg", לא משוב).
+   - הודעת "ברוכים הבאים" בכניסה הראשונה אחרי האישור (welcome מ-inbox.php; בסגירה: action "welcome").
    - תשובה חדשה קופצת בטעינת עמוד, ובבדיקה חוזרת כל דקה בזמן שהעמוד פתוח (ורק אם יש שיחות).
    - למנהל: המעטפה מראה גם את המשובים שעוד לא פתח, וקישור ללשונית "משובים" בעמוד הניהול. */
 (function(){
@@ -79,9 +80,10 @@
     return fetch("/api/inbox.php", o).then(function(r){ return r.json().catch(function(){ return {ok: false, error: "server"}; }); })
       .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || "server"); return j; });
   }
-  function about(t){ return t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
+  function about(t){ return t.kind === "msg" ? "✉️ הודעה אישית" : t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
   function unseen(t){ return t.msgs.filter(function(m){ return m.a === 1 && !m.seen; }); }
-  function setData(j){ state.threads = j.threads || []; state.unread = j.unread || 0; paint(); }
+  var welcome = null, welcomed = false;
+  function setData(j){ state.threads = j.threads || []; state.unread = j.unread || 0; welcome = j.welcome || null; paint(); }
 
   /* ---------- המעטפה ---------- */
   var ENV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>';
@@ -98,7 +100,7 @@
   function paint(){
     var b = mountBtn(); if (!b) return;
     var a = auth(), n = state.unread + (a.admin ? state.admin : 0);
-    b.hidden = !(state.threads.length || a.admin);
+    b.hidden = false;   /* every approved user: the envelope is also where a personal message is written */
     var badge = b.querySelector(".ib-n"); badge.hidden = !n; badge.textContent = n > 9 ? "9+" : n;
     b.classList.toggle("has", !!state.unread);
     b.setAttribute("aria-label", "ההודעות שלי" + (n ? " (" + n + " חדשות)" : ""));
@@ -110,7 +112,7 @@
     var a = auth(); if (!a.email || a.pending) return Promise.resolve();
     var adm = a.admin ? fetch("/api/admin_feedback.php?count=1", {credentials: "same-origin", cache: "no-store"})
       .then(function(r){ return r.json(); }).then(function(j){ state.admin = (j && j.unread) || 0; }).catch(function(){}) : Promise.resolve();
-    return Promise.all([api().then(setData), adm]).then(function(){ paint(); maybePop(); schedule(); }).catch(function(){ schedule(); });
+    return Promise.all([api().then(setData), adm]).then(function(){ paint(); if (!maybeWelcome()) maybePop(); schedule(); }).catch(function(){ schedule(); });
   }
   function schedule(){
     clearTimeout(timer);
@@ -120,6 +122,24 @@
   document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible" && (state.threads.length || auth().admin)) load(); });
   document.addEventListener("runners:feedback-sent", function(){ load(); });
   document.addEventListener("runners:auth", function(){ var a = auth(); if (!a.email || a.pending) { state = {threads: [], unread: 0, admin: 0}; paint(); } else load(); });
+
+  /* ---------- ברוכים הבאים: פעם אחת, בכניסה הראשונה אחרי האישור ---------- */
+  function maybeWelcome(){
+    if (!welcome || welcomed) return false;
+    if (busy()) { setTimeout(function(){ if (!maybeWelcome()) maybePop(); }, 4000); return true; }
+    welcomed = true;
+    var d = document.createElement("dialog"); d.className = "ib"; d.setAttribute("aria-labelledby", "ibWT");
+    d.innerHTML = '<div class="ib-box"><div class="ib-pophd"><div class="big" aria-hidden="true">👋</div><h3 id="ibWT">שלום' + (welcome.name ? " " + esc(welcome.name) : "") + '</h3></div>'
+      + '<div class="ib-body" style="text-align:center;font-size:17px;line-height:1.7"><p style="margin:0 0 8px">איזה כיף שהצטרפת לאתר, שיהיה לך ים בהצלחה.</p>'
+      + '<p style="margin:0">ואם יש לך פידבקים, חידודים, שאלות - אפשר לשלוח מכל עמוד באתר (ממש למטה 👇👇)</p></div>'
+      + '<div class="ib-ft"><div class="ib-act" style="margin:0;justify-content:center"><button type="button" class="ok">תודה, מתחילים!</button></div></div></div>';
+    document.body.appendChild(d);
+    d.querySelector("button.ok").onclick = function(){ d.close(); };
+    d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
+    d.addEventListener("close", function(){ d.remove(); api({action: "welcome"}).then(setData).catch(function(){}); setTimeout(maybePop, 400); });
+    d.showModal(); d.querySelector("button.ok").focus();
+    return true;
+  }
 
   /* ---------- חלון שקופץ: תשובה חדשה ---------- */
   function busy(){ return !!document.querySelector("dialog[open]") || !!document.querySelector(".tb-drawer.open"); }
@@ -188,9 +208,9 @@
           + '<div class="sn" dir="auto">' + esc((last.a === 1 ? "אלירן: " : "") + last.t) + '</div>' + stt + '</button>';
       }).join("");
       bd.innerHTML = (a.admin ? '<a class="ib-adm" href="/admin/#feedback"><span aria-hidden="true">⚙️</span>כל המשובים בעמוד הניהול' + (state.admin ? '<b>' + state.admin + ' חדשים</b>' : "") + '</a>' : "")
-        + (list || '<p class="ib-empty">עוד אין לך הודעות.<br>כשתשלח/י משוב ואלירן יענה, התשובה תופיע כאן.</p>');
-      ft.hidden = !window.runnersFeedback;
-      ft.innerHTML = window.runnersFeedback ? '<div class="ib-act" style="margin:0"><button type="button" class="ok" data-new>+ משוב חדש</button></div>' : "";
+        + (list || '<p class="ib-empty">עוד אין לך הודעות.<br>אפשר לכתוב כאן לאלירן הודעה אישית, או לשלוח משוב מכל עמוד באתר (ממש למטה).</p>');
+      ft.hidden = false;
+      ft.innerHTML = '<div class="ib-act" style="margin:0"><button type="button" class="ok" data-write>✉️ הודעה חדשה לאלירן</button>' + (window.runnersFeedback ? '<button type="button" data-new>+ משוב על האתר</button>' : "") + '</div>';
     } else {
       hd.innerHTML = head(true, about(t));
       var nwIds = {}; unseen(t).forEach(function(m){ nwIds[m.id] = 1; });
@@ -212,6 +232,40 @@
     var bk = hd.querySelector("[data-back]"); if (bk) bk.onclick = function(){ show(null); var f = bd.querySelector(".ib-t"); if (f) f.focus(); };
     [].forEach.call(bd.querySelectorAll("[data-t]"), function(x){ x.onclick = function(){ show(+x.getAttribute("data-t")); var b2 = dlg.querySelector("[data-back]"); if (b2) b2.focus(); }; });
     var nb = ft.querySelector("[data-new]"); if (nb) nb.onclick = function(){ dlg.close(); window.runnersFeedback.open(); };
+    var wb = ft.querySelector("[data-write]"); if (wb) wb.onclick = function(){ compose(); };
+  }
+  /* a new personal message to Eliran (not feedback): feedback.php kind "msg"; it opens as a conversation */
+  function compose(){
+    if (!dlg) return;
+    cur = "new";
+    var hd = dlg.querySelector(".ib-hd"), bd = dlg.querySelector(".ib-body"), ft = dlg.querySelector(".ib-ft");
+    hd.innerHTML = head(true, "הודעה אישית לאלירן");
+    bd.innerHTML = '<p class="ib-sub">ההודעה מגיעה ישירות לאלירן. התשובה שלו תקפוץ לך כאן באתר, ותישמר במעטפה.</p>'
+      + '<form class="ib-form" novalidate style="margin-top:4px"><label for="ibNew" style="font-weight:700;font-size:14.5px">ההודעה שלך</label>'
+      + '<textarea id="ibNew" maxlength="2000" placeholder="שאלה, בקשה, או סתם מילה טובה…"></textarea><div class="ib-err" role="alert"></div>'
+      + '<div class="ib-act"><button type="submit" class="ok">שליחה</button></div></form>';
+    ft.hidden = true; ft.innerHTML = "";
+    var ta = bd.querySelector("textarea"), err = bd.querySelector(".ib-err"), b = bd.querySelector("button.ok");
+    ta.value = drafts["new"] || ""; ta.oninput = function(){ drafts["new"] = ta.value; err.textContent = ""; };
+    hd.querySelector(".ib-x").onclick = function(){ dlg.close(); };
+    hd.querySelector("[data-back]").onclick = function(){ show(null); };
+    bd.querySelector("form").onsubmit = function(e){
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (text.length < 2) { err.textContent = "כתבו כמה מילים לפני השליחה."; ta.focus(); return; }
+      b.disabled = true; b.textContent = "שולח…";
+      fetch("/api/feedback.php", {method: "POST", credentials: "same-origin", cache: "no-store", headers: {"Content-Type": "application/json"}, body: JSON.stringify({kind: "msg", text: text})})
+        .then(function(r){ return r.json().catch(function(){ return {ok: false, error: "server"}; }); })
+        .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || "server"); drafts["new"] = ""; return api().then(function(d){ setData(d); schedule(); if (dlg) show(j.id); }); })
+        .catch(function(e){
+          var c = e && e.message;
+          err.textContent = c === "rate_limited" ? "נשלחו כמה הודעות ברצף. אפשר לנסות שוב בעוד כמה דקות."
+            : c === "not_authenticated" ? "פג תוקף הכניסה. רעננו את העמוד והתחברו מחדש."
+            : "השליחה לא הצליחה. בדקו את החיבור ונסו שוב.";
+          b.disabled = false; b.textContent = "שליחה";
+        });
+    };
+    ta.focus();
   }
   function send(id, bd){
     var ta = bd.querySelector("textarea"), err = bd.querySelector(".ib-err"), b = bd.querySelector("button.ok"), text = ta.value.trim();

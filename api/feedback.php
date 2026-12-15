@@ -6,13 +6,14 @@ require_post();
 /* משוב חדש מלומד (feedback.js): פותח שיחה חדשה.
    POST {kind:"general"|"page"|"access", text, page, title, chapter, course}
    access = הודעה מהכרטיס הנעול בדף הבית (בקשת גישה לקורס): course = branch|science.
+   msg = הודעה אישית מהמעטפה (inbox.js), לא משוב.
    השם והמייל נלקחים מהמשתמש המחובר. נשמר בטבלה feedback, מופיע בלשונית "משובים" בעמוד הניהול, ונשלח מייל למנהל עם Reply-To של השולח.
    התשובות של המנהל מגיעות ללומד באתר (inbox.js, api/inbox.php). */
 $u = require_user();
 if (!has_science($u) && !has_branch($u)) json_error('forbidden', 403);
 
 $in = json_input();
-$kind = in_array($in['kind'] ?? '', ['page', 'access'], true) ? $in['kind'] : 'general';
+$kind = in_array($in['kind'] ?? '', ['page', 'access', 'msg'], true) ? $in['kind'] : 'general';
 $raw = trim((string)($in['text'] ?? ''));
 if (mb_strlen($raw) > 2000) json_error('too_long');
 $text = clean_message($raw);
@@ -28,6 +29,8 @@ $oneLine = function ($s, int $max): string {
 $title = $oneLine($in['title'] ?? '', 120);
 $chapter = $oneLine($in['chapter'] ?? '', 120);
 $pageTitle = trim($title . ($chapter !== '' ? ' · ' . $chapter : ''));
+/* הודעה אישית (מהמעטפה, inbox.js): לא משוב, בלי עמוד */
+if ($kind === 'msg') { $page = ''; $pageTitle = 'הודעה אישית'; }
 /* בקשת גישה לקורס (מהכרטיס הנעול בדף הבית): page = עמוד הקורס, והכותרת קבועה */
 if ($kind === 'access') {
     $course = ($in['course'] ?? '') === 'science' ? 'science' : (($in['course'] ?? '') === 'branch' ? 'branch' : '');

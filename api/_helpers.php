@@ -476,18 +476,18 @@ function notify_feedback(array $u, string $kind, string $pageTitle, string $page
     $site = rtrim($c['site_url'] ?? 'https://runners2027.fyi', '/');
     $email = (string)$u['email'];
     $who = ($u['display_name'] ?? '') ?: $email;
-    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : 'משוב כללי');
-    $subject = ($followUp ? 'תגובה חדשה במשוב: ' : 'משוב חדש מהאתר: ') . $who . ' · ' . $kindTxt;
+    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : ($kind === 'msg' ? 'הודעה אישית' : 'משוב כללי'));
+    $subject = ($followUp ? 'תגובה חדשה: ' : ($kind === 'msg' ? 'הודעה חדשה מהאתר: ' : 'משוב חדש מהאתר: ')) . $who . ' · ' . $kindTxt;
     $body = "שלום,\n\n"
-          . ($followUp ? "$who הגיב/ה לתשובה שלך במשוב באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"
-                       : "התקבל משוב חדש באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n")
+          . ($followUp ? "$who הגיב/ה לתשובה שלך באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"
+                       : ($kind === 'msg' ? "התקבלה הודעה אישית חדשה באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n" : "התקבל משוב חדש באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"))
           . "    שם: " . (($u['display_name'] ?? '') ?: '(לא הוזן שם)') . "\n"
           . "    מייל: $email\n"
           . "    סוג: $kindTxt\n"
           . ($pageTitle !== '' ? "    עמוד: $pageTitle\n" : '')
           . ($page !== '' ? "    כתובת: $site$page\n" : '')
           . "    זמן: " . (new DateTime())->format('d.m.Y H:i') . "\n\n"
-          . ($followUp ? "התגובה:\n" : "המשוב:\n")
+          . ($followUp ? "התגובה:\n" : ($kind === 'msg' ? "ההודעה:\n" : "המשוב:\n"))
           . "----------------------------------------\n"
           . $text . "\n"
           . "----------------------------------------\n\n"
@@ -514,4 +514,22 @@ function feedback_rate_ok(PDO $pdo, array $u): bool {
         if ((int)$q->fetchColumn() >= $max) return false;
     }
     return true;
+}
+
+/* הודעת "ברוכים הבאים" (inbox.js): users.welcomed_at = מתי המשתמש ראה אותה.
+   כשהעמודה נוספת, מי שכבר משתמש באתר (נכנס לעמוד בתוך קורס, או שיש לו התקדמות שמורה) מסומן כמי שכבר ראה,
+   כך שההודעה מופיעה רק למשתמשים חדשים, בכניסה הראשונה שלהם אחרי האישור. */
+function ensure_welcome_column(PDO $pdo): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try { $pdo->query('SELECT welcomed_at FROM users LIMIT 1'); return; }
+    catch (PDOException $e) { $pdo->exec('ALTER TABLE users ADD COLUMN welcomed_at DATETIME NULL'); }
+    $used = [];
+    try { $used = array_merge($used, $pdo->query("SELECT DISTINCT user_id FROM page_views WHERE user_id IS NOT NULL AND (path LIKE '/branch/%' OR path LIKE '/science/%')")->fetchAll(PDO::FETCH_COLUMN)); } catch (PDOException $e) {}
+    try { $used = array_merge($used, $pdo->query('SELECT user_id FROM progress')->fetchAll(PDO::FETCH_COLUMN)); } catch (PDOException $e) {}
+    $used = array_values(array_unique(array_map('intval', $used)));
+    $now = now_sql();
+    if ($used) $pdo->prepare('UPDATE users SET welcomed_at = ? WHERE id IN (' . implode(',', array_fill(0, count($used), '?')) . ')')->execute(array_merge([$now], $used));
+    foreach (admin_emails() as $a) $pdo->prepare('UPDATE users SET welcomed_at = ? WHERE email = ?')->execute([$now, $a]);
 }
