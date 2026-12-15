@@ -442,6 +442,30 @@ function clean_message($s, int $max = 2000): ?string {
     return $s;
 }
 
+/* הודעות שהמנהל שולח לכמה משתמשים (api/admin_broadcast.php): כל נמען מקבל שיחה משלו (feedback, kind admin, bcast_id),
+   וההודעה עצמה היא הודעה של המנהל ב-feedback_msgs. הטבלה broadcasts שומרת את ההודעה כפי שנשלחה, לרשימת "הודעות שנשלחו". */
+function ensure_broadcast_tables(PDO $pdo): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    ensure_feedback_tables($pdo);
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY AUTOINCREMENT, subject VARCHAR(150) NOT NULL, body TEXT NOT NULL, aud VARCHAR(250) NULL, emailed INT NOT NULL DEFAULT 0, n INT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL)');
+    } else {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS broadcasts (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            subject VARCHAR(150) NOT NULL,
+            body TEXT NOT NULL,
+            aud VARCHAR(250) NULL,
+            emailed INT NOT NULL DEFAULT 0,
+            n INT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    try { $pdo->query('SELECT bcast_id FROM feedback LIMIT 1'); }
+    catch (PDOException $e) { $pdo->exec('ALTER TABLE feedback ADD COLUMN bcast_id INT NULL'); }
+}
+
 /** Threads with all their messages. $userId null = all users (admin). */
 function feedback_threads(PDO $pdo, ?int $userId): array {
     ensure_feedback_tables($pdo);
@@ -456,8 +480,9 @@ function feedback_threads(PDO $pdo, ?int $userId): array {
             'at' => $r['created_at'], 'upd' => $r['updated_at'] ?: $r['created_at'], 'unread' => (int)$r['admin_unread'],
             'email' => $r['email'], 'name' => $r['display_name'],
             'acc' => ['branch' => (int)($r['branch_access'] ?? 0) === 1, 'science' => (int)($r['science_access'] ?? 0) === 1],
-            /* שיחת "ברוכים הבאים": ההודעה הראשונה היא של אלירן, וכבר נראתה (המשתמש סגר את החלון) */
-            'msgs' => [$r['kind'] === 'welcome'
+            /* שיחת "ברוכים הבאים": ההודעה הראשונה היא של אלירן, וכבר נראתה (המשתמש סגר את החלון).
+               שיחה ששלח המנהל (kind admin, "שליחת הודעה" בניהול): ההודעה שלו שמורה ב-feedback_msgs (כדי שיהיה לה seen_at), וה-body ריק. */
+            'msgs' => $r['kind'] === 'admin' ? [] : [$r['kind'] === 'welcome'
                 ? ['id' => 0, 'a' => 1, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => $r['created_at']]
                 : ['id' => 0, 'a' => 0, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => null]],
         ];
@@ -479,7 +504,7 @@ function notify_feedback(array $u, string $kind, string $pageTitle, string $page
     $site = rtrim($c['site_url'] ?? 'https://runners2027.fyi', '/');
     $email = (string)$u['email'];
     $who = ($u['display_name'] ?? '') ?: $email;
-    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : ($kind === 'msg' ? 'הודעה אישית' : ($kind === 'welcome' ? 'תגובה להודעת ברוכים הבאים' : 'משוב כללי')));
+    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : ($kind === 'msg' ? 'הודעה אישית' : ($kind === 'welcome' ? 'תגובה להודעת ברוכים הבאים' : ($kind === 'admin' ? 'תגובה להודעה ששלחת' . ($pageTitle !== '' ? ' ("' . $pageTitle . '")' : '') : 'משוב כללי'))));
     $subject = ($followUp ? 'תגובה חדשה: ' : ($kind === 'msg' ? 'הודעה חדשה מהאתר: ' : 'משוב חדש מהאתר: ')) . $who . ' · ' . $kindTxt;
     $body = "שלום,\n\n"
           . ($followUp ? "$who הגיב/ה לתשובה שלך באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"

@@ -13,8 +13,9 @@ $pdo = get_pdo();
 ensure_feedback_tables($pdo);
 
 function admin_fb_out(PDO $pdo, array $extra = []): void {
-    /* שיחת "ברוכים הבאים" מופיעה כאן רק אם המשתמש הגיב עליה */
-    $threads = array_values(array_filter(feedback_threads($pdo, null), fn($t) => $t['kind'] !== 'welcome' || count($t['msgs']) > 1));
+    /* שיחת "ברוכים הבאים" והודעה ששלח המנהל (kind admin) מופיעות כאן רק אם המשתמש הגיב עליהן */
+    $threads = array_values(array_filter(feedback_threads($pdo, null), fn($t) => !in_array($t['kind'], ['welcome', 'admin'], true)
+        || count(array_filter($t['msgs'], fn($m) => $m['a'] === 0)) > 0));
     $unread = 0;
     foreach ($threads as $t) if ($t['unread']) $unread++;
     json_out(['ok' => true, 'threads' => $threads, 'unread' => $unread] + $extra);

@@ -234,11 +234,13 @@
   }
   loadClass();
   /* Messages (inbox.js: the envelope in the header and replies to feedback), loaded for logged-in, approved users only. */
-  var IBV = "20261215f";
+  var IBV = "20261215g", BNV = "20261215a";
   function inbox(){
     var a = window.runnersAuth || {};
     if (!a.email || a.pending || document.getElementById("ibJs")) return;
     var s = document.createElement("script"); s.id = "ibJs"; s.src = "/inbox.js?v=" + IBV; s.defer = true; document.head.appendChild(s);
+    /* banner.js: the site-wide banner under the top bar (set in the admin page) */
+    var b = document.createElement("script"); b.id = "bnJs"; b.src = "/banner.js?v=" + BNV; b.defer = true; document.head.appendChild(b);
   }
   document.addEventListener("runners:auth", function(){ render(); loadClass(); inbox(); });
 

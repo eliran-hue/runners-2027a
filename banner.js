@@ -1,0 +1,64 @@
+/* באנר הודעה בסרגל העליון (מתחת לשורת הלוגו), שהמנהל מגדיר בעמוד הניהול (לשונית "הודעות ובאנר").
+   nav.js טוען את הקובץ למשתמשים מחוברים ומאושרים. ההגדרה מגיעה מ-/api/banner.php, ונשמרת גם ב-localStorage (runners.bn),
+   כדי שהבאנר יופיע מיד בטעינת העמוד, בלי קפיצה. באנר שאפשר לסגור: הסגירה נשמרת לפי ה-id שלו (runners.bn.x),
+   ובאנר חדש (טקסט או קישור אחרים) מקבל id חדש ומופיע שוב.
+   window.runnersBanner = {html(b), show(b)}: עמוד הניהול משתמש בהם לתצוגה המקדימה ולעדכון מיד אחרי שמירה. */
+(function(){
+  if (window.runnersBanner) return;
+  var TONE = {info: "📢", warn: "⚠️", ok: "✅", alert: "🚨"};
+  var css = ""
+    + ".bn{--bn:#1F5FD6;border-top:1px solid color-mix(in srgb,var(--bn) 30%,transparent);background:color-mix(in srgb,var(--bn) 13%,var(--paper,#fff));color:var(--ink,#1A2530)}"
+    + ".bn.bn-warn{--bn:#D97706}.bn.bn-ok{--bn:#1F9D5B}.bn.bn-alert{--bn:#E5484D}.topbar.has-bn{padding-bottom:0}"
+    + ":root[data-theme=dark] .bn{background:color-mix(in srgb,var(--bn) 22%,var(--paper,#111827))}"
+    + "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bn{background:color-mix(in srgb,var(--bn) 22%,var(--paper,#111827))}}"
+    + ".bn-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px 12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));font-size:15.5px;line-height:1.45}"
+    + ".bn-ic{flex:none;font-size:17px}.bn-t{flex:1 1 auto;font-weight:600;min-width:0;overflow-wrap:anywhere}"
+    + ".bn-a{flex:none;font-weight:800;color:var(--bn);text-decoration:none;white-space:nowrap;border:1px solid color-mix(in srgb,var(--bn) 45%,transparent);border-radius:999px;padding:3px 12px;background:var(--paper,#fff)}"
+    + ".bn-a:hover{background:color-mix(in srgb,var(--bn) 10%,var(--paper,#fff))}"
+    + ":root[data-theme=dark] .bn-a{color:color-mix(in srgb,var(--bn) 55%,#fff)}"
+    + "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bn-a{color:color-mix(in srgb,var(--bn) 55%,#fff)}}"
+    + ".bn-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted,#5B6B78);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}"
+    + ".bn-x:hover{background:color-mix(in srgb,var(--bn) 15%,transparent);color:var(--ink,#1A2530)}"
+    + ".bn-a:focus-visible,.bn-x:focus-visible{outline:3px solid var(--bn);outline-offset:2px}"
+    + "@media (max-width:560px){.bn-in{flex-wrap:wrap;font-size:14.5px;padding-top:7px;padding-bottom:7px}.bn-t{flex-basis:calc(100% - 70px)}.bn-a{margin-inline-start:25px}}"
+    + "@media print{.bn{display:none}}";
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function html(b){
+    var ext = /^https:/.test(b.link || "");
+    return '<div class="bn-in"><span class="bn-ic" aria-hidden="true">' + (TONE[b.tone] || TONE.info) + '</span>'
+      + '<span class="bn-t" dir="auto">' + esc(b.text) + '</span>'
+      + (b.link ? '<a class="bn-a" href="' + esc(b.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(b.label || "לפרטים") + ' ←</a>' : "")
+      + (b.close ? '<button type="button" class="bn-x" aria-label="סגירת ההודעה" title="סגירה">×</button>' : "")
+      + '</div>';
+  }
+  function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function put(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) {} }
+  function closed(b){ return b.close && get("runners.bn.x") === b.id; }
+  function show(b){
+    var bar = document.getElementById("topbar"); if (!bar) return;
+    var el = document.getElementById("siteBanner");
+    if (!b || !b.text || closed(b)) { if (el) el.remove(); bar.classList.remove("has-bn"); return; }
+    if (!el) { el = document.createElement("div"); el.id = "siteBanner"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "הודעה מהאתר"); bar.appendChild(el); }
+    el.className = "bn bn-" + (TONE[b.tone] ? b.tone : "info");
+    bar.classList.add("has-bn");
+    el.innerHTML = html(b);
+    var x = el.querySelector(".bn-x");
+    if (x) x.onclick = function(){ put("runners.bn.x", b.id); el.remove(); bar.classList.remove("has-bn"); };
+  }
+  var cached = null;
+  try { cached = JSON.parse(get("runners.bn") || "null"); } catch(e) {}
+  if (cached) show(cached);
+  function load(){
+    fetch("/api/banner.php", {credentials: "same-origin", cache: "no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (!j || !j.ok) return; put("runners.bn", j.banner ? JSON.stringify(j.banner) : null); show(j.banner); })
+      .catch(function(){});
+  }
+  load();
+  /* באנר חדש מגיע גם בלי לרענן: בדיקה כשחוזרים ללשונית, ולכל היותר פעם ב-5 דקות */
+  var last = Date.now();
+  document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible" && Date.now() - last > 300000) { last = Date.now(); load(); } });
+  window.runnersBanner = {html: html, show: show};
+})();

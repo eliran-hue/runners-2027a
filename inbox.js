@@ -80,7 +80,7 @@
     return fetch("/api/inbox.php", o).then(function(r){ return r.json().catch(function(){ return {ok: false, error: "server"}; }); })
       .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || "server"); return j; });
   }
-  function about(t){ return t.kind === "welcome" ? "👋 ברוכים הבאים" : t.kind === "msg" ? "✉️ הודעה אישית" : t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
+  function about(t){ return t.kind === "admin" ? "📣 " + (t.title || "הודעה מאלירן") : t.kind === "welcome" ? "👋 ברוכים הבאים" : t.kind === "msg" ? "✉️ הודעה אישית" : t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
   function unseen(t){ return t.msgs.filter(function(m){ return m.a === 1 && !m.seen; }); }
   var welcome = null, welcomed = false;
   function setData(j){ state.threads = j.threads || []; state.unread = j.unread || 0; welcome = j.welcome || null; paint(); }
@@ -166,12 +166,17 @@
     if (busy()) { setTimeout(maybePop, 6000); return; }
     fresh.forEach(function(t){ unseen(t).forEach(function(m){ popped[m.id] = 1; }); });
     var many = fresh.reduce(function(a, t){ return a + unseen(t).length; }, 0) > 1;
+    /* הודעה שאלירן שלח (kind admin, בלי הודעה קודמת של הלומד) היא לא "תשובה" */
+    var isNew = function(t){ return t.kind === "admin" && t.msgs[0] === unseen(t)[0]; };
+    var allNew = fresh.every(isNew), someNew = fresh.some(isNew);
+    var head = allNew ? (many ? "הודעות חדשות מאלירן" : "הודעה חדשה מאלירן") : someNew ? "יש לך הודעות חדשות מאלירן!" : (many ? "יש לך תשובות חדשות מאלירן!" : "אלירן ענה לך!");
+    var sub = allNew ? (fresh.length === 1 ? fresh[0].title || "" : "") : someNew ? "" : "על המשוב ששלחת באתר";
     var d = document.createElement("dialog"); d.className = "ib"; d.setAttribute("aria-labelledby", "ibPopT");
-    d.innerHTML = '<div class="ib-box"><div class="ib-pophd"><div class="big" aria-hidden="true">💌</div><h3 id="ibPopT">' + (many ? "יש לך תשובות חדשות מאלירן!" : "אלירן ענה לך!") + '</h3><p>על המשוב ששלחת באתר</p></div>'
+    d.innerHTML = '<div class="ib-box"><div class="ib-pophd"><div class="big" aria-hidden="true">' + (allNew ? "📣" : "💌") + '</div><h3 id="ibPopT">' + head + '</h3>' + (sub ? '<p dir="auto">' + esc(sub) + '</p>' : "") + '</div>'
       + '<div class="ib-body">' + fresh.map(function(t){
           var news = unseen(t), first = news[0], prev = null;
           for (var i = 0; i < t.msgs.length && t.msgs[i] !== first; i++) if (t.msgs[i].a === 0) prev = t.msgs[i];
-          return '<div class="ib-pop">' + (prev ? '<div class="ib-q"><small>ההודעה שלך (' + esc(when(prev.at)) + ', ' + esc(about(t)) + '):</small><span dir="auto">' + esc(prev.t) + '</span></div>' : "")
+          return '<div class="ib-pop">' + (isNew(t) && !(allNew && fresh.length === 1) ? '<div class="ib-q"><small>' + esc(about(t)) + '</small></div>' : "") + (prev ? '<div class="ib-q"><small>ההודעה שלך (' + esc(when(prev.at)) + ', ' + esc(about(t)) + '):</small><span dir="auto">' + esc(prev.t) + '</span></div>' : "")
             + '<div class="ib-ms">' + news.map(function(m){ return '<div class="ib-m ad"><small>אלירן · ' + esc(when(m.at)) + '</small><p dir="auto">' + esc(m.t) + '</p></div>'; }).join("") + '</div></div>';
         }).join("") + '</div>'
       + '<div class="ib-ft"><div class="ib-act" style="margin:0"><button type="button" class="ok" value="ok">תודה! 🙏</button>'
@@ -221,7 +226,7 @@
         /* "ממתין לתשובה" רק עד שאלירן עונה. תגובה של הלומד אחרי זה לא מחזירה את השיחה להמתנה. */
         var answered = t.msgs.some(function(m){ return m.a === 1; });
         var mine = t.msgs.some(function(m){ return m.a === 0; });
-        var stt = nw ? '<span class="ib-st nw">תשובה חדשה</span>' : (t.kind === "welcome" && !mine) ? "" : answered ? '<span class="ib-st ans">✓ אלירן ענה</span>' : '<span class="ib-st">ממתין לתשובה</span>';
+        var stt = nw ? '<span class="ib-st nw">' + (t.kind === "admin" && !mine ? "הודעה חדשה" : "תשובה חדשה") + '</span>' : ((t.kind === "welcome" || t.kind === "admin") && !mine) ? "" : answered ? '<span class="ib-st ans">✓ אלירן ענה</span>' : '<span class="ib-st">ממתין לתשובה</span>';
         return '<button type="button" class="ib-t' + (nw ? " new" : "") + '" data-t="' + t.id + '"><div class="r1"><b>' + esc(about(t)) + '</b><span class="d">' + esc(when(t.upd)) + '</span></div>'
           + '<div class="sn" dir="auto">' + esc((last.a === 1 ? "אלירן: " : "") + last.t) + '</div>' + stt + '</button>';
       }).join("");
@@ -232,7 +237,7 @@
     } else {
       hd.innerHTML = head(true, about(t));
       var nwIds = {}; unseen(t).forEach(function(m){ nwIds[m.id] = 1; });
-      bd.innerHTML = '<p class="ib-sub">' + (t.kind === "page" && t.page ? '<a href="' + esc(t.page) + '">לעמוד ←</a> · ' : "") + (t.kind === "welcome" ? 'התקבלה ' : 'נפתח ') + esc(when(t.at)) + '</p>'
+      bd.innerHTML = '<p class="ib-sub">' + (t.kind === "page" && t.page ? '<a href="' + esc(t.page) + '">לעמוד ←</a> · ' : "") + (t.kind === "welcome" || t.kind === "admin" ? 'התקבלה ' : 'נפתח ') + esc(when(t.at)) + '</p>'
         + '<div class="ib-ms">' + t.msgs.map(function(m){
             return '<div class="ib-m ' + (m.a ? "ad" : "me") + (nwIds[m.id] ? " fresh" : "") + '"><small>' + (m.a ? "אלירן" : "את/ה") + ' · ' + esc(when(m.at)) + '</small><p dir="auto">' + esc(m.t) + '</p></div>';
           }).join("") + '</div>'
