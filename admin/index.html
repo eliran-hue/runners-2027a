@@ -314,7 +314,7 @@ td .sw + .sp{margin-top:4px}
     <section role="tabpanel" id="pNy" aria-labelledby="tabNy" hidden>
     <div class="panel" style="margin-top:18px">
       <h2>פרקים שעוד לא נלמדו בכיתה</h2>
-      <p>לכל פרק בוחרים מצב: <b>נלמד</b> (ברירת המחדל, בלי סימון אצל המשתמשים), <b>בלימוד</b> (סרט כחול "בלימוד בכיתה") או <b>עוד לא נלמד</b> (סרט צהוב "עוד לא נלמד בכיתה"). הסרט מופיע בכרטיס הפרק וליד הכותרת שלו, והפרק נשאר פתוח לקריאה.<br>בנפרד, כפתור <b>העשרה</b> מסמן פרק כחומר העשרה: תגית סגולה "העשרה" בכרטיס הפרק, ליד הכותרת, בתפריט "כל הפרקים", ובתפריט הראשי ליד הנושא שיש בו פרק כזה.<br><b>נושאים בתוך פרק</b> (כרגע: השרירים ביחידה 5): לחיצה על נושא מסמנת אותו <b>"העשרה · לא למבחן"</b>. הכרטיס שלו מקבל מסגרת ותגית, והוא יוצא מהבוחן של הפרק, מתרגיל הזיהוי, משאלות ההכנה למבחן (כולל המבחן המדומה) ומ"בחן את עצמך" בסימולטור. לחיצה נוספת מחזירה אותו.</p>
+      <p>לכל פרק בוחרים מצב: <b>נלמד</b> (ברירת המחדל, בלי סימון אצל המשתמשים), <b>בלימוד</b> (סרט כחול "בלימוד בכיתה") או <b>עוד לא נלמד</b> (סרט צהוב "עוד לא נלמד בכיתה"). הסרט מופיע בכרטיס הפרק וליד הכותרת שלו, והפרק נשאר פתוח לקריאה.<br>בנפרד, כפתור <b>העשרה</b> מסמן פרק כחומר העשרה (ואז אין לו מצב לימוד, והבחירה נלמד / בלימוד / עוד לא נלמד נעלמת): תגית סגולה "העשרה" בכרטיס הפרק, ליד הכותרת, בתפריט "כל הפרקים", ובתפריט הראשי ליד הנושא שיש בו פרק כזה.<br><b>נושאים בתוך פרק</b> (כרגע: השרירים ביחידה 5): לחיצה על נושא מסמנת אותו <b>"העשרה · לא למבחן"</b>. הכרטיס שלו מקבל מסגרת ותגית, והוא יוצא מהבוחן של הפרק, מתרגיל הזיהוי, משאלות ההכנה למבחן (כולל המבחן המדומה) ומ"בחן את עצמך" בסימולטור. לחיצה נוספת מחזירה אותו.</p>
       <div id="nyList"><p class="empty">טוען...</p></div>
       <div class="msg" id="nyMsg" role="status"></div>
     </div>
@@ -554,8 +554,10 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       return `<details class="nyc" data-k="${c}"${NYO.has(c)?" open":""}><summary>${CN[c]} <small>· ${pg.length} נושאים · ${S(cl,cn,ce,cx)}</small></summary>`+pg.map(p=>{const on=NYM[p.url]||[],lr=LRN[p.url]||[],ex=EXM[p.url]||[],xt=XTM[p.url]||[];
         return `<details class="nyp" data-k="${esc(p.url)}"${NYO.has(p.url)?" open":""}><summary>${esc(p.title)} <small>· ${p.chapters.length} פרקים · ${S(lr.length,on.length,ex.length,xt.length)}</small></summary>`+
           p.chapters.map((ch,i)=>{const cur=on.includes(ch.id)?"notyet":lr.includes(ch.id)?"learning":"done";
-            return `<div class="nyi"><span class="n">${i+1}.</span><span>${esc(ch.title)}</span><span class="ctl"><button type="button" class="exb" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" aria-pressed="${ex.includes(ch.id)}" title="חומר העשרה">העשרה</button><span class="seg" role="group" aria-label="מצב בכיתה: ${esc(ch.title)}">`+
-              ST.map(([k,l])=>`<button type="button" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" data-s="${k}" aria-pressed="${k===cur}">${l}</button>`).join("")+`</span></span>`+
+            const isx=ex.includes(ch.id);
+            return `<div class="nyi"><span class="n">${i+1}.</span><span>${esc(ch.title)}</span><span class="ctl"><button type="button" class="exb" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" aria-pressed="${isx}" title="${isx?"חומר העשרה. לחיצה מבטלת (הפרק יחזור ל'נלמד')":"חומר העשרה"}">העשרה</button>`+
+              /* לפרק העשרה אין מצב לימוד */
+              (isx?"":`<span class="seg" role="group" aria-label="מצב בכיתה: ${esc(ch.title)}">`+ST.map(([k,l])=>`<button type="button" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" data-s="${k}" aria-pressed="${k===cur}">${l}</button>`).join("")+`</span>`)+`</span>`+
               (ch.topics&&ch.topics.length?`<div class="xti"><div class="xl">נושאים בפרק (לחיצה = העשרה, לא למבחן):</div><div class="xc">`+ch.topics.map(t=>`<button type="button" class="xtb" data-u="${esc(p.url)}" data-t="${esc(t.id)}" aria-pressed="${xt.includes(t.id)}" title="${xt.includes(t.id)?"מסומן: העשרה, לא למבחן. לחיצה מחזירה למבחן":"לחיצה מסמנת: העשרה, לא למבחן"}">${esc(t.name)}<small lang="en">${esc(t.en)}</small></button>`).join("")+`</div></div>`:"")+`</div>`}).join("")+`</details>`}).join("")+`</details>`}).join("");
   }
   $("nyList").addEventListener("click",e=>{
@@ -569,7 +571,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     const xb=e.target.closest("button.exb");
     if(xb){const url=xb.dataset.u,ch=xb.dataset.c,extra=xb.getAttribute("aria-pressed")!=="true",m=$("nyMsg");xb.disabled=true;
       fetch("/api/notyet.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,chapter:ch,extra})})
-        .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};XTM=j.xtopics||{};drawNy();m.className="msg";m.textContent="נשמר.";})
+        .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};XTM=j.xtopics||{};nyCount();drawNy();m.className="msg";m.textContent="נשמר.";})
         .catch(()=>{xb.disabled=false;m.className="msg err";m.textContent="השמירה נכשלה. נסה שוב."});return}
     const x=e.target.closest("button[data-s]");if(!x||x.getAttribute("aria-pressed")==="true")return;
     const url=x.dataset.u,ch=x.dataset.c,state=x.dataset.s,m=$("nyMsg"),bs=x.parentNode.querySelectorAll("button");bs.forEach(b=>b.disabled=true);

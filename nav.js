@@ -536,7 +536,7 @@
              lr: {rib: "בלימוד בכיתה", tag: "בלימוד", badge: "📖 בלימוד בכיתה", cls: " lr"}};
   var EX = [];
   function isEx(b){ return !!(b && EX.indexOf(b.getAttribute("data-id")) >= 0); }
-  function stateOf(b){ if (!b) return null; var id = b.getAttribute("data-id"); return NY.indexOf(id) >= 0 ? "ny" : LR.indexOf(id) >= 0 ? "lr" : null; }
+  function stateOf(b){ if (!b || isEx(b)) return null; var id = b.getAttribute("data-id");   /* an enrichment chapter has no class state */ return NY.indexOf(id) >= 0 ? "ny" : LR.indexOf(id) >= 0 ? "lr" : null; }
   function decorate(){
     var t = tabs();
     idx.querySelectorAll(".chx-card[data-i]").forEach(function(c){

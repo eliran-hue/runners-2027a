@@ -6,7 +6,8 @@ require __DIR__ . '/_helpers.php';
    notyet = עוד לא נלמד בכיתה, learning = בלימוד עכשיו. פרק שלא מופיע באף אחד מהם = נלמד.
    GET ?catalog=1 (מנהל): גם רשימת כל העמודים והפרקים, לעמוד הניהול.
    POST (מנהל): {url, chapter, state: "done"|"learning"|"notyet"} (או on=true/false כמו פעם).
-   חומר העשרה (נפרד ממצב הלימוד): GET מחזיר גם extra: {url: [chapterIds]}; POST {url, chapter, extra: true|false}.
+   חומר העשרה: GET מחזיר גם extra: {url: [chapterIds]}; POST {url, chapter, extra: true|false}.
+   לפרק העשרה אין מצב לימוד: סימון העשרה מוחק ממנו "בלימוד"/"עוד לא נלמד", ו-POST state עליו נדחה (extra_chapter).
    נושא בתוך פרק שמסומן "העשרה · לא למבחן" (למשל שריר ביחידה 5): GET מחזיר xtopics: {url: [topicIds]};
    POST {url, topic, xt: true|false}. הנושאים מוגדרים בקטלוג (chapters[].topics, scripts/build_catalog.py).
    העמודים (unit5, exam, skeleton.js) מסמנים את הנושא ומוציאים אותו מהבחנים; nav.js שומר עותק ב-localStorage (runners.xt). */
@@ -56,12 +57,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($valid[$url][$ch])) json_error('bad_chapter');
     if (array_key_exists('extra', $in)) {
         $list = array_values(array_filter($extra[$url] ?? [], fn($x) => $x !== $ch && !empty($valid[$url][$x])));
-        if (!empty($in['extra'])) $list[] = $ch;
+        if (!empty($in['extra'])) {
+            $list[] = $ch;
+            /* פרק העשרה לא מקבל מצב לימוד: מוחקים ממנו "בלימוד" / "עוד לא נלמד". אם יוסר הסימון, הוא חוזר ל"נלמד". */
+            foreach ($maps as $k => $map) {
+                $l2 = array_values(array_filter($map[$url] ?? [], fn($x) => $x !== $ch));
+                if ($l2) $map[$url] = $l2; else unset($map[$url]);
+                $maps[$k] = $map;
+                setting_set($k, $map);
+            }
+        }
         if ($list) $extra[$url] = $list; else unset($extra[$url]);
         setting_set('extra', $extra);
     } else {
     $state = (string)($in['state'] ?? (!empty($in['on']) ? 'notyet' : 'done'));
     if (!in_array($state, ['done', 'learning', 'notyet'], true)) json_error('bad_state');
+    if (in_array($ch, $extra[$url] ?? [], true)) json_error('extra_chapter');
     foreach ($maps as $k => $map) {
         $list = array_values(array_filter($map[$url] ?? [], fn($x) => $x !== $ch && !empty($valid[$url][$x])));
         if ($state === $k) $list[] = $ch;
@@ -71,6 +82,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     }
     }
+}
+/* גם סימונים ישנים: פרק שמסומן העשרה לא מוחזר כ"בלימוד" או "עוד לא נלמד" */
+foreach ($maps as $k => $map) foreach ($map as $url => $ids) {
+    $ids = array_values(array_filter($ids, fn($x) => !in_array($x, $extra[$url] ?? [], true)));
+    if ($ids) $maps[$k][$url] = $ids; else unset($maps[$k][$url]);
 }
 $out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra, 'xtopics' => (object)$xt];
 if (!empty($_GET['catalog']) && is_admin($u)) $out['catalog'] = $catalog;
