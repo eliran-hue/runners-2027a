@@ -90,5 +90,5 @@ document.querySelectorAll(".prog").forEach(p=>{
 });
 
 </script>
-<script src="/sched.js?v=20261212b"></script>
+<script src="/sched.js?v=20261215a"></script>
 </body></html>
