@@ -517,19 +517,20 @@ function feedback_rate_ok(PDO $pdo, array $u): bool {
 }
 
 /* הודעת "ברוכים הבאים" (inbox.js): users.welcomed_at = מתי המשתמש ראה אותה.
-   כשהעמודה נוספת, מי שכבר משתמש באתר (נכנס לעמוד בתוך קורס, או שיש לו התקדמות שמורה) מסומן כמי שכבר ראה,
-   כך שההודעה מופיעה רק למשתמשים חדשים, בכניסה הראשונה שלהם אחרי האישור. */
+   כל משתמש מאושר (גישה לקורס אחד לפחות) שעוד לא ראה אותה מקבל אותה, גם אם השתמש באתר קודם (לבקשת אלירן, 15/12/2026).
+   הגרסה הראשונה (15/12/2026) סימנה משתמשים קיימים כמי שכבר ראו, כולם באותו מועד (המוקדם ביותר בעמודה).
+   התיקון החד-פעמי (welcome_reset ב-site_settings) מוחק את הסימון הזה, ומשאיר את מי שבאמת ראה את ההודעה. */
 function ensure_welcome_column(PDO $pdo): void {
     static $done = false;
     if ($done) return;
     $done = true;
-    try { $pdo->query('SELECT welcomed_at FROM users LIMIT 1'); return; }
-    catch (PDOException $e) { $pdo->exec('ALTER TABLE users ADD COLUMN welcomed_at DATETIME NULL'); }
-    $used = [];
-    try { $used = array_merge($used, $pdo->query("SELECT DISTINCT user_id FROM page_views WHERE user_id IS NOT NULL AND (path LIKE '/branch/%' OR path LIKE '/science/%')")->fetchAll(PDO::FETCH_COLUMN)); } catch (PDOException $e) {}
-    try { $used = array_merge($used, $pdo->query('SELECT user_id FROM progress')->fetchAll(PDO::FETCH_COLUMN)); } catch (PDOException $e) {}
-    $used = array_values(array_unique(array_map('intval', $used)));
-    $now = now_sql();
-    if ($used) $pdo->prepare('UPDATE users SET welcomed_at = ? WHERE id IN (' . implode(',', array_fill(0, count($used), '?')) . ')')->execute(array_merge([$now], $used));
-    foreach (admin_emails() as $a) $pdo->prepare('UPDATE users SET welcomed_at = ? WHERE email = ?')->execute([$now, $a]);
+    $fresh = false;
+    try { $pdo->query('SELECT welcomed_at FROM users LIMIT 1'); }
+    catch (PDOException $e) { $pdo->exec('ALTER TABLE users ADD COLUMN welcomed_at DATETIME NULL'); $fresh = true; }
+    if (setting_get('welcome_reset')) return;
+    if (!$fresh) {
+        $min = $pdo->query('SELECT MIN(welcomed_at) FROM users')->fetchColumn();
+        if ($min) $pdo->prepare('UPDATE users SET welcomed_at = NULL WHERE welcomed_at = ?')->execute([$min]);
+    }
+    setting_set('welcome_reset', 1);
 }
