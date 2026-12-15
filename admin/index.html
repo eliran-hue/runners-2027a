@@ -262,7 +262,7 @@ td .sw + .sp{margin-top:4px}
 .fbr button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){#pFb .scc button{padding:7px 11px;font-size:14px}.fbt>summary{grid-template-columns:auto 1fr}.fbt .tm{grid-column:2}.fbm{max-width:94%}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215g" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215h" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -669,7 +669,8 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   function fbBadge(n){$("fbBadge").hidden=!n;$("fbBadge").textContent=n}
   const fbLast=t=>t.msgs[t.msgs.length-1];
   /* "ממתין לתשובה" = עוד לא ענית בשיחה. אחרי שענית, תגובה של הלומד לא מחזירה את השיחה למצב הזה (היא מסומנת "חדש" עד שתפתח אותה). */
-  const fbWait=t=>!t.msgs.some(m=>m.a===1);
+  /* בשיחת "ברוכים הבאים" ההודעה הראשונה (id 0) היא של האתר, לא תשובה: השיחה ממתינה עד שעונים על התגובה */
+  const fbWait=t=>!t.msgs.some(m=>m.a===1&&!(t.kind==="welcome"&&m.id===0));
   function fbDraw(){
     const n={all:FB.length,wait:FB.filter(fbWait).length,unread:FB.filter(t=>t.unread).length};
     document.querySelectorAll("[data-ff]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ff===fbF);b.textContent=({all:"הכול",wait:"ממתינים לתשובה",unread:"לא נקראו"})[b.dataset.ff]+(n[b.dataset.ff]?` (${n[b.dataset.ff]})`:"")});
@@ -678,9 +679,9 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       const st=fbWait(t)?'<span class="chip wait">ממתין לתשובה</span>':(la.seen?`<span class="chip seen">✓ ראה את התשובה ${fbWhen(la.seen)}</span>`:'<span class="chip ans">נענה · עוד לא ראה</span>')+(last.a===0?'<span class="chip">💬 הלומד הגיב</span>':"");
       return `<details class="fbt${t.unread?" un":""}" data-id="${t.id}"${FBO.has(t.id)?" open":""}><summary><span class="dt" aria-hidden="true"></span>
         <span class="who"><b>${esc(t.name||t.email||"משתמש שנמחק")}</b>${t.name?`<span dir="ltr">${esc(t.email)}</span>`:""}</span><span class="tm">${fbWhen(t.upd)}</span>
-        <span class="ln2">${t.unread?'<span class="chip" style="background:#E5484D;border-color:#E5484D;color:#fff">חדש</span>':""}<span class="chip${t.kind==="access"?" acc":""}">${t.kind==="msg"?"✉️ הודעה אישית":t.kind==="access"?"🔒 "+esc(t.title||"בקשת גישה"):t.kind==="page"?"📄 "+esc(t.title||"עמוד"):"💬 משוב כללי"}</span>${st}${t.msgs.length>1?`<span class="chip">${t.msgs.length} הודעות</span>`:""}</span>
+        <span class="ln2">${t.unread?'<span class="chip" style="background:#E5484D;border-color:#E5484D;color:#fff">חדש</span>':""}<span class="chip${t.kind==="access"?" acc":""}">${t.kind==="welcome"?"👋 תגובה לברוכים הבאים":t.kind==="msg"?"✉️ הודעה אישית":t.kind==="access"?"🔒 "+esc(t.title||"בקשת גישה"):t.kind==="page"?"📄 "+esc(t.title||"עמוד"):"💬 משוב כללי"}</span>${st}${t.msgs.length>1?`<span class="chip">${t.msgs.length} הודעות</span>`:""}</span>
         <span class="sn" dir="auto">${esc((last.a?"אתה: ":"")+last.t)}</span></summary>
-        <div class="fbb">${t.kind==="access"?fbAcc(t):t.kind==="msg"?'<p class="pg">הודעה אישית, נשלחה מהמעטפה באתר</p>':t.page?`<p class="pg">עמוד: <a href="${esc(t.page)}" target="_blank" rel="noopener">${esc(t.title||t.page)} ↗</a></p>`:'<p class="pg">משוב כללי על האתר</p>'}
+        <div class="fbb">${t.kind==="access"?fbAcc(t):t.kind==="welcome"?'<p class="pg">תגובה להודעת הברוכים הבאים שהמשתמש קיבל בכניסה הראשונה</p>':t.kind==="msg"?'<p class="pg">הודעה אישית, נשלחה מהמעטפה באתר</p>':t.page?`<p class="pg">עמוד: <a href="${esc(t.page)}" target="_blank" rel="noopener">${esc(t.title||t.page)} ↗</a></p>`:'<p class="pg">משוב כללי על האתר</p>'}
         <div class="fbms">${t.msgs.map(m=>`<div class="fbm ${m.a?"a":"u"}"><small>${m.a?"אתה":esc(t.name||"הלומד")} · ${fbWhen(m.at)}${m.a?(m.seen?" · ✓ נקרא":" · עוד לא נקרא"):""}</small><p dir="auto">${esc(m.t)}</p></div>`).join("")}</div>
         <form class="fbr" data-id="${t.id}" novalidate><textarea maxlength="4000" placeholder="התשובה שלך ל${esc(t.name||"לומד")}…" aria-label="תשובה">${esc(FBD[t.id]||"")}</textarea>
         <div class="row"><button type="submit" class="pri">שליחת תשובה</button><label class="ck"><input type="checkbox" data-mail${t.email?"":" disabled"}> לשלוח גם במייל</label><span class="sp2"></span>

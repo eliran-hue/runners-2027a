@@ -13,7 +13,8 @@ $pdo = get_pdo();
 ensure_feedback_tables($pdo);
 
 function admin_fb_out(PDO $pdo, array $extra = []): void {
-    $threads = feedback_threads($pdo, null);
+    /* שיחת "ברוכים הבאים" מופיעה כאן רק אם המשתמש הגיב עליה */
+    $threads = array_values(array_filter(feedback_threads($pdo, null), fn($t) => $t['kind'] !== 'welcome' || count($t['msgs']) > 1));
     $unread = 0;
     foreach ($threads as $t) if ($t['unread']) $unread++;
     json_out(['ok' => true, 'threads' => $threads, 'unread' => $unread] + $extra);

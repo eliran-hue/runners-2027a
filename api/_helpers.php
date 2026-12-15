@@ -456,7 +456,10 @@ function feedback_threads(PDO $pdo, ?int $userId): array {
             'at' => $r['created_at'], 'upd' => $r['updated_at'] ?: $r['created_at'], 'unread' => (int)$r['admin_unread'],
             'email' => $r['email'], 'name' => $r['display_name'],
             'acc' => ['branch' => (int)($r['branch_access'] ?? 0) === 1, 'science' => (int)($r['science_access'] ?? 0) === 1],
-            'msgs' => [['id' => 0, 'a' => 0, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => null]],
+            /* שיחת "ברוכים הבאים": ההודעה הראשונה היא של אלירן, וכבר נראתה (המשתמש סגר את החלון) */
+            'msgs' => [$r['kind'] === 'welcome'
+                ? ['id' => 0, 'a' => 1, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => $r['created_at']]
+                : ['id' => 0, 'a' => 0, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => null]],
         ];
     }
     if ($threads) {
@@ -476,7 +479,7 @@ function notify_feedback(array $u, string $kind, string $pageTitle, string $page
     $site = rtrim($c['site_url'] ?? 'https://runners2027.fyi', '/');
     $email = (string)$u['email'];
     $who = ($u['display_name'] ?? '') ?: $email;
-    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : ($kind === 'msg' ? 'הודעה אישית' : 'משוב כללי'));
+    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : ($kind === 'msg' ? 'הודעה אישית' : ($kind === 'welcome' ? 'תגובה להודעת ברוכים הבאים' : 'משוב כללי')));
     $subject = ($followUp ? 'תגובה חדשה: ' : ($kind === 'msg' ? 'הודעה חדשה מהאתר: ' : 'משוב חדש מהאתר: ')) . $who . ' · ' . $kindTxt;
     $body = "שלום,\n\n"
           . ($followUp ? "$who הגיב/ה לתשובה שלך באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"
@@ -533,4 +536,21 @@ function ensure_welcome_column(PDO $pdo): void {
         if ($min) $pdo->prepare('UPDATE users SET welcomed_at = NULL WHERE welcomed_at = ?')->execute([$min]);
     }
     setting_set('welcome_reset', 1);
+}
+
+/* הודעת "ברוכים הבאים" נשמרת גם בהיסטוריית ההודעות של המשתמש: שיחה מסוג welcome, שההודעה בה היא של אלירן.
+   נוצרת כשהמשתמש סוגר את החלון, או (למי שראה אותה לפני 15/12/2026 13:10) בטעינה הבאה של המעטפה, במועד שבו ראה אותה.
+   בעמוד הניהול היא מופיעה רק אם המשתמש הגיב עליה. */
+function welcome_text(?string $name): string {
+    return 'שלום' . ($name ? ' ' . $name : '') . " 👋\n\n"
+         . "איזה כיף שהצטרפת לאתר, שיהיה לך ים בהצלחה.\n"
+         . "ואם יש לך פידבקים, חידודים, שאלות - אפשר לשלוח מכל עמוד באתר (ממש למטה 👇👇)";
+}
+function ensure_welcome_thread(PDO $pdo, int $uid, ?string $name, string $at): void {
+    ensure_feedback_tables($pdo);
+    $q = $pdo->prepare("SELECT 1 FROM feedback WHERE user_id = ? AND kind = 'welcome' LIMIT 1");
+    $q->execute([$uid]);
+    if ($q->fetchColumn()) return;
+    $pdo->prepare("INSERT INTO feedback (user_id, kind, page, page_title, body, ip, created_at, updated_at, admin_unread) VALUES (?, 'welcome', NULL, 'ברוכים הבאים', ?, NULL, ?, ?, 0)")
+        ->execute([$uid, welcome_text($name), $at, $at]);
 }

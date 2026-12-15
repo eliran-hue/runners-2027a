@@ -80,7 +80,7 @@
     return fetch("/api/inbox.php", o).then(function(r){ return r.json().catch(function(){ return {ok: false, error: "server"}; }); })
       .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || "server"); return j; });
   }
-  function about(t){ return t.kind === "msg" ? "✉️ הודעה אישית" : t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
+  function about(t){ return t.kind === "welcome" ? "👋 ברוכים הבאים" : t.kind === "msg" ? "✉️ הודעה אישית" : t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
   function unseen(t){ return t.msgs.filter(function(m){ return m.a === 1 && !m.seen; }); }
   var welcome = null, welcomed = false;
   function setData(j){ state.threads = j.threads || []; state.unread = j.unread || 0; welcome = j.welcome || null; paint(); }
@@ -203,7 +203,8 @@
         var last = t.msgs[t.msgs.length - 1], nw = unseen(t).length;
         /* "ממתין לתשובה" רק עד שאלירן עונה. תגובה של הלומד אחרי זה לא מחזירה את השיחה להמתנה. */
         var answered = t.msgs.some(function(m){ return m.a === 1; });
-        var stt = nw ? '<span class="ib-st nw">תשובה חדשה</span>' : answered ? '<span class="ib-st ans">✓ אלירן ענה</span>' : '<span class="ib-st">ממתין לתשובה</span>';
+        var mine = t.msgs.some(function(m){ return m.a === 0; });
+        var stt = nw ? '<span class="ib-st nw">תשובה חדשה</span>' : (t.kind === "welcome" && !mine) ? "" : answered ? '<span class="ib-st ans">✓ אלירן ענה</span>' : '<span class="ib-st">ממתין לתשובה</span>';
         return '<button type="button" class="ib-t' + (nw ? " new" : "") + '" data-t="' + t.id + '"><div class="r1"><b>' + esc(about(t)) + '</b><span class="d">' + esc(when(t.upd)) + '</span></div>'
           + '<div class="sn" dir="auto">' + esc((last.a === 1 ? "אלירן: " : "") + last.t) + '</div>' + stt + '</button>';
       }).join("");
@@ -214,7 +215,7 @@
     } else {
       hd.innerHTML = head(true, about(t));
       var nwIds = {}; unseen(t).forEach(function(m){ nwIds[m.id] = 1; });
-      bd.innerHTML = '<p class="ib-sub">' + (t.kind === "page" && t.page ? '<a href="' + esc(t.page) + '">לעמוד ←</a> · ' : "") + 'נפתח ' + esc(when(t.at)) + '</p>'
+      bd.innerHTML = '<p class="ib-sub">' + (t.kind === "page" && t.page ? '<a href="' + esc(t.page) + '">לעמוד ←</a> · ' : "") + (t.kind === "welcome" ? 'התקבלה ' : 'נפתח ') + esc(when(t.at)) + '</p>'
         + '<div class="ib-ms">' + t.msgs.map(function(m){
             return '<div class="ib-m ' + (m.a ? "ad" : "me") + (nwIds[m.id] ? " fresh" : "") + '"><small>' + (m.a ? "אלירן" : "את/ה") + ' · ' + esc(when(m.at)) + '</small><p dir="auto">' + esc(m.t) + '</p></div>';
           }).join("") + '</div>'

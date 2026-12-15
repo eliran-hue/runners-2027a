@@ -17,10 +17,13 @@ $uid = (int)$u['id'];
 
 function inbox_out(PDO $pdo, int $uid): void {
     global $u;
-    $threads = feedback_threads($pdo, $uid);
     ensure_welcome_column($pdo);
     $w = $pdo->prepare('SELECT welcomed_at FROM users WHERE id = ?'); $w->execute([$uid]);
-    $welcome = ($w->fetchColumn() === null && !is_admin($u)) ? ['name' => ($u['display_name'] ?? '') ?: null] : null;
+    $wat = $w->fetchColumn();
+    $name = ($u['display_name'] ?? '') ?: null;
+    if ($wat && !is_admin($u)) ensure_welcome_thread($pdo, $uid, $name, (string)$wat);
+    $threads = feedback_threads($pdo, $uid);
+    $welcome = (!$wat && !is_admin($u)) ? ['name' => $name] : null;
     $unread = 0;
     foreach ($threads as &$t) {
         unset($t['email'], $t['name'], $t['unread'], $t['acc']);
