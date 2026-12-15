@@ -1,5 +1,5 @@
 /* משוב מהלומדים (כרגע בעמודי הקורס המדעי).
-   כרטיס "רוצה לתת פידבק? לחץ כאן" לפני הכותרת התחתונה של כל עמוד, ופריט בתפריט (nav.js קורא ל-window.runnersFeedback.open()).
+   כרטיס "רוצה לתת פידבק (או סתם להחמיא)? לחצ.י כאן" לפני הכותרת התחתונה של כל עמוד, ופריט בתפריט (nav.js קורא ל-window.runnersFeedback.open()).
    החלון: בחירה בין "משוב כללי" ל"העמוד הנוכחי" (עם שם העמוד והפרק הפתוח), וטקסט חופשי.
    נשלח ל-/api/feedback.php, שמוסיף את השם והמייל של המשתמש המחובר ושולח מייל למנהל. */
 (function(){
@@ -133,8 +133,8 @@
     var w = document.createElement("section");
     w.className = "fb-cta"; w.setAttribute("aria-label", "משוב");
     w.innerHTML = '<div class="fb-cta-box"><div class="fb-cta-ic" aria-hidden="true">💬</div>'
-      + '<div class="fb-cta-t"><b>רוצה לתת פידבק?</b><span>משהו לא ברור, טעות שמצאת או רעיון לשיפור? אשמח לשמוע.</span></div>'
-      + '<button type="button" class="fb-btn">לחץ כאן</button></div>';
+      + '<div class="fb-cta-t"><b>רוצה לתת פידבק (או סתם להחמיא)?</b><span>משהו לא ברור, טעות שמצאת, רעיון לשיפור או ממש עפת על משהו שראית?<br>אשמח לשמוע.</span></div>'
+      + '<button type="button" class="fb-btn">לחצ.י כאן</button></div>';
     w.querySelector("button").onclick = open;
     var foot = document.querySelector("body > footer, footer.wrap");
     if (foot && foot.parentNode) foot.parentNode.insertBefore(w, foot); else document.body.appendChild(w);
