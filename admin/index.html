@@ -258,6 +258,7 @@ td .sw + .sp{margin-top:4px}
 .fbr button{font:700 14.5px var(--body);border-radius:999px;padding:8px 18px;cursor:pointer;border:1px solid var(--line);background:none;color:inherit}
 .fbr button.pri{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 .fbr button.rm{border-color:#c0392b;color:#c0392b}
+.fbr button.dn{border-color:var(--ok);color:var(--ok)}
 .fbr button:disabled{opacity:.55;cursor:default}
 .fbr button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){#pFb .scc button{padding:7px 11px;font-size:14px}.fbt>summary{grid-template-columns:auto 1fr}.fbt .tm{grid-column:2}.fbm{max-width:94%}}
@@ -759,12 +760,14 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   /* בשיחת "ברוכים הבאים" ההודעה הראשונה (id 0) היא של האתר, לא תשובה: השיחה ממתינה עד שעונים על התגובה */
   /* בשיחת "ברוכים הבאים" ובהודעה ששלחת (kind admin) ההודעה הראשונה היא שלך ולא תשובה: השיחה ממתינה מהתגובה של הלומד עד שעונים לו */
   const fbWait=t=>{if(t.kind!=="welcome"&&t.kind!=="admin")return !t.msgs.some(m=>m.a===1);const i=t.msgs.findIndex(m=>m.a===0);return i>=0&&!t.msgs.slice(i).some(m=>m.a===1)};
+  /* שיחה שסימנת "נקרא, בלי לענות" (t.done) לא ממתינה, עד שהלומד כותב שוב (השרת מוחק את הסימון) */
+  const fbOpen=t=>!t.done&&(fbWait(t)||fbLast(t).a===0);
   function fbDraw(){
-    const n={all:FB.length,wait:FB.filter(fbWait).length,unread:FB.filter(t=>t.unread).length};
+    const n={all:FB.length,wait:FB.filter(t=>fbWait(t)&&!t.done).length,unread:FB.filter(t=>t.unread).length};
     document.querySelectorAll("[data-ff]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ff===fbF);b.textContent=({all:"הכול",wait:"ממתינים לתשובה",unread:"לא נקראו"})[b.dataset.ff]+(n[b.dataset.ff]?` (${n[b.dataset.ff]})`:"")});
-    const list=FB.filter(t=>fbF==="all"||(fbF==="wait"?fbWait(t):t.unread));
+    const list=FB.filter(t=>fbF==="all"||(fbF==="wait"?fbWait(t)&&!t.done:t.unread));
     $("fbList").innerHTML=list.length?list.map(t=>{const last=fbLast(t),a=t.msgs.filter(m=>m.a===1),la=a[a.length-1];
-      const st=fbWait(t)?'<span class="chip wait">ממתין לתשובה</span>':(la.seen?`<span class="chip seen">✓ ראה את התשובה ${fbWhen(la.seen)}</span>`:'<span class="chip ans">נענה · עוד לא ראה</span>')+(last.a===0?'<span class="chip">💬 הלומד הגיב</span>':"");
+      const st=t.done?`<span class="chip seen">✓ נקרא · בלי תשובה ${fbWhen(t.done)}</span>`:fbWait(t)?'<span class="chip wait">ממתין לתשובה</span>':(la.seen?`<span class="chip seen">✓ ראה את התשובה ${fbWhen(la.seen)}</span>`:'<span class="chip ans">נענה · עוד לא ראה</span>')+(last.a===0?'<span class="chip">💬 הלומד הגיב</span>':"");
       return `<details class="fbt${t.unread?" un":""}" data-id="${t.id}"${FBO.has(t.id)?" open":""}><summary><span class="dt" aria-hidden="true"></span>
         <span class="who"><b>${esc(t.name||t.email||"משתמש שנמחק")}</b>${t.name?`<span dir="ltr">${esc(t.email)}</span>`:""}</span><span class="tm">${fbWhen(t.upd)}</span>
         <span class="ln2">${t.unread?'<span class="chip" style="background:#E5484D;border-color:#E5484D;color:#fff">חדש</span>':""}<span class="chip${t.kind==="access"?" acc":""}">${t.kind==="admin"?"📣 תגובה להודעה: "+esc(t.title||""):t.kind==="welcome"?"👋 תגובה לברוכים הבאים":t.kind==="msg"?"✉️ הודעה אישית":t.kind==="access"?"🔒 "+esc(t.title||"בקשת גישה"):t.kind==="page"?"📄 "+esc(t.title||"עמוד"):"💬 משוב כללי"}</span>${st}${t.msgs.length>1?`<span class="chip">${t.msgs.length} הודעות</span>`:""}</span>
@@ -773,7 +776,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
         <div class="fbms">${t.msgs.map(m=>`<div class="fbm ${m.a?"a":"u"}"><small>${m.a?"אתה":esc(t.name||"הלומד")} · ${fbWhen(m.at)}${m.a?(m.seen?" · ✓ נקרא":" · עוד לא נקרא"):""}</small><p dir="auto">${esc(m.t)}</p></div>`).join("")}</div>
         <form class="fbr" data-id="${t.id}" novalidate><textarea maxlength="4000" placeholder="התשובה שלך ל${esc(t.name||"לומד")}…" aria-label="תשובה">${esc(FBD[t.id]||"")}</textarea>
         <div class="row"><button type="submit" class="pri">שליחת תשובה</button><label class="ck"><input type="checkbox" data-mail${t.email?"":" disabled"}> לשלוח גם במייל</label><span class="sp2"></span>
-        <button type="button" data-unread>סימון כלא נקרא</button><button type="button" class="rm" data-del>מחיקה</button></div></form></div></details>`}).join("")
+        ${t.done?'<button type="button" data-undone>ביטול "נקרא, בלי תשובה"</button>':fbOpen(t)?'<button type="button" class="dn" data-done>✓ סימון כנקרא, בלי לענות</button>':""}<button type="button" data-unread>סימון כלא נקרא</button><button type="button" class="rm" data-del>מחיקה</button></div></form></div></details>`}).join("")
       :`<p class="empty">${FB.length?"אין משובים בסינון הזה.":"עוד לא התקבלו משובים."}</p>`;
   }
   /* a message from a locked course card: one click opens that course for the learner (api/admin_access.php) */
@@ -796,6 +799,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     setAccess(g.dataset.email,{[c]:true}).then(()=>fbApi()).then(()=>{fbDraw();m.className="msg";m.textContent=`נשמר: ${c==="branch"?"הקורס הענפי":"הקורס המדעי"} נפתח. אפשר לענות לו/ה בשיחה.`})
       .catch(()=>{g.disabled=false;m.className="msg err";m.textContent="פתיחת הקורס נכשלה. נסה שוב."})});
   $("fbList").addEventListener("click",async e=>{const f=e.target.closest(".fbr");if(!f)return;const id=+f.dataset.id,t=FB.find(x=>x.id===id),m=$("fbMsg");
+    if(e.target.closest("[data-done],[data-undone]")){const on=!!e.target.closest("[data-done]");if(on)FBO.delete(id);fbApi({action:"done",id,done:on}).then(()=>{fbDraw();m.className="msg";m.textContent=on?`סומן כנקרא. השיחה עם ${t&&(t.name||t.email)||"הלומד"} כבר לא ממתינה לתשובה (אם יכתוב שוב, היא תחזור).`:"השיחה חזרה לממתינים."}).catch(()=>{});return}
     if(e.target.closest("[data-unread]")){FBO.delete(id);fbApi({action:"read",id,unread:true}).then(fbDraw).catch(()=>{});return}
     if(e.target.closest("[data-del]")){if(!await ask({title:"למחוק את השיחה?",text:`כל ההודעות בשיחה עם ${t&&(t.name||t.email)||"הלומד"} יימחקו, גם אצלו באתר.`,ok:"למחוק",danger:true}))return;
       fbApi({action:"delete",id}).then(()=>{FBO.delete(id);fbDraw();m.className="msg";m.textContent="השיחה נמחקה."}).catch(()=>{m.className="msg err";m.textContent="המחיקה נכשלה."})}});

@@ -7,6 +7,7 @@ require __DIR__ . '/_helpers.php';
    GET ?count=1 → {unread, pending}  (למעטפה ולאייקון הבקשות בכותרת של המנהל; pending = בקשות הרשמה שממתינות לאישור)
    POST {action:"reply", id, text, email:bool} → תשובה ללומד. קופצת לו באתר; email=true שולח לו גם מייל.
    POST {action:"read", id, unread:bool}       → סימון השיחה כנקראה / כלא נקראה.
+   POST {action:"done", id, done:bool}         → "נקרא, בלי לענות": השיחה לא נחשבת "ממתין לתשובה" עד שהלומד כותב שוב.
    POST {action:"delete", id}                  → מחיקת השיחה וכל ההודעות בה. */
 require_admin();
 $pdo = get_pdo();
@@ -43,6 +44,13 @@ if (!$t) json_error('not_found', 404);
 
 if ($action === 'read') {
     $pdo->prepare('UPDATE feedback SET admin_unread = ? WHERE id = ?')->execute([!empty($in['unread']) ? 1 : 0, $id]);
+    admin_fb_out($pdo);
+}
+
+/* "סימון כנקרא, בלי לענות": השיחה יוצאת מ"ממתינים לתשובה" (done_at). done:false מחזיר אותה. */
+if ($action === 'done') {
+    if (!empty($in['done'])) $pdo->prepare('UPDATE feedback SET done_at = ?, admin_unread = 0 WHERE id = ?')->execute([now_sql(), $id]);
+    else $pdo->prepare('UPDATE feedback SET done_at = NULL WHERE id = ?')->execute([$id]);
     admin_fb_out($pdo);
 }
 

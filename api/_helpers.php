@@ -432,6 +432,9 @@ function ensure_feedback_tables(PDO $pdo): void {
         $pdo->exec('ALTER TABLE feedback ADD COLUMN admin_unread INT NOT NULL DEFAULT 1');
         $pdo->exec('UPDATE feedback SET updated_at = created_at');
     }
+    /* done_at: המנהל סימן את השיחה כנקראה בלי לענות (לא "ממתין לתשובה"). תגובה חדשה של הלומד מבטלת את הסימון. */
+    try { $pdo->query('SELECT done_at FROM feedback LIMIT 1'); }
+    catch (PDOException $e) { $pdo->exec('ALTER TABLE feedback ADD COLUMN done_at DATETIME NULL'); }
 }
 
 /** Cleans a message: no control characters except new lines, at most $max characters. Returns null if too short / too long. */
@@ -469,7 +472,7 @@ function ensure_broadcast_tables(PDO $pdo): void {
 /** Threads with all their messages. $userId null = all users (admin). */
 function feedback_threads(PDO $pdo, ?int $userId): array {
     ensure_feedback_tables($pdo);
-    $sql = 'SELECT f.id, f.user_id, f.kind, f.page, f.page_title, f.body, f.created_at, f.updated_at, f.admin_unread, u.email, u.display_name, u.branch_access, u.science_access
+    $sql = 'SELECT f.id, f.user_id, f.kind, f.page, f.page_title, f.body, f.created_at, f.updated_at, f.admin_unread, f.done_at, u.email, u.display_name, u.branch_access, u.science_access
             FROM feedback f LEFT JOIN users u ON u.id = f.user_id' . ($userId !== null ? ' WHERE f.user_id = ?' : '') . ' ORDER BY COALESCE(f.updated_at, f.created_at) DESC, f.id DESC LIMIT 500';
     $q = $pdo->prepare($sql);
     $q->execute($userId !== null ? [$userId] : []);
@@ -477,7 +480,7 @@ function feedback_threads(PDO $pdo, ?int $userId): array {
     foreach ($q->fetchAll() as $r) {
         $threads[(int)$r['id']] = [
             'id' => (int)$r['id'], 'kind' => $r['kind'], 'page' => $r['page'], 'title' => $r['page_title'],
-            'at' => $r['created_at'], 'upd' => $r['updated_at'] ?: $r['created_at'], 'unread' => (int)$r['admin_unread'],
+            'at' => $r['created_at'], 'upd' => $r['updated_at'] ?: $r['created_at'], 'unread' => (int)$r['admin_unread'], 'done' => $r['done_at'] ?? null,
             'email' => $r['email'], 'name' => $r['display_name'],
             'acc' => ['branch' => (int)($r['branch_access'] ?? 0) === 1, 'science' => (int)($r['science_access'] ?? 0) === 1],
             /* שיחת "ברוכים הבאים": ההודעה הראשונה היא של אלירן, וכבר נראתה (המשתמש סגר את החלון).

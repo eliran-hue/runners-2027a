@@ -26,7 +26,7 @@ function inbox_out(PDO $pdo, int $uid): void {
     $welcome = (!$wat && !is_admin($u)) ? ['name' => $name] : null;
     $unread = 0;
     foreach ($threads as &$t) {
-        unset($t['email'], $t['name'], $t['unread'], $t['acc']);
+        unset($t['email'], $t['name'], $t['unread'], $t['acc'], $t['done']);
         foreach ($t['msgs'] as $m) if ($m['a'] === 1 && $m['seen'] === null) $unread++;
     }
     json_out(['ok' => true, 'threads' => $threads, 'unread' => $unread, 'welcome' => $welcome]);
@@ -66,7 +66,7 @@ if ($action === 'reply') {
     $pdo->prepare('INSERT INTO feedback_msgs (feedback_id, from_admin, body, created_at) VALUES (?, 0, ?, ?)')->execute([$id, $text, $now]);
     /* תגובה של הלומד = גם אישור שראה את התשובות שלפניה */
     $pdo->prepare('UPDATE feedback_msgs SET seen_at = ? WHERE feedback_id = ? AND from_admin = 1 AND seen_at IS NULL')->execute([$now, $id]);
-    $pdo->prepare('UPDATE feedback SET updated_at = ?, admin_unread = 1 WHERE id = ?')->execute([$now, $id]);
+    $pdo->prepare('UPDATE feedback SET updated_at = ?, admin_unread = 1, done_at = NULL WHERE id = ?')->execute([$now, $id]);
     notify_feedback($u, (string)$t['kind'], (string)($t['page_title'] ?? ''), (string)($t['page'] ?? ''), $text, true);
     inbox_out($pdo, $uid);
 }
