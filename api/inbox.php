@@ -17,7 +17,7 @@ function inbox_out(PDO $pdo, int $uid): void {
     $threads = feedback_threads($pdo, $uid);
     $unread = 0;
     foreach ($threads as &$t) {
-        unset($t['email'], $t['name'], $t['unread']);
+        unset($t['email'], $t['name'], $t['unread'], $t['acc']);
         foreach ($t['msgs'] as $m) if ($m['a'] === 1 && $m['seen'] === null) $unread++;
     }
     json_out(['ok' => true, 'threads' => $threads, 'unread' => $unread]);

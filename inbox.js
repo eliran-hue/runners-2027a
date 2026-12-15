@@ -79,7 +79,7 @@
     return fetch("/api/inbox.php", o).then(function(r){ return r.json().catch(function(){ return {ok: false, error: "server"}; }); })
       .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || "server"); return j; });
   }
-  function about(t){ return t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
+  function about(t){ return t.kind === "access" ? "🔒 " + (t.title || "בקשת גישה") : t.kind === "page" ? (t.title || "עמוד באתר") : "משוב כללי"; }
   function unseen(t){ return t.msgs.filter(function(m){ return m.a === 1 && !m.seen; }); }
   function setData(j){ state.threads = j.threads || []; state.unread = j.unread || 0; paint(); }
 

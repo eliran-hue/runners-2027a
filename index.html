@@ -3,7 +3,7 @@
 <title>קורס מדריכי ריצות ארוכות · סמסטר 2027א</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/sync.js?v=20261214a" defer></script><style>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215f" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/feedback.js?v=20261215d" data-cta="0" defer></script><style>
 .hello{font:400 26px var(--display);color:var(--accent);margin:6px 0 4px}
 .hello[hidden]{display:none}
 .lockcard{display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:20px 22px}
@@ -12,6 +12,7 @@
 .lockcard .contact{display:flex;flex-wrap:wrap;gap:8px}
 .lockcard .cbtn{font:600 15px var(--body);text-decoration:none;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:7px 14px;background:var(--accent-soft)}
 .lockcard .cbtn.wa{color:#fff;background:#1F8A55;border-color:#1F8A55}
+.lockcard .cbtn.msg{color:var(--paper);background:var(--accent);border-color:var(--accent);cursor:pointer;font:700 15.5px var(--body);padding:9px 18px}
 .lockcard .cbtn:hover{filter:brightness(1.08)}
 .lockcard .cbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lockcard .small{font-size:14.5px}
@@ -90,19 +91,17 @@ main > section[hidden]{display:none}
 
     <div class="topic lockcard" id="branchLockCard" hidden style="--c:var(--d1)">
       <h2>קורס ענפי <span class="lock" aria-hidden="true">🔒</span></h2>
-      <p>הגישה לקורס הזה עוד לא אושרה לך. היא פתוחה רק למשתתפי הקורס הענפי. כדי לקבל גישה, אפשר לפנות למנהל האתר:</p>
+      <p>הגישה לקורס הזה עוד לא אושרה לך. היא פתוחה רק למשתתפי הקורס הענפי. כדי לקבל גישה, אפשר לכתוב למנהל האתר הודעה כאן. התשובה תגיע אליך באתר, במעטפה ✉️ שבסרגל העליון.</p>
       <div class="contact">
-        <a class="cbtn wa" href="https://wa.me/972537748421?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A0%D7%99%20%D7%9E%D7%A9%D7%AA%D7%AA%D7%A3/%D7%AA%20%D7%91%D7%A7%D7%95%D7%A8%D7%A1%20%D7%94%D7%A2%D7%A0%D7%A4%D7%99%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%92%D7%99%D7%A9%D7%94%20%D7%90%D7%9C%D7%99%D7%95%20%D7%91%D7%90%D7%AA%D7%A8" target="_blank" rel="noopener">וואטסאפ</a>
-        <a class="cbtn" href="mailto:eliranh84@gmail.com?subject=%D7%92%D7%99%D7%A9%D7%94%20%D7%9C%D7%A7%D7%95%D7%A8%D7%A1%20%D7%94%D7%A2%D7%A0%D7%A4%D7%99">מייל: eliranh84@gmail.com</a>
+        <button type="button" class="cbtn msg" data-course="branch">💬 כתיבת הודעה למנהל</button>
       </div>
     </div>
 
     <div class="topic lockcard" id="sciLockCard" hidden style="--c:var(--d2)">
       <h2>קורס מדעי <span class="lock" aria-hidden="true">🔒</span></h2>
-      <p>הגישה לקורס הזה עוד לא אושרה לך. היא פתוחה רק למשתתפי הקורס המדעי. כדי לקבל גישה, אפשר לפנות למנהל האתר:</p>
+      <p>הגישה לקורס הזה עוד לא אושרה לך. היא פתוחה רק למשתתפי הקורס המדעי. כדי לקבל גישה, אפשר לכתוב למנהל האתר הודעה כאן. התשובה תגיע אליך באתר, במעטפה ✉️ שבסרגל העליון.</p>
       <div class="contact">
-        <a class="cbtn wa" href="https://wa.me/972537748421?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A0%D7%99%20%D7%9E%D7%A9%D7%AA%D7%AA%D7%A3/%D7%AA%20%D7%91%D7%A7%D7%95%D7%A8%D7%A1%20%D7%94%D7%9E%D7%93%D7%A2%D7%99%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%92%D7%99%D7%A9%D7%94%20%D7%90%D7%9C%D7%99%D7%95%20%D7%91%D7%90%D7%AA%D7%A8" target="_blank" rel="noopener">וואטסאפ</a>
-        <a class="cbtn" href="mailto:eliranh84@gmail.com?subject=%D7%92%D7%99%D7%A9%D7%94%20%D7%9C%D7%A7%D7%95%D7%A8%D7%A1%20%D7%94%D7%9E%D7%93%D7%A2%D7%99">מייל: eliranh84@gmail.com</a>
+        <button type="button" class="cbtn msg" data-course="science">💬 כתיבת הודעה למנהל</button>
       </div>
     </div>
 
@@ -128,6 +127,8 @@ document.querySelectorAll(".prog").forEach(p=>{
 (function(){
   const $=id=>document.getElementById(id);
   const qs=new URLSearchParams(location.search);
+  /* locked course card: a message to the admin asking for access (feedback.js, data-cta="0" → window.runnersMessage) */
+  document.querySelectorAll(".lockcard .cbtn.msg").forEach(b=>b.onclick=()=>{if(window.runnersMessage)window.runnersMessage.open({kind:"access",course:b.dataset.course});else location.href="mailto:eliranh84@gmail.com"});
   const lockedQ=qs.get("locked")||(qs.get("science")==="locked"?"science":"");
   const COURSE={branch:"לקורס הענפי",science:"לקורס המדעי",both:"לקורס הענפי ולקורס המדעי"};
   function apply(a){

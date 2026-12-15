@@ -4,14 +4,15 @@ require __DIR__ . '/_helpers.php';
 require_post();
 
 /* משוב חדש מלומד (feedback.js): פותח שיחה חדשה.
-   POST {kind:"general"|"page", text, page, title, chapter}
+   POST {kind:"general"|"page"|"access", text, page, title, chapter, course}
+   access = הודעה מהכרטיס הנעול בדף הבית (בקשת גישה לקורס): course = branch|science.
    השם והמייל נלקחים מהמשתמש המחובר. נשמר בטבלה feedback, מופיע בלשונית "משובים" בעמוד הניהול, ונשלח מייל למנהל עם Reply-To של השולח.
    התשובות של המנהל מגיעות ללומד באתר (inbox.js, api/inbox.php). */
 $u = require_user();
 if (!has_science($u) && !has_branch($u)) json_error('forbidden', 403);
 
 $in = json_input();
-$kind = ($in['kind'] ?? '') === 'page' ? 'page' : 'general';
+$kind = in_array($in['kind'] ?? '', ['page', 'access'], true) ? $in['kind'] : 'general';
 $raw = trim((string)($in['text'] ?? ''));
 if (mb_strlen($raw) > 2000) json_error('too_long');
 $text = clean_message($raw);
@@ -27,6 +28,13 @@ $oneLine = function ($s, int $max): string {
 $title = $oneLine($in['title'] ?? '', 120);
 $chapter = $oneLine($in['chapter'] ?? '', 120);
 $pageTitle = trim($title . ($chapter !== '' ? ' · ' . $chapter : ''));
+/* בקשת גישה לקורס (מהכרטיס הנעול בדף הבית): page = עמוד הקורס, והכותרת קבועה */
+if ($kind === 'access') {
+    $course = ($in['course'] ?? '') === 'science' ? 'science' : (($in['course'] ?? '') === 'branch' ? 'branch' : '');
+    if ($course === '') json_error('bad_course');
+    $page = '/' . $course . '/';
+    $pageTitle = 'בקשת גישה ל' . ($course === 'branch' ? 'קורס הענפי' : 'קורס המדעי');
+}
 
 $pdo = get_pdo();
 ensure_feedback_tables($pdo);

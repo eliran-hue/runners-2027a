@@ -445,7 +445,7 @@ function clean_message($s, int $max = 2000): ?string {
 /** Threads with all their messages. $userId null = all users (admin). */
 function feedback_threads(PDO $pdo, ?int $userId): array {
     ensure_feedback_tables($pdo);
-    $sql = 'SELECT f.id, f.user_id, f.kind, f.page, f.page_title, f.body, f.created_at, f.updated_at, f.admin_unread, u.email, u.display_name
+    $sql = 'SELECT f.id, f.user_id, f.kind, f.page, f.page_title, f.body, f.created_at, f.updated_at, f.admin_unread, u.email, u.display_name, u.branch_access, u.science_access
             FROM feedback f LEFT JOIN users u ON u.id = f.user_id' . ($userId !== null ? ' WHERE f.user_id = ?' : '') . ' ORDER BY COALESCE(f.updated_at, f.created_at) DESC, f.id DESC LIMIT 500';
     $q = $pdo->prepare($sql);
     $q->execute($userId !== null ? [$userId] : []);
@@ -455,6 +455,7 @@ function feedback_threads(PDO $pdo, ?int $userId): array {
             'id' => (int)$r['id'], 'kind' => $r['kind'], 'page' => $r['page'], 'title' => $r['page_title'],
             'at' => $r['created_at'], 'upd' => $r['updated_at'] ?: $r['created_at'], 'unread' => (int)$r['admin_unread'],
             'email' => $r['email'], 'name' => $r['display_name'],
+            'acc' => ['branch' => (int)($r['branch_access'] ?? 0) === 1, 'science' => (int)($r['science_access'] ?? 0) === 1],
             'msgs' => [['id' => 0, 'a' => 0, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => null]],
         ];
     }
@@ -475,7 +476,7 @@ function notify_feedback(array $u, string $kind, string $pageTitle, string $page
     $site = rtrim($c['site_url'] ?? 'https://runners2027.fyi', '/');
     $email = (string)$u['email'];
     $who = ($u['display_name'] ?? '') ?: $email;
-    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : 'משוב כללי';
+    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : ($kind === 'access' ? 'בקשת גישה' : 'משוב כללי');
     $subject = ($followUp ? 'תגובה חדשה במשוב: ' : 'משוב חדש מהאתר: ') . $who . ' · ' . $kindTxt;
     $body = "שלום,\n\n"
           . ($followUp ? "$who הגיב/ה לתשובה שלך במשוב באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"

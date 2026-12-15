@@ -233,6 +233,11 @@ td .sw + .sp{margin-top:4px}
 .fbt .ln2{grid-column:2/4;display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;font-size:14px}
 .fbt .sn{grid-column:2/4;color:var(--muted);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .chip{border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.chip.acc{border-color:#3B82F6;color:#3B82F6}
+.fbb .pg.acc{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;color:var(--ink)}
+.fbb .pg.acc .ok{color:#1F9463}
+.fbb .grant{font:700 14px var(--body);border-radius:999px;padding:7px 16px;cursor:pointer;border:1px solid #1F9463;background:#1F9463;color:#fff}
+.fbb .grant:disabled{opacity:.6;cursor:wait}.fbb .grant:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chip.wait{border-color:#E8A33D;color:#C77E14}.chip.ans{border-color:#2FB67C;color:#1F9463}.chip.seen{border-color:var(--accent);color:var(--accent)}
 .fbb{padding:4px 14px 14px;border-top:1px solid var(--line)}
 .fbb .pg{font-size:14px;color:var(--muted);margin:10px 0}.fbb .pg a{color:var(--accent);font-weight:700}
@@ -257,7 +262,7 @@ td .sw + .sp{margin-top:4px}
 .fbr button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){#pFb .scc button{padding:7px 11px;font-size:14px}.fbt>summary{grid-template-columns:auto 1fr}.fbt .tm{grid-column:2}.fbm{max-width:94%}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215f" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -673,15 +678,19 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       const st=fbWait(t)?'<span class="chip wait">ממתין לתשובה</span>':(la.seen?`<span class="chip seen">✓ ראה את התשובה ${fbWhen(la.seen)}</span>`:'<span class="chip ans">נענה · עוד לא ראה</span>')+(last.a===0?'<span class="chip">💬 הלומד הגיב</span>':"");
       return `<details class="fbt${t.unread?" un":""}" data-id="${t.id}"${FBO.has(t.id)?" open":""}><summary><span class="dt" aria-hidden="true"></span>
         <span class="who"><b>${esc(t.name||t.email||"משתמש שנמחק")}</b>${t.name?`<span dir="ltr">${esc(t.email)}</span>`:""}</span><span class="tm">${fbWhen(t.upd)}</span>
-        <span class="ln2">${t.unread?'<span class="chip" style="background:#E5484D;border-color:#E5484D;color:#fff">חדש</span>':""}<span class="chip">${t.kind==="page"?"📄 "+esc(t.title||"עמוד"):"💬 משוב כללי"}</span>${st}${t.msgs.length>1?`<span class="chip">${t.msgs.length} הודעות</span>`:""}</span>
+        <span class="ln2">${t.unread?'<span class="chip" style="background:#E5484D;border-color:#E5484D;color:#fff">חדש</span>':""}<span class="chip${t.kind==="access"?" acc":""}">${t.kind==="access"?"🔒 "+esc(t.title||"בקשת גישה"):t.kind==="page"?"📄 "+esc(t.title||"עמוד"):"💬 משוב כללי"}</span>${st}${t.msgs.length>1?`<span class="chip">${t.msgs.length} הודעות</span>`:""}</span>
         <span class="sn" dir="auto">${esc((last.a?"אתה: ":"")+last.t)}</span></summary>
-        <div class="fbb">${t.page?`<p class="pg">עמוד: <a href="${esc(t.page)}" target="_blank" rel="noopener">${esc(t.title||t.page)} ↗</a></p>`:'<p class="pg">משוב כללי על האתר</p>'}
+        <div class="fbb">${t.kind==="access"?fbAcc(t):t.page?`<p class="pg">עמוד: <a href="${esc(t.page)}" target="_blank" rel="noopener">${esc(t.title||t.page)} ↗</a></p>`:'<p class="pg">משוב כללי על האתר</p>'}
         <div class="fbms">${t.msgs.map(m=>`<div class="fbm ${m.a?"a":"u"}"><small>${m.a?"אתה":esc(t.name||"הלומד")} · ${fbWhen(m.at)}${m.a?(m.seen?" · ✓ נקרא":" · עוד לא נקרא"):""}</small><p dir="auto">${esc(m.t)}</p></div>`).join("")}</div>
         <form class="fbr" data-id="${t.id}" novalidate><textarea maxlength="4000" placeholder="התשובה שלך ל${esc(t.name||"לומד")}…" aria-label="תשובה">${esc(FBD[t.id]||"")}</textarea>
         <div class="row"><button type="submit" class="pri">שליחת תשובה</button><label class="ck"><input type="checkbox" data-mail${t.email?"":" disabled"}> לשלוח גם במייל</label><span class="sp2"></span>
         <button type="button" data-unread>סימון כלא נקרא</button><button type="button" class="rm" data-del>מחיקה</button></div></form></div></details>`}).join("")
       :`<p class="empty">${FB.length?"אין משובים בסינון הזה.":"עוד לא התקבלו משובים."}</p>`;
   }
+  /* a message from a locked course card: one click opens that course for the learner (api/admin_access.php) */
+  const fbCourse=t=>/^\/science\//.test(t.page||"")?"science":"branch";
+  function fbAcc(t){const c=fbCourse(t),nm=c==="branch"?"קורס הענפי":"קורס המדעי",open=t.acc&&t.acc[c];
+    return `<p class="pg acc">🔒 ${esc(t.name||t.email||"הלומד")} מבקש/ת גישה ל${nm}. ${open?`<b class="ok">✓ ה${nm} כבר פתוח לו/ה.</b>`:`<button type="button" class="grant" data-grant="${c}" data-email="${esc(t.email||"")}">✅ לפתוח את ה${nm}</button>`}</p>`}
   function loadFb(){fbApi().then(fbDraw).catch(()=>{$("fbList").innerHTML='<p class="empty">הטעינה נכשלה.</p>'})}
   document.querySelectorAll("[data-ff]").forEach(b=>b.onclick=()=>{fbF=b.dataset.ff;fbDraw()});
   $("fbList").addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("fbt"))return;const id=+d.dataset.id;
@@ -694,6 +703,9 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     fbApi({action:"reply",id,text,email:mail}).then(j=>{FBD[id]="";FBO.add(id);fbDraw();const t=FB.find(x=>x.id===id)||{};
       m.className="msg";m.textContent=`נשלח. התשובה תקפוץ ל${t.name||t.email||"לומד"} באתר`+(mail?(j.mailed?", ונשלח גם מייל.":". שליחת המייל נכשלה."):".")})
       .catch(()=>{b.disabled=false;b.textContent="שליחת תשובה";m.className="msg err";m.textContent="השליחה נכשלה. נסה שוב."})});
+  $("fbList").addEventListener("click",e=>{const g=e.target.closest("button[data-grant]");if(!g)return;const m=$("fbMsg"),c=g.dataset.grant;g.disabled=true;
+    setAccess(g.dataset.email,{[c]:true}).then(()=>fbApi()).then(()=>{fbDraw();m.className="msg";m.textContent=`נשמר: ${c==="branch"?"הקורס הענפי":"הקורס המדעי"} נפתח. אפשר לענות לו/ה בשיחה.`})
+      .catch(()=>{g.disabled=false;m.className="msg err";m.textContent="פתיחת הקורס נכשלה. נסה שוב."})});
   $("fbList").addEventListener("click",async e=>{const f=e.target.closest(".fbr");if(!f)return;const id=+f.dataset.id,t=FB.find(x=>x.id===id),m=$("fbMsg");
     if(e.target.closest("[data-unread]")){FBO.delete(id);fbApi({action:"read",id,unread:true}).then(fbDraw).catch(()=>{});return}
     if(e.target.closest("[data-del]")){if(!await ask({title:"למחוק את השיחה?",text:`כל ההודעות בשיחה עם ${t&&(t.name||t.email)||"הלומד"} יימחקו, גם אצלו באתר.`,ok:"למחוק",danger:true}))return;

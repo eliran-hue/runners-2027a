@@ -4,8 +4,12 @@
    נשלח ל-/api/feedback.php, שמוסיף את השם והמייל של המשתמש המחובר ושולח מייל למנהל. */
 (function(){
   "use strict";
-  if (window.runnersFeedback) return;
-  var MAX = 2000, draft = "", kind = "general";
+  if (window.runnersFeedback || window.runnersMessage) return;
+  /* <script src="/feedback.js" data-cta="0">: no card and no menu item (the home page); only window.runnersMessage.open()
+     for a message to the admin, e.g. asking for access from a locked course card: open({kind:"access", course:"branch"}). */
+  var CTA = !(document.currentScript && document.currentScript.getAttribute("data-cta") === "0");
+  var MAX = 2000, draft = "", kind = "general", drafts = {};
+  var CNAME = {branch: "קורס הענפי", science: "קורס המדעי"};   /* after ל / ב: "לקורס הענפי" */
 
   var css = ""
     + ".fb-cta{max-width:var(--wrap,1100px);margin:18px auto 10px;padding:0 16px;box-sizing:border-box}"
@@ -62,8 +66,9 @@
     return {page: location.pathname + (m ? "#c=" + m[1] : ""), title: title, chapter: chapter};
   }
 
-  function open(){
+  function open(o){
     if (document.querySelector("dialog.fb")) return;
+    o = (o && o.kind === "access" && CNAME[o.course]) ? o : null;   /* a message asking for access to a course */
     var a = window.runnersAuth || {}, info = pageInfo();
     var d = document.createElement("dialog");
     if (!d.showModal) { location.href = "mailto:eliranh84@gmail.com?subject=" + encodeURIComponent("משוב על האתר"); return; }
@@ -71,29 +76,32 @@
     var who = a.email ? 'נשלח בשם: <b>' + esc(a.name || a.email) + '</b>' + (a.name ? ' · ' + esc(a.email) : "") : "";
     var where = info.title + (info.chapter ? " · " + info.chapter : "");
     d.innerHTML = '<form method="dialog" novalidate>'
-      + '<div class="fb-hd"><div class="fb-cta-ic" aria-hidden="true">💬</div><h3 id="fbT">משוב על האתר</h3><button type="button" class="fb-x" aria-label="סגירה">×</button></div>'
+      + '<div class="fb-hd"><div class="fb-cta-ic" aria-hidden="true">' + (o ? "✉️" : "💬") + '</div><h3 id="fbT">' + (o ? "הודעה למנהל האתר" : "משוב על האתר") + '</h3><button type="button" class="fb-x" aria-label="סגירה">×</button></div>'
       + '<p class="fb-who">' + (who || "המשוב מגיע ישירות לאלירן, שבנה את האתר.") + '</p>'
-      + '<div class="fb-seg" role="radiogroup" aria-label="על מה המשוב?">'
+      + (o ? '<p class="fb-pg">בנושא: <b>בקשת גישה ל' + CNAME[o.course] + '</b></p>'
+           : '<div class="fb-seg" role="radiogroup" aria-label="על מה המשוב?">'
       + '<label><input type="radio" name="fbk" value="general"' + (kind === "general" ? " checked" : "") + '><span>משוב כללי</span></label>'
       + '<label><input type="radio" name="fbk" value="page"' + (kind === "page" ? " checked" : "") + '><span>העמוד הנוכחי</span></label></div>'
-      + '<p class="fb-pg" aria-live="polite"></p>'
-      + '<label class="fb-lb" for="fbText">מה תרצו לספר?</label>'
-      + '<textarea id="fbText" maxlength="' + MAX + '" placeholder="משהו לא ברור, טעות שמצאתם, מה עזר לכם, רעיון לשיפור…"></textarea>'
+      + '<p class="fb-pg" aria-live="polite"></p>')
+      + '<label class="fb-lb" for="fbText">' + (o ? "ההודעה שלך" : "מה תרצו לספר?") + '</label>'
+      + '<textarea id="fbText" maxlength="' + MAX + '" placeholder="' + (o ? "כתבו כאן את ההודעה לאלירן" : "משהו לא ברור, טעות שמצאתם, מה עזר לכם, רעיון לשיפור…") + '"></textarea>'
       + '<div class="fb-meta"><span class="fb-err" role="alert"></span><span class="fb-cnt"></span></div>'
       + '<div class="fb-act"><button type="submit" class="ok">שליחה</button><button type="button" class="fb-cancel">ביטול</button></div>'
       + '</form>';
     document.body.appendChild(d);
     var f = d.querySelector("form"), ta = d.querySelector("textarea"), pg = d.querySelector(".fb-pg"),
         err = d.querySelector(".fb-err"), cnt = d.querySelector(".fb-cnt"), send = d.querySelector("button.ok");
-    ta.value = draft;
+    var dk = o ? "access:" + o.course : "";
+    ta.value = o ? (drafts[dk] != null ? drafts[dk] : "היי אלירן, אני משתתף/ת ב" + CNAME[o.course] + " ואשמח לקבל גישה לחומרים שלו באתר. תודה!") : draft;
     function paintPg(){
+      if (o) return;
       kind = f.querySelector("input[name=fbk]:checked").value;
       pg.innerHTML = kind === "page" ? 'על העמוד: <b>' + esc(where) + '</b>' : "הערה, רעיון או שאלה על האתר כולו";
     }
     function paintCnt(){ var n = ta.value.length; cnt.textContent = n > MAX - 300 ? n + "/" + MAX : ""; }
     paintPg(); paintCnt();
     [].forEach.call(f.querySelectorAll("input[name=fbk]"), function(r){ r.onchange = paintPg; });
-    ta.oninput = function(){ draft = ta.value; err.textContent = ""; paintCnt(); };
+    ta.oninput = function(){ if (o) drafts[dk] = ta.value; else draft = ta.value; err.textContent = ""; paintCnt(); };
     function shut(){ d.close(); }
     d.querySelector(".fb-x").onclick = shut;
     d.querySelector(".fb-cancel").onclick = shut;
@@ -104,14 +112,14 @@
       var text = ta.value.trim();
       if (text.length < 2) { err.textContent = "כתבו כמה מילים לפני השליחה."; ta.focus(); return; }
       send.disabled = true; send.textContent = "שולח…"; err.textContent = "";
-      var body = {kind: kind, text: text, page: info.page, title: info.title, chapter: info.chapter};
+      var body = o ? {kind: "access", course: o.course, text: text} : {kind: kind, text: text, page: info.page, title: info.title, chapter: info.chapter};
       fetch("/api/feedback.php", {method: "POST", credentials: "same-origin", cache: "no-store", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
         .then(function(r){ return r.json().catch(function(){ return {ok: false, error: "server"}; }); })
         .then(function(j){
           if (!j || !j.ok) throw new Error((j && j.error) || "server");
-          draft = "";
+          if (o) delete drafts[dk]; else draft = "";
           document.dispatchEvent(new CustomEvent("runners:feedback-sent", {detail: {id: j.id}}));
-          f.innerHTML = '<div class="fb-done"><div class="big" aria-hidden="true">🙏</div><h3 id="fbT">תודה! המשוב נשלח</h3>'
+          f.innerHTML = '<div class="fb-done"><div class="big" aria-hidden="true">🙏</div><h3 id="fbT">' + (o ? "ההודעה נשלחה" : "תודה! המשוב נשלח") + '</h3>'
             + '<p>הוא הגיע ישירות לאלירן. כשהוא יענה, התשובה תקפוץ לכם כאן באתר, והיא תחכה גם במעטפה ✉️ שבסרגל העליון.</p>'
             + '<div class="fb-act"><button type="button" class="ok">סגירה</button></div></div>';
           var ok = f.querySelector("button.ok"); ok.onclick = shut; ok.focus();
@@ -141,6 +149,8 @@
     if (foot && foot.parentNode) foot.parentNode.insertBefore(w, foot); else document.body.appendChild(w);
   }
 
+  window.runnersMessage = {open: open};
+  if (!CTA) return;
   window.runnersFeedback = {open: open};
   document.dispatchEvent(new CustomEvent("runners:feedback"));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
