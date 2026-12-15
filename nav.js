@@ -225,7 +225,14 @@
     });
   }
   loadClass();
-  document.addEventListener("runners:auth", function(){ render(); loadClass(); });
+  /* Messages (inbox.js: the envelope in the header and replies to feedback), loaded for logged-in, approved users only. */
+  var IBV = "20261215a";
+  function inbox(){
+    var a = window.runnersAuth || {};
+    if (!a.email || a.pending || document.getElementById("ibJs")) return;
+    var s = document.createElement("script"); s.id = "ibJs"; s.src = "/inbox.js?v=" + IBV; s.defer = true; document.head.appendChild(s);
+  }
+  document.addEventListener("runners:auth", function(){ render(); loadClass(); inbox(); });
 
   var burger = bar.querySelector(".tb-burger"), lastFocus = null, closeT = null;
   function open(){

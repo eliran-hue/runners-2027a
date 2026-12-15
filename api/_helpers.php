@@ -392,3 +392,125 @@ function setting_set(string $key, $value): void {
     $pdo->prepare('DELETE FROM site_settings WHERE k = ?')->execute([$key]);
     $pdo->prepare('INSERT INTO site_settings (k, v) VALUES (?, ?)')->execute([$key, json_encode($value, JSON_UNESCAPED_UNICODE)]);
 }
+
+/* ---------- משוב והודעות (feedback.php, inbox.php, admin_feedback.php) ----------
+   feedback = שיחה: ההודעה הראשונה של הלומד (body), עמוד, סוג, admin_unread (יש הודעה של הלומד שהמנהל עוד לא פתח).
+   feedback_msgs = כל ההודעות שאחריה: from_admin=1 תשובה של המנהל (seen_at = מתי הלומד ראה אותה), from_admin=0 תגובה של הלומד. */
+function ensure_feedback_tables(PDO $pdo): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INT NOT NULL, kind VARCHAR(10) NOT NULL, page VARCHAR(120) NULL, page_title VARCHAR(250) NULL, body TEXT NOT NULL, ip VARCHAR(45) NULL, created_at DATETIME NOT NULL)');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS feedback_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, feedback_id INT NOT NULL, from_admin INT NOT NULL DEFAULT 0, body TEXT NOT NULL, created_at DATETIME NOT NULL, seen_at DATETIME NULL)');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS fm_thread ON feedback_msgs (feedback_id)');
+    } else {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS feedback (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            kind VARCHAR(10) NOT NULL,
+            page VARCHAR(120) NULL,
+            page_title VARCHAR(250) NULL,
+            body TEXT NOT NULL,
+            ip VARCHAR(45) NULL,
+            created_at DATETIME NOT NULL,
+            INDEX fb_user (user_id, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS feedback_msgs (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            feedback_id INT NOT NULL,
+            from_admin INT NOT NULL DEFAULT 0,
+            body TEXT NOT NULL,
+            created_at DATETIME NOT NULL,
+            seen_at DATETIME NULL,
+            INDEX fm_thread (feedback_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    try { $pdo->query('SELECT updated_at, admin_unread FROM feedback LIMIT 1'); }
+    catch (PDOException $e) {
+        $pdo->exec('ALTER TABLE feedback ADD COLUMN updated_at DATETIME NULL');
+        $pdo->exec('ALTER TABLE feedback ADD COLUMN admin_unread INT NOT NULL DEFAULT 1');
+        $pdo->exec('UPDATE feedback SET updated_at = created_at');
+    }
+}
+
+/** Cleans a message: no control characters except new lines, at most $max characters. Returns null if too short / too long. */
+function clean_message($s, int $max = 2000): ?string {
+    $s = trim(str_replace("\r\n", "\n", (string)$s));
+    $s = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s) ?? '';
+    if (mb_strlen($s) < 2 || mb_strlen($s) > $max) return null;
+    return $s;
+}
+
+/** Threads with all their messages. $userId null = all users (admin). */
+function feedback_threads(PDO $pdo, ?int $userId): array {
+    ensure_feedback_tables($pdo);
+    $sql = 'SELECT f.id, f.user_id, f.kind, f.page, f.page_title, f.body, f.created_at, f.updated_at, f.admin_unread, u.email, u.display_name
+            FROM feedback f LEFT JOIN users u ON u.id = f.user_id' . ($userId !== null ? ' WHERE f.user_id = ?' : '') . ' ORDER BY COALESCE(f.updated_at, f.created_at) DESC, f.id DESC LIMIT 500';
+    $q = $pdo->prepare($sql);
+    $q->execute($userId !== null ? [$userId] : []);
+    $threads = [];
+    foreach ($q->fetchAll() as $r) {
+        $threads[(int)$r['id']] = [
+            'id' => (int)$r['id'], 'kind' => $r['kind'], 'page' => $r['page'], 'title' => $r['page_title'],
+            'at' => $r['created_at'], 'upd' => $r['updated_at'] ?: $r['created_at'], 'unread' => (int)$r['admin_unread'],
+            'email' => $r['email'], 'name' => $r['display_name'],
+            'msgs' => [['id' => 0, 'a' => 0, 't' => $r['body'], 'at' => $r['created_at'], 'seen' => null]],
+        ];
+    }
+    if ($threads) {
+        $ids = array_keys($threads);
+        $m = $pdo->prepare('SELECT id, feedback_id, from_admin, body, created_at, seen_at FROM feedback_msgs WHERE feedback_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY id');
+        $m->execute($ids);
+        foreach ($m->fetchAll() as $r) {
+            $threads[(int)$r['feedback_id']]['msgs'][] = ['id' => (int)$r['id'], 'a' => (int)$r['from_admin'], 't' => $r['body'], 'at' => $r['created_at'], 'seen' => $r['seen_at']];
+        }
+    }
+    return array_values($threads);
+}
+
+/** Mail to the admins about a new feedback or a learner's follow-up. Reply-To = the learner. Never throws. */
+function notify_feedback(array $u, string $kind, string $pageTitle, string $page, string $text, bool $followUp): bool {
+    $c = config();
+    $site = rtrim($c['site_url'] ?? 'https://runners2027.fyi', '/');
+    $email = (string)$u['email'];
+    $who = ($u['display_name'] ?? '') ?: $email;
+    $kindTxt = $kind === 'page' ? 'העמוד הנוכחי' : 'משוב כללי';
+    $subject = ($followUp ? 'תגובה חדשה במשוב: ' : 'משוב חדש מהאתר: ') . $who . ' · ' . $kindTxt;
+    $body = "שלום,\n\n"
+          . ($followUp ? "$who הגיב/ה לתשובה שלך במשוב באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n"
+                       : "התקבל משוב חדש באתר של קורס מדריכי ריצות ארוכות 2027א:\n\n")
+          . "    שם: " . (($u['display_name'] ?? '') ?: '(לא הוזן שם)') . "\n"
+          . "    מייל: $email\n"
+          . "    סוג: $kindTxt\n"
+          . ($pageTitle !== '' ? "    עמוד: $pageTitle\n" : '')
+          . ($page !== '' ? "    כתובת: $site$page\n" : '')
+          . "    זמן: " . (new DateTime())->format('d.m.Y H:i') . "\n\n"
+          . ($followUp ? "התגובה:\n" : "המשוב:\n")
+          . "----------------------------------------\n"
+          . $text . "\n"
+          . "----------------------------------------\n\n"
+          . "לענות באתר (התשובה תקפוץ ללומד/ה בכניסה הבאה):\n$site/admin/#feedback\n\n"
+          . "או להשיב למייל הזה, והתשובה תגיע ישירות אל $email.\n";
+    $sent = false;
+    foreach (admin_emails() as $a) {
+        try { $sent = send_site_mail($a, $subject, $body, $email) || $sent; }
+        catch (Throwable $e) { error_log('[runners api] feedback: ' . $e->getMessage()); }
+    }
+    if (!$sent) error_log('[runners api] feedback mail failed (saved in the database)');
+    return $sent;
+}
+
+/** At most 5 learner messages (new feedback + follow-ups) in 10 minutes and 30 a day. Admins have no limit. */
+function feedback_rate_ok(PDO $pdo, array $u): bool {
+    if (is_admin($u)) return true;
+    ensure_feedback_tables($pdo);
+    foreach ([['-10 minutes', 5], ['-1 day', 30]] as [$since, $max]) {
+        $q = $pdo->prepare('SELECT (SELECT COUNT(*) FROM feedback WHERE user_id = ? AND created_at > ?)
+                                 + (SELECT COUNT(*) FROM feedback_msgs m JOIN feedback f ON f.id = m.feedback_id WHERE f.user_id = ? AND m.from_admin = 0 AND m.created_at > ?)');
+        $t = now_sql($since);
+        $q->execute([(int)$u['id'], $t, (int)$u['id'], $t]);
+        if ((int)$q->fetchColumn() >= $max) return false;
+    }
+    return true;
+}

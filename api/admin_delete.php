@@ -21,6 +21,9 @@ if ($u) {
     $pdo->prepare('DELETE FROM page_views WHERE user_id = ?')->execute([$u['id']]);
     ensure_logins_table($pdo);
     $pdo->prepare('DELETE FROM logins WHERE user_id = ?')->execute([$u['id']]);
+    ensure_feedback_tables($pdo);
+    $pdo->prepare('DELETE FROM feedback_msgs WHERE feedback_id IN (SELECT id FROM feedback WHERE user_id = ?)')->execute([$u['id']]);
+    $pdo->prepare('DELETE FROM feedback WHERE user_id = ?')->execute([$u['id']]);
     $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$u['id']]);
 }
 $pdo->prepare('DELETE FROM login_codes WHERE email = ?')->execute([$email]);

@@ -110,8 +110,9 @@
         .then(function(j){
           if (!j || !j.ok) throw new Error((j && j.error) || "server");
           draft = "";
+          document.dispatchEvent(new CustomEvent("runners:feedback-sent", {detail: {id: j.id}}));
           f.innerHTML = '<div class="fb-done"><div class="big" aria-hidden="true">🙏</div><h3 id="fbT">תודה! המשוב נשלח</h3>'
-            + '<p>הוא הגיע ישירות לאלירן. אם צריך, הוא יחזור אליכם למייל.</p>'
+            + '<p>הוא הגיע ישירות לאלירן. כשהוא יענה, התשובה תקפוץ לכם כאן באתר, והיא תחכה גם במעטפה ✉️ שבסרגל העליון.</p>'
             + '<div class="fb-act"><button type="button" class="ok">סגירה</button></div></div>';
           var ok = f.querySelector("button.ok"); ok.onclick = shut; ok.focus();
         })
