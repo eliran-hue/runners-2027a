@@ -12,7 +12,7 @@
   var CNAME = {branch: "קורס הענפי", science: "קורס המדעי"};   /* after ל / ב: "לקורס הענפי" */
 
   var css = ""
-    + ".fb-cta{max-width:var(--wrap,1100px);margin:18px auto 10px;padding:0 16px;box-sizing:border-box}"
+    + ".fb-cta{max-width:860px;margin:18px auto 10px;padding:0 16px;box-sizing:border-box}"
     + ".fb-cta-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--paper,#fff);border:1px solid var(--line,#D3DCE3);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow-1,none)}"
     + ".fb-cta-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:color-mix(in srgb,var(--accent,#1F5FD6) 14%,transparent)}"
     + ".fb-cta-t{flex:1;min-width:200px}.fb-cta-t b{display:block;font-size:17px;color:var(--ink,#1A2530)}.fb-cta-t span{color:var(--muted,#5B6B78);font-size:15px;line-height:1.5}"

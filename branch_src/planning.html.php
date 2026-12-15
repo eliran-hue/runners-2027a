@@ -267,7 +267,7 @@ ul.pevs{margin:8px 0 0;padding-inline-start:20px}
 .mmap small{font-weight:400;color:var(--muted);font-size:12.5px}
 .ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap;display:inline-block}
 .linkbtn{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261215h" defer></script><script src="/feedback.js?v=20261215d" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261215h" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/theory/">תורת האימון</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">תכנון אימונים</span></nav>
   <h1>תכנון אימונים</h1>
