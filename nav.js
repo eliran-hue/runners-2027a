@@ -221,10 +221,11 @@
     window.runnersClass.then(function(j){
       /* Topics marked "enrichment, not for the exam" ({url: [topicIds]}): a copy in localStorage so pages
          (unit 5, the exam page, the simulator) can apply it at once on the next visit, and an event for this one. */
+      /* Also topics the lecturer emphasised ("likely in the exam"): etopics, cached as "runners.et". */
       if (j && j.xtopics) {
-        var xs = JSON.stringify(j.xtopics), old = null;
-        try { old = localStorage.getItem("runners.xt"); localStorage.setItem("runners.xt", xs); } catch(e) {}
-        document.dispatchEvent(new CustomEvent("runners:xt", {detail: {xt: j.xtopics, changed: old !== xs}}));
+        var xs = JSON.stringify(j.xtopics), es = JSON.stringify(j.etopics || {}), old = null, olde = null;
+        try { old = localStorage.getItem("runners.xt"); olde = localStorage.getItem("runners.et"); localStorage.setItem("runners.xt", xs); localStorage.setItem("runners.et", es); } catch(e) {}
+        document.dispatchEvent(new CustomEvent("runners:xt", {detail: {xt: j.xtopics, et: j.etopics || {}, changed: old !== xs || olde !== es}}));
       }
       EXP = {}; var e = (j && j.extra) || {};
       for (var k in e) if (e[k] && e[k].length) EXP[k] = true;

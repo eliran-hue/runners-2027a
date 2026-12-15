@@ -4,7 +4,7 @@
 <title>שאלות הכנה למבחן · אנטומיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215d" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
 <style>
 /* שאלות הכנה למבחן: בחירת נושא, תרגול שאלה-שאלה, מבחן מדומה והטעויות שלי */
 :root{--sel:#1E3A8A;--bad:#C62828;--okBg:color-mix(in srgb,var(--ok) 13%,var(--paper));--badBg:color-mix(in srgb,#DC2626 11%,var(--paper))}
@@ -44,6 +44,7 @@ a.topic .go{font-weight:700;color:var(--c);white-space:nowrap}
 .qc .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tag{font:700 12.5px var(--body);border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
 .xt-off{border:1px solid color-mix(in srgb,#8B5CF6 55%,transparent);background:color-mix(in srgb,#8B5CF6 9%,var(--paper));border-radius:12px;padding:9px 14px;margin:0 0 14px;line-height:1.6}
+.tag.em{background:#F59E0B;color:#1b1400}
 .tag.star{background:color-mix(in srgb,#F59E0B 18%,var(--paper));color:color-mix(in srgb,#B45309 80%,var(--ink))}
 .qt{font-weight:700;font-size:18px;line-height:1.5;margin:2px 0 12px}
 .qt .n{color:var(--muted);font-weight:800;margin-inline-end:4px}
@@ -291,7 +292,9 @@ const SETS=[
  {k:"u4",t:"יחידה 4: רקמת השריר",d:"סוגי שרירים, מבנה השריר, מנגנון ההתכווצות, סיבים איטיים ומהירים ודרכי התכווצות.",c:"--d3",f:q=>q.u===4},
  {k:"u5a",t:"יחידה 5: שרירים · פלג גוף עליון",d:"מושגי ייחוס, שרירי השכמה, הכתף, הזרוע והאמה.",c:"--d1",f:q=>q.u===5&&q.s!=="u5b"},
  {k:"u5b",t:"יחידה 5: שרירים · גו ופלג גוף תחתון",d:"זוקפי הגב, שרירי הבטן, האגן, הירך והשוק.",c:"--d2",f:q=>q.s==="u5b"},
- {k:"all",t:"כל השאלות, מעורבב",d:"כל המאגר בסדר אקראי, מכל היחידות.",c:"--d3",f:()=>true}
+ {k:"all",t:"כל השאלות, מעורבב",d:"כל המאגר בסדר אקראי, מכל היחידות.",c:"--d3",f:()=>true},
+ /* shown only when the lecturer emphasised some topic (admin page → "פרקים בכיתה") */
+ {k:"em",t:"🎯 נושאים שהמרצה הדגישה",d:"השאלות על הנושאים שהמרצה שמה עליהם דגש גדול, ולכן יש סיכוי גבוה שיופיעו במבחן.",c:"--d4",f:q=>isEM(q),em:true}
 ];
 /* the mock exam follows the mix of the lecturer's sample: about 15% unit 1, 30% units 2–3, 5–10% unit 4, 45–50% unit 5 */
 const MIX={20:{1:3,3:6,4:2,5:9},30:{1:4,3:9,4:3,5:14},40:{1:6,3:12,4:4,5:18}};
@@ -307,6 +310,10 @@ const QI={};Q.forEach(q=>QI[q.id]=q);
 function xtLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.xt")||"{}");a=(m&&m["/science/anatomy/unit5/"])||[]}catch(e){}return new Set(a)}
 let XT=xtLoad();
 const isOn=q=>!(q.m&&q.m.some(id=>XT.has(id)));
+/* topics the lecturer emphasised (etopics, cached as "runners.et"): a 🎯 tag on the question and a practice set of their own */
+function etLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.et")||"{}");a=(m&&m["/science/anatomy/unit5/"])||[]}catch(e){}return new Set(a)}
+let EM=etLoad();
+const isEM=q=>!!(q.m&&q.m.some(id=>EM.has(id)&&!XT.has(id)))&&isOn(q);
 const QA=()=>Q.filter(isOn);
 
 /* ---------- helpers ---------- */
@@ -323,7 +330,7 @@ const item=q=>({q,ord:ordOf(q),pick:null});
 function setRes(id,ok){const r=store.get(K.res,{});r[id]=ok?1:0;store.set(K.res,r)}
 function wrongIds(){const r=store.get(K.res,{});return Object.keys(r).filter(id=>r[id]===0&&QI[id]&&isOn(QI[id]))}
 function readLink(q){const r=REF[q.r];return r?` <a href="/science/anatomy/${r[0]}/#c=${r[1]}">לקריאה בפרק ${r[2]} ←</a>`:""}
-function tags(q){return `<div class="tags">${q.src==="s"?'<span class="tag star">⭐ משאלות הדוגמה</span>':q.src==="p"?'<span class="tag star">📋 משאלות החזרה במצגת</span>':""}<span class="tag">${fx(UNITS[q.u]+": "+UNAME[q.u])}</span></div>`}
+function tags(q){return `<div class="tags">${isEM(q)?'<span class="tag em">🎯 דגש של המרצה</span>':""}${q.src==="s"?'<span class="tag star">⭐ משאלות הדוגמה</span>':q.src==="p"?'<span class="tag star">📋 משאלות החזרה במצגת</span>':""}<span class="tag">${fx(UNITS[q.u]+": "+UNAME[q.u])}</span></div>`}
 const qpic=q=>q.img?`<img class="qimg" src="${XIMG[q.img]}" alt="תמונה מהמצגת, עם עיגול סביב המבנה">`:"";
 function optsHTML(it){return it.ord.map((oi,j)=>`<button type="button" class="opt" data-o="${oi}" aria-pressed="false"><span class="L" aria-hidden="true">${LET[j]}</span><span>${fx(it.q.o[oi])}</span></button>`).join("")}
 function fbHTML(it){
@@ -354,7 +361,7 @@ function picker(){
   <h2 class="xs-h">תרגול לפי נושא</h2>
   <p class="xs-sub">שאלה אחרי שאלה. אחרי כל תשובה מופיע הסבר קצר וקישור לפרק שבו החומר נמצא.</p>
   ${off?`<p class="xt-off">✨ ${off===1?"שאלה אחת על נושא שמסומן":off+" שאלות על נושאים שמסומנים"} <b>העשרה · לא למבחן</b> ${off===1?"הוסרה":"הוסרו"} מהתרגול ומהמבחן המדומה.</p>`:""}
-  <div class="grid xg">${SETS.map(card).join("")}</div>
+  <div class="grid xg">${SETS.filter(s=>!s.em||QA().some(s.f)).map(card).join("")}</div>
 
   <h2 class="xs-h">מבחן מדומה</h2>
   <div class="panel">
@@ -541,6 +548,6 @@ function route(){
 addEventListener("hashchange",route);
 route();
 /* the markings arrive from the server after the page loads: if they changed and the topic list is showing, redraw it */
-document.addEventListener("runners:xt",e=>{const n=xtLoad(e.detail&&e.detail.xt),k=x=>[...x].sort().join();if(k(n)===k(XT))return;XT=n;if(!/^#[tm]=/.test(location.hash))picker()});
+document.addEventListener("runners:xt",e=>{const d=e.detail||{},n=xtLoad(d.xt),ne=etLoad(d.et),k=x=>[...x].sort().join();if(k(n)===k(XT)&&k(ne)===k(EM))return;XT=n;EM=ne;if(!/^#[tm]=/.test(location.hash))picker()});
 </script>
 </body></html>

@@ -10,7 +10,9 @@ require __DIR__ . '/_helpers.php';
    לפרק העשרה אין מצב לימוד: סימון העשרה מוחק ממנו "בלימוד"/"עוד לא נלמד", ו-POST state עליו נדחה (extra_chapter).
    נושא בתוך פרק שמסומן "העשרה · לא למבחן" (למשל שריר ביחידה 5): GET מחזיר xtopics: {url: [topicIds]};
    POST {url, topic, xt: true|false}. הנושאים מוגדרים בקטלוג (chapters[].topics, scripts/build_catalog.py).
-   העמודים (unit5, exam, skeleton.js) מסמנים את הנושא ומוציאים אותו מהבחנים; nav.js שומר עותק ב-localStorage (runners.xt). */
+   העמודים (unit5, exam, skeleton.js) מסמנים את הנושא ומוציאים אותו מהבחנים; nav.js שומר עותק ב-localStorage (runners.xt).
+   נושא שהמרצה הדגישה ("🎯 דגש של המרצה", צפוי במבחן): GET מחזיר etopics: {url: [topicIds]}; POST {url, topic, em: true|false}.
+   נושא הוא או העשרה או דגש, לא שניהם: סימון אחד מוחק את השני. nav.js שומר עותק ב-runners.et. */
 header('Cache-Control: private, no-store');
 $u = current_user();
 if (!$u) json_error('not_logged_in', 401);
@@ -21,6 +23,8 @@ $validTopic = [];
 foreach ($catalog as $p) foreach ($p['chapters'] as $c) foreach ($c['topics'] ?? [] as $t) $validTopic[$p['url']][$t['id']] = true;
 $xt = setting_get('xtopics', []);
 if (!is_array($xt)) $xt = [];
+$et = setting_get('etopics', []);
+if (!is_array($et)) $et = [];
 
 $maps = ['notyet' => setting_get('notyet', []), 'learning' => setting_get('learning', [])];
 $extra = setting_get('extra', []);
@@ -49,10 +53,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (array_key_exists('topic', $in)) {
         $tp = (string)$in['topic'];
         if (empty($validTopic[$url][$tp])) json_error('bad_topic');
-        $list = array_values(array_filter($xt[$url] ?? [], fn($x) => $x !== $tp && !empty($validTopic[$url][$x])));
-        if (!empty($in['xt'])) $list[] = $tp;
-        if ($list) $xt[$url] = $list; else unset($xt[$url]);
-        setting_set('xtopics', $xt);
+        /* xt = העשרה, em = דגש של המרצה. סימון באחד מוחק מהשני. */
+        $on = ['xt' => array_key_exists('xt', $in) ? !empty($in['xt']) : null, 'em' => array_key_exists('em', $in) ? !empty($in['em']) : null];
+        if ($on['xt']) $on['em'] = false;
+        if ($on['em']) $on['xt'] = false;
+        foreach (['xt' => 'xtopics', 'em' => 'etopics'] as $k => $key) {
+            if ($on[$k] === null) continue;
+            $map = $k === 'xt' ? $xt : $et;
+            $list = array_values(array_filter($map[$url] ?? [], fn($x) => $x !== $tp && !empty($validTopic[$url][$x])));
+            if ($on[$k]) $list[] = $tp;
+            if ($list) $map[$url] = $list; else unset($map[$url]);
+            setting_set($key, $map);
+            if ($k === 'xt') $xt = $map; else $et = $map;
+        }
     } else {
     if (empty($valid[$url][$ch])) json_error('bad_chapter');
     if (array_key_exists('extra', $in)) {
@@ -88,6 +101,6 @@ foreach ($maps as $k => $map) foreach ($map as $url => $ids) {
     $ids = array_values(array_filter($ids, fn($x) => !in_array($x, $extra[$url] ?? [], true)));
     if ($ids) $maps[$k][$url] = $ids; else unset($maps[$k][$url]);
 }
-$out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra, 'xtopics' => (object)$xt];
+$out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra, 'xtopics' => (object)$xt, 'etopics' => (object)$et];
 if (!empty($_GET['catalog']) && is_admin($u)) $out['catalog'] = $catalog;
 json_out($out);

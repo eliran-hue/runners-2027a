@@ -257,6 +257,14 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .xt-note .i{font-size:19px;line-height:1.4}
 .xt-note a{color:inherit;font-weight:700}
 .fc-xt{display:block;margin-top:8px}.fc-xt .xt-tag{font-size:12px}
+/* topics the lecturer emphasised ("likely in the exam") */
+.mus.em{border:2px solid #F59E0B;background:color-mix(in srgb,#F59E0B 7%,var(--paper))}
+.em-tag{font:800 12.5px var(--body);color:#1b1400;background:#F59E0B;border-radius:999px;padding:2px 10px;white-space:nowrap;align-self:center}
+.em-note{display:flex;gap:10px;align-items:flex-start;border:1px solid color-mix(in srgb,#F59E0B 65%,transparent);background:color-mix(in srgb,#F59E0B 11%,var(--paper));border-radius:12px;padding:10px 14px;margin:14px 0 0;line-height:1.6}
+.em-note .i{font-size:19px;line-height:1.4}
+.em-note a{color:inherit;font-weight:700}
+.em-q{display:inline-block;vertical-align:middle;margin-inline-start:8px;font:800 12px var(--body);color:#1b1400;background:#F59E0B;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.fc-xt .em-tag{font-size:12px}
 .mus-b{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px;align-items:start}
 .mus-x p{margin:0 0 8px}
 .mus-x ul{margin:2px 0 0;padding-inline-start:18px}.mus-x li{margin:2px 0}
@@ -314,7 +322,7 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .dr-wl{margin:10px 0;line-height:1.9}.dr-wl a{color:var(--accent);font-weight:600}
 .dr-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 @media (max-width:520px){.drill{padding:14px 12px}.dr-cb{grid-template-columns:80px 1fr}.dr-name{font-size:21px}}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215d" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידה 5</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>07/12/2026</bdi></div>
@@ -514,13 +522,19 @@ let XT=xtLoad();
 const isXT=id=>XT.has(id);
 const xtQ=q=>!!(q[4]&&q[4].some(isXT));
 const XTAG='<span class="xt-tag">✨ העשרה · לא למבחן</span>';
+/* topics the lecturer emphasised, "likely in the exam" (etopics, cached by nav.js as "runners.et"). Never both. */
+function etLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.et")||"{}");a=(m&&m[XURL])||[]}catch(e){}return new Set(a)}
+let EM=etLoad();
+const isEM=id=>EM.has(id)&&!XT.has(id);
+const emQ=q=>!!(q[4]&&q[4].some(isEM));
+const EMTAG='<span class="em-tag">🎯 דגש של המרצה · צפוי במבחן</span>';
 function mus(id,opt){
   const m=M[id];opt=opt||{};
   const row=(k,v)=>v?`<div class="oi-r"><span class="oi-k ${k[1]}">${k[0]}</span><div>${v}</div></div>`:"";
   const list=a=>a&&a.length?(a.length===1?a[0]:`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`):"";
   const parts=m.parts?`<div class="parts">${m.parts.map(p=>`<div class="part"><div class="pn">${p[0]}</div>${row(["מוצא","ko"],p[1])}${row(["אחיזה","ki"],p[2])}${row(["פעולה","ka"],p[3])}</div>`).join("")}</div>`:"";
-  return `<article class="mus${isXT(id)?" xt":""}" id="m-${id}">
-  <div class="mus-t"><h3>${m.he} ${L(m.en)}</h3>${m.j?`<span class="jt">${m.j}</span>`:""}${isXT(id)?XTAG:""}</div>
+  return `<article class="mus${isXT(id)?" xt":isEM(id)?" em":""}" id="m-${id}">
+  <div class="mus-t"><h3>${m.he} ${L(m.en)}</h3>${m.j?`<span class="jt">${m.j}</span>`:""}${isXT(id)?XTAG:isEM(id)?EMTAG:""}</div>
   <div class="mus-b"><div class="mus-x">
     <p>${m.gen}</p>
     ${m.parts?"":row(["מוצא","ko"],m.o)+row(["אחיזה","ki"],m.i)}
@@ -777,9 +791,11 @@ const cards=[
 /* ---------- identification drill ---------- */
 const DR={mode:"mix",reg:"all",q:[],i:0,ok:0,wrong:[],answered:false,cur:null};
 const DMODES=[["mix","מעורב"],["img","זיהוי בתמונה"],["act","פעולה"],["oi","מוצא ואחיזה"]];
-const DREGS=[["all","כל הגוף"],["up","פלג גוף עליון"],["trunk","גו"],["low","פלג גוף תחתון"]];
+const DREGS0=[["all","כל הגוף"],["up","פלג גוף עליון"],["trunk","גו"],["low","פלג גוף תחתון"]];
+/* "🎯 lecturer emphasis" appears only when some muscle is marked */
+const dregs=()=>Object.keys(M).some(isEM)?DREGS0.concat([["em","🎯 דגש למבחן"]]):DREGS0;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function drPool(){return Object.keys(M).filter(id=>!isXT(id)&&(DR.reg==="all"||M[id].reg===DR.reg))}
+function drPool(){if(DR.reg==="em"&&!Object.keys(M).some(isEM))DR.reg="all";return Object.keys(M).filter(id=>!isXT(id)&&(DR.reg==="all"||(DR.reg==="em"?isEM(id):M[id].reg===DR.reg)))}
 function drType(id){
   const can=t=>t!=="img"||(M[id].img&&M[id].dimg!==false);
   if(DR.mode!=="mix")return can(DR.mode)?DR.mode:"oi";
@@ -821,7 +837,7 @@ function drDraw(){
     body=`<div class="dr-q">${drQHTML(q)}</div><div class="dr-opts">${DR.cur.map(id=>`<button class="opt" data-a="${id}">${q.t==="act"?M[id].sa:`<b>${M[id].en}</b> <span class="muted">· ${M[id].he}</span>`}</button>`).join("")}</div><div class="dr-fb" id="drFb" hidden></div>`;
   }
   const bk=DR.mode+"|"+DR.reg;
-  el.innerHTML=bidi(`<div class="dr-top"><div class="dr-row" role="group" aria-label="סוג שאלה">${chips(DMODES,DR.mode,"mode")}</div><div class="dr-row" role="group" aria-label="אזור בגוף">${chips(DREGS,DR.reg,"reg")}</div>
+  el.innerHTML=bidi(`<div class="dr-top"><div class="dr-row" role="group" aria-label="סוג שאלה">${chips(DMODES,DR.mode,"mode")}</div><div class="dr-row" role="group" aria-label="אזור בגוף">${chips(dregs(),DR.reg,"reg")}</div>
   <div class="dr-stat"><span>${DR.i<DR.q.length?`שאלה ${DR.i+1} מתוך ${DR.q.length}`:"סוף הסבב"}</span><span>נכונות: ${DR.ok}</span>${best[bk]!=null?`<span>שיא: ${best[bk]}%</span>`:""}</div>
   <div class="dr-prog"><i style="width:${DR.q.length?DR.i/DR.q.length*100:0}%"></i></div></div>${body}`);
   el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{DR.mode=b.dataset.mode;drStart()});
@@ -866,7 +882,7 @@ function quizHTML(c){
   if(!list.length)return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2><p>כל השאלות בפרק הזה עוסקות בנושאים שמסומנים <b>העשרה · לא למבחן</b>, ולכן אין בו בוחן.</p></section>`;
   return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2>
   ${cut?`<p style="color:var(--muted);margin-top:-4px">${cut===1?"שאלה אחת על נושא העשרה הוסרה":cut+" שאלות על נושאי העשרה הוסרו"} מהבוחן.</p>`:""}
-  ${list.map((q,qi)=>{const ord=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return `<div class="qitem" data-q="${qi}"><div class="qt">${qi+1}. ${q[0]}</div><div class="opts">${ord.map(oi=>`<button class="opt" data-o="${oi}">${q[1][oi]}</button>`).join("")}</div><div class="expl" hidden></div></div>`}).join("")}
+  ${list.map((q,qi)=>{const ord=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return `<div class="qitem" data-q="${qi}"><div class="qt">${qi+1}. ${q[0]}${emQ(q)?'<span class="em-q">🎯 דגש של המרצה</span>':""}</div><div class="opts">${ord.map(oi=>`<button class="opt" data-o="${oi}">${q[1][oi]}</button>`).join("")}</div><div class="expl" hidden></div></div>`}).join("")}
   <div class="score"><span id="scoreTxt">ענית על 0 מתוך ${list.length}</span><button class="btn" id="redo">התחל מחדש</button></div></section>`;
 }
 function wireQuiz(c){
@@ -891,7 +907,7 @@ let fcOrder=cards.map((_,i)=>i),fcI=0,fcFlip=false;
 function fcRender(){
   const card=document.getElementById("fcCard");if(!card)return;
   const c=cards[fcOrder[fcI]];
-  const xt=c[2]&&isXT(c[2])?`<span class="fc-xt">${XTAG}</span>`:"";
+  const xt=c[2]&&isXT(c[2])?`<span class="fc-xt">${XTAG}</span>`:c[2]&&isEM(c[2])?`<span class="fc-xt">${EMTAG}</span>`:"";
   card.innerHTML=bidi(fcFlip?`<div class="a"><div><b>${c[0]}</b></div><div style="margin-top:6px">${c[1]}</div>${xt}</div>`:`<div class="q">${c[0]}${xt}</div><div class="hint">מה זה? נסה להסביר לעצמך, ואז לחץ להפוך</div>`);
   document.getElementById("fcCount").textContent=`${fcI+1} / ${cards.length}`;
 }
@@ -922,19 +938,20 @@ function fixBidi(root){
 function render(){
   renderRail();
   const c=chapters.find(x=>x.id===cur),idx=chapters.indexOf(c),next=chapters[idx+1];
-  const xm=[...new Set([...c.html.toString().matchAll(/mus\("([a-z0-9]+)"/g)].map(x=>x[1]))].filter(isXT);
+  const cm=[...new Set([...c.html.toString().matchAll(/mus\("([a-z0-9]+)"/g)].map(x=>x[1]))],xm=cm.filter(isXT),em=cm.filter(isEM);
+  const enote=em.length?`<div class="em-note"><span class="i" aria-hidden="true">🎯</span><div><b>המרצה שמה דגש גדול על ${em.length===1?"נושא":em.length+" נושאים"} בפרק הזה, ולכן יש סיכוי גבוה ${em.length===1?"שיופיע":"שיופיעו"} במבחן:</b> ${em.map(id=>`<a href="#m-${id}" data-xt="${id}">${M[id].he}</a>`).join(", ")}. ${em.length===1?"הוא מסומן":"הם מסומנים"} במסגרת כתומה.</div></div>`:"";
   const xnote=xm.length?`<div class="xt-note"><span class="i" aria-hidden="true">✨</span><div><b>${xm.length===1?"נושא אחד בפרק הזה הוא העשרה":xm.length+" נושאים בפרק הזה הם העשרה"} ולא יופיע${xm.length===1?"":"ו"} במבחן:</b> ${xm.map(id=>`<a href="#m-${id}" data-xt="${id}">${M[id].he}</a>`).join(", ")}. הם מסומנים במסגרת סגולה, ולא נשאלים בבוחן ובתרגולים.</div></div>`:"";
-  document.getElementById("main").innerHTML=bidi(`<div class="chap-head"><div class="eyebrow">פרק ${idx+1} מתוך ${chapters.length}</div><h2>${c.title}</h2><p class="lead" style="margin:0">${c.sub}</p>${xnote}</div>
+  document.getElementById("main").innerHTML=bidi(`<div class="chap-head"><div class="eyebrow">פרק ${idx+1} מתוך ${chapters.length}</div><h2>${c.title}</h2><p class="lead" style="margin:0">${c.sub}</p>${enote}${xnote}</div>
   <div class="stack">${c.html()}</div>${quizHTML(c)}
   ${next?`<div style="margin-top:18px"><button class="btn primary" id="nextChap">לפרק הבא: ${next.title}</button></div>`:""}`);
   if(document.getElementById("drill"))wireDrill();
   if(document.getElementById("fcCard"))wireCards();
   fixBidi(document.getElementById("main"));wireTips();wireQuiz(c);
-  document.querySelectorAll(".xt-note [data-xt]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById("m-"+a.dataset.xt);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
+  document.querySelectorAll(".xt-note [data-xt],.em-note [data-xt]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById("m-"+a.dataset.xt);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   if(next)document.getElementById("nextChap").onclick=()=>go(next.id);
 }
 render();
 /* the markings arrive from the server after the page loads: redraw only if they changed */
-document.addEventListener("runners:xt",e=>{const n=xtLoad(e.detail&&e.detail.xt),k=x=>[...x].sort().join();if(k(n)!==k(XT)){XT=n;render()}});
+document.addEventListener("runners:xt",e=>{const d=e.detail||{},n=xtLoad(d.xt),ne=etLoad(d.et),k=x=>[...x].sort().join();if(k(n)!==k(XT)||k(ne)!==k(EM)){XT=n;EM=ne;render()}});
 </script>
 </body></html>

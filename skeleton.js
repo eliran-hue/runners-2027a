@@ -219,7 +219,10 @@
      "runners.xt"): they stay clickable, with a tag, but the "test yourself" rounds skip them. */
   function xtLoad(m){ var o = {}; try { m = m || JSON.parse(localStorage.getItem("runners.xt") || "{}"); ((m && m["/science/anatomy/unit5/"]) || []).forEach(function(id){ o[id] = 1; }); } catch(e) {} return o; }
   var XT = xtLoad();
-  document.addEventListener("runners:xt", function(e){ XT = xtLoad(e.detail && e.detail.xt); });
+  /* and muscles the lecturer emphasised ("runners.et"): a tag only */
+  function etLoad(m){ var o = {}; try { m = m || JSON.parse(localStorage.getItem("runners.et") || "{}"); ((m && m["/science/anatomy/unit5/"]) || []).forEach(function(id){ o[id] = 1; }); } catch(e) {} return o; }
+  var EM = etLoad();
+  document.addEventListener("runners:xt", function(e){ XT = xtLoad(e.detail && e.detail.xt); EM = etLoad(e.detail && e.detail.et); });
   /* The 3D view lives in /3d/: skeleton3d.js (three.js + viewer) and anatomy3d.bin (BodyParts3D, simplified). */
   var D3 = "/3d/", D3V = "4";
   /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */
@@ -345,6 +348,7 @@
     + ".sk-chip{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}"
     + ".sk-chip.ap{background:color-mix(in srgb,#D97706 14%,transparent);color:#B45309}"
     + ".sk-chip.xt{background:#8B5CF6;color:#fff}"
+    + ".sk-chip.em{background:#F59E0B;color:#1b1400}"
     + ":root[data-theme=dark] .sk-chip.ap{color:#FBBF24}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sk-chip.ap{color:#FBBF24}}"
     + ".sk-panel p{margin:4px 0 0}.sk-hint{color:var(--muted)}"
     + ".sk-q{font:800 19px var(--display);margin:0 0 4px}.sk-q b{color:var(--accent)}"
@@ -510,7 +514,7 @@
     function info(id){
       if (sys === "mus") { var m = MU[id];
         return '<h4 class="la-main"><span>' + m.he + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en" lang="en" dir="ltr">' + m.en + '</span></div>'
-          + '<div class="sk-chips"><span class="sk-chip">' + RG[m.reg] + '</span><span class="sk-chip ap">' + (m.deep ? "שכבה עמוקה" : "שכבה שטחית") + '</span>' + (XT[id] ? '<span class="sk-chip xt">✨ העשרה · לא למבחן</span>' : "") + '</div>'
+          + '<div class="sk-chips"><span class="sk-chip">' + RG[m.reg] + '</span><span class="sk-chip ap">' + (m.deep ? "שכבה עמוקה" : "שכבה שטחית") + '</span>' + (XT[id] ? '<span class="sk-chip xt">✨ העשרה · לא למבחן</span>' : EM[id] ? '<span class="sk-chip em">🎯 דגש של המרצה</span>' : "") + '</div>'
           + '<dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(m.o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(m.i) + '</dd><dt>פעולה</dt><dd>' + lt(m.a) + '</dd></dl>';
       }
       var b = B[id];
