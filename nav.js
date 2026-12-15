@@ -116,6 +116,8 @@
     + ".tb-tree ul ul{margin:2px 0 6px;padding-inline-start:14px;border-inline-start:2px solid var(--line,#D3DCE3);margin-inline-start:14px}"
     + ".tb-tree a,.tb-tree .na{display:flex;align-items:center;gap:8px;padding:10px 10px;border-radius:10px;color:inherit;text-decoration:none;min-height:44px;box-sizing:border-box}"
     + ".tb-tree ul ul a,.tb-tree ul ul .na{font-weight:400;font-size:15.5px;min-height:40px;padding:8px 10px}"
+    + ".tb-tree .tb-fb{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border-radius:10px;min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:start}"
+    + ".tb-tree .tb-fb:hover{background:var(--accent-soft,#E8EEF8);color:var(--accent,#1F5FD6)}.tb-tree .tb-fb:focus-visible{outline:3px solid var(--accent,#1F5FD6);outline-offset:2px}"
     + ".tb-tree a:hover{background:var(--accent-soft,#E8EEF8);color:var(--accent,#1F5FD6)}"
     + ".tb-tree a[aria-current=page]{background:var(--accent-soft,#E8EEF8);color:var(--accent,#1F5FD6);box-shadow:inset -3px 0 0 var(--accent,#1F5FD6)}"
     + ".tb-tree .grp{font:600 12.5px 'Assistant',system-ui,sans-serif;color:var(--muted,#5B6B78);padding:14px 10px 2px;letter-spacing:.02em}"
@@ -203,6 +205,8 @@
     } else {
       h += locked("science", "קורס מדעי");
     }
+    /* Feedback (feedback.js, loaded in the science course pages only). */
+    if (window.runnersFeedback) h += '<li><button type="button" class="tb-fb"><span class="ic" aria-hidden="true">💬</span><span>משוב על האתר</span></button></li>';
     if (a.admin) h += '<li>' + link("/admin/", "ניהול האתר") + '</li>';
     return h + '</ul>';
   }
@@ -261,6 +265,7 @@
       t.setAttribute("aria-label", (on ? "סגירת" : "פתיחת") + " תת-התפריט: " + (name ? name.textContent : ""));
       return;
     }
+    if (e.target.closest && e.target.closest(".tb-fb")) { close(); window.runnersFeedback.open(); return; }
     if (e.target.closest && e.target.closest("a")) close();
   });
 

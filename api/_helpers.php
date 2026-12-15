@@ -284,13 +284,15 @@ function clean_name(string $s): ?string {
 }
 
 /** Plain-text mail from the site address. */
-function send_site_mail(string $to, string $subject, string $body): bool {
+function send_site_mail(string $to, string $subject, string $body, ?string $replyTo = null): bool {
     $c = config();
     $from = $c['mail_from'] ?? 'noreply@runners2027.fyi';
     $fromName = $c['mail_from_name'] ?? 'מדריכי ריצות ארוכות 2027א';
+    /* Reply-To אחר (למשל מייל של לומד ששלח משוב) רק אם זו כתובת תקינה, כדי שלא יוזרקו כותרות. */
+    if ($replyTo === null || !filter_var($replyTo, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $replyTo)) $replyTo = $from;
     $headers = [
         'From' => '=?UTF-8?B?' . base64_encode($fromName) . '?= <' . $from . '>',
-        'Reply-To' => $from,
+        'Reply-To' => $replyTo,
         'MIME-Version' => '1.0',
         'Content-Type' => 'text/plain; charset=UTF-8',
         'Content-Transfer-Encoding' => '8bit',
