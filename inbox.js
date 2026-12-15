@@ -92,7 +92,12 @@
     var host = document.getElementById("topActions"); if (!host) return null;
     btn = document.createElement("button"); btn.type = "button"; btn.className = "ib-btn"; btn.hidden = true;
     btn.innerHTML = ENV + '<span class="ib-n" hidden></span>';
-    btn.onclick = function(){ openInbox(); };
+    /* למנהל המעטפה מובילה ישר ללשונית "משובים" בעמוד הניהול (אין לו למי לכתוב מכאן) */
+    btn.onclick = function(){
+      if (!auth().admin) { openInbox(); return; }
+      if (/^\/admin\/?$/.test(location.pathname)) { location.hash = "#feedback"; window.dispatchEvent(new HashChangeEvent("hashchange")); }
+      else location.href = "/admin/#feedback";
+    };
     var acct = host.querySelector(".acct-btn");
     host.insertBefore(btn, acct || null);
     return btn;
@@ -119,8 +124,9 @@
     b.hidden = false;   /* every approved user: the envelope is also where a personal message is written */
     var badge = b.querySelector(".ib-n"); badge.hidden = !n; badge.textContent = n > 9 ? "9+" : n;
     b.classList.toggle("has", !!state.unread);
-    b.setAttribute("aria-label", "ההודעות שלי" + (n ? " (" + n + " חדשות)" : ""));
-    b.title = "ההודעות שלי";
+    var lb = a.admin ? "משובים והודעות בעמוד הניהול" : "ההודעות שלי";
+    b.setAttribute("aria-label", lb + (n ? " (" + n + " חדשות)" : ""));
+    b.title = lb;
     paintPending();
   }
 

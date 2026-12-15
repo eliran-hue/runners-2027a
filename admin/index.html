@@ -303,7 +303,7 @@ td .sw + .sp{margin-top:4px}
 .bnprev{display:grid;gap:6px}#bnPrev{border:1px dashed var(--line);border-radius:12px;overflow:hidden;min-height:20px}
 #bnPrev .empty{padding:12px}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215j" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215k" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -902,7 +902,10 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   /* /admin/#pending (מהאייקון בכותרת): לשונית המשתמשים, וגלילה לבקשות שממתינות לאישור אחרי שהרשימה נטענת */
   goPend=location.hash==="#pending";
   showTab(Math.max(0,TABS.findIndex(t=>t[2]&&location.hash==="#"+t[2])));
-  window.addEventListener("hashchange",()=>{if(location.hash!=="#pending")return;goPend=true;showTab(0);if(users.length)render()});
+  window.addEventListener("hashchange",()=>{
+    if(location.hash==="#pending"){goPend=true;showTab(0);if(users.length)render();return}
+    /* המעטפה בכותרת (inbox.js) מובילה ל-#feedback: מעבר ללשונית גם כשכבר בעמוד */
+    const i=TABS.findIndex(t=>t[2]&&location.hash==="#"+t[2]);if(i>=0){showTab(i);scrollTo({top:0,behavior:"smooth"})}});
   loadNy();scLoad("branch");loadFb();loadBc();loadBn();
   /* משובים חדשים בזמן שעמוד הניהול פתוח */
   setInterval(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".fbr textarea:focus"))fbApi().then(fbDraw).catch(()=>{})},60000);
