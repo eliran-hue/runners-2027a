@@ -233,7 +233,7 @@ td .sw + .sp{margin-top:4px}
 .fbr button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){#pFb .scc button{padding:7px 11px;font-size:14px}.fbt>summary{grid-template-columns:auto 1fr}.fbt .tm{grid-column:2}.fbm{max-width:94%}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215b" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -626,13 +626,14 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||"server");FB=j.threads;fbBadge(j.unread);return j})}
   function fbBadge(n){$("fbBadge").hidden=!n;$("fbBadge").textContent=n}
   const fbLast=t=>t.msgs[t.msgs.length-1];
-  const fbWait=t=>fbLast(t).a===0;
+  /* "ממתין לתשובה" = עוד לא ענית בשיחה. אחרי שענית, תגובה של הלומד לא מחזירה את השיחה למצב הזה (היא מסומנת "חדש" עד שתפתח אותה). */
+  const fbWait=t=>!t.msgs.some(m=>m.a===1);
   function fbDraw(){
     const n={all:FB.length,wait:FB.filter(fbWait).length,unread:FB.filter(t=>t.unread).length};
     document.querySelectorAll("[data-ff]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.ff===fbF);b.textContent=({all:"הכול",wait:"ממתינים לתשובה",unread:"לא נקראו"})[b.dataset.ff]+(n[b.dataset.ff]?` (${n[b.dataset.ff]})`:"")});
     const list=FB.filter(t=>fbF==="all"||(fbF==="wait"?fbWait(t):t.unread));
     $("fbList").innerHTML=list.length?list.map(t=>{const last=fbLast(t),a=t.msgs.filter(m=>m.a===1),la=a[a.length-1];
-      const st=fbWait(t)?'<span class="chip wait">ממתין לתשובה</span>':la&&la.seen?`<span class="chip seen">✓ ראה את התשובה ${fbWhen(la.seen)}</span>`:'<span class="chip ans">נענה · עוד לא ראה</span>';
+      const st=fbWait(t)?'<span class="chip wait">ממתין לתשובה</span>':(la.seen?`<span class="chip seen">✓ ראה את התשובה ${fbWhen(la.seen)}</span>`:'<span class="chip ans">נענה · עוד לא ראה</span>')+(last.a===0?'<span class="chip">💬 הלומד הגיב</span>':"");
       return `<details class="fbt${t.unread?" un":""}" data-id="${t.id}"${FBO.has(t.id)?" open":""}><summary><span class="dt" aria-hidden="true"></span>
         <span class="who"><b>${esc(t.name||t.email||"משתמש שנמחק")}</b>${t.name?`<span dir="ltr">${esc(t.email)}</span>`:""}</span><span class="tm">${fbWhen(t.upd)}</span>
         <span class="ln2">${t.unread?'<span class="chip" style="background:#E5484D;border-color:#E5484D;color:#fff">חדש</span>':""}<span class="chip">${t.kind==="page"?"📄 "+esc(t.title||"עמוד"):"💬 משוב כללי"}</span>${st}${t.msgs.length>1?`<span class="chip">${t.msgs.length} הודעות</span>`:""}</span>

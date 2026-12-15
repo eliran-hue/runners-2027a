@@ -181,7 +181,9 @@
       hd.innerHTML = head(false, "ההודעות שלי");
       var list = state.threads.map(function(t){
         var last = t.msgs[t.msgs.length - 1], nw = unseen(t).length;
-        var stt = nw ? '<span class="ib-st nw">תשובה חדשה</span>' : last.a === 1 ? '<span class="ib-st ans">✓ אלירן ענה</span>' : '<span class="ib-st">ממתין לתשובה</span>';
+        /* "ממתין לתשובה" רק עד שאלירן עונה. תגובה של הלומד אחרי זה לא מחזירה את השיחה להמתנה. */
+        var answered = t.msgs.some(function(m){ return m.a === 1; });
+        var stt = nw ? '<span class="ib-st nw">תשובה חדשה</span>' : answered ? '<span class="ib-st ans">✓ אלירן ענה</span>' : '<span class="ib-st">ממתין לתשובה</span>';
         return '<button type="button" class="ib-t' + (nw ? " new" : "") + '" data-t="' + t.id + '"><div class="r1"><b>' + esc(about(t)) + '</b><span class="d">' + esc(when(t.upd)) + '</span></div>'
           + '<div class="sn" dir="auto">' + esc((last.a === 1 ? "אלירן: " : "") + last.t) + '</div>' + stt + '</button>';
       }).join("");
