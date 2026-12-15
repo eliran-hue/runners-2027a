@@ -146,6 +146,19 @@ td.act .lg{font-size:11.5px;color:var(--muted)}.hl li.lgi{color:var(--ink)}
 .nyi .exb[aria-pressed=true]{background:#8B5CF6;border:1px solid #8B5CF6;color:#fff}
 .nyi .ctl{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;flex:none}
 .nyi .ctl .exb,.nyi .ctl .seg{margin-inline-start:0}
+/* נושאים בתוך פרק: "העשרה · לא למבחן" */
+.xti{flex-basis:100%;padding:2px 0 6px;padding-inline-start:calc(1.6em + 10px)}
+.xti .xl{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:5px}
+.xti .xc{display:flex;flex-wrap:wrap;gap:6px}
+.xtb{font:700 13px var(--body);border:1px dashed var(--line);background:none;color:var(--ink);padding:4px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+.xtb small{font-weight:500;color:var(--muted);margin-inline-start:5px}
+.xtb:hover{border-color:#8B5CF6}
+.xtb[aria-pressed=true]{background:#8B5CF6;border:1px solid #8B5CF6;color:#fff}
+.xtb[aria-pressed=true] small{color:#EDE7FF}
+.xtb[aria-pressed=true]::before{content:"✨ "}
+.xtb:disabled{opacity:.6;cursor:wait}
+.xtb:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){.xti{padding-inline-start:0}.xtb small{display:none}}
 
 .scc{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 12px}
 .scc button{font:700 14.5px var(--body);border:0;background:none;color:var(--muted);padding:7px 16px;cursor:pointer}
@@ -233,7 +246,7 @@ td .sw + .sp{margin-top:4px}
 .fbr button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){#pFb .scc button{padding:7px 11px;font-size:14px}.fbt>summary{grid-template-columns:auto 1fr}.fbt .tm{grid-column:2}.fbm{max-width:94%}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215d" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -301,7 +314,7 @@ td .sw + .sp{margin-top:4px}
     <section role="tabpanel" id="pNy" aria-labelledby="tabNy" hidden>
     <div class="panel" style="margin-top:18px">
       <h2>פרקים שעוד לא נלמדו בכיתה</h2>
-      <p>לכל פרק בוחרים מצב: <b>נלמד</b> (ברירת המחדל, בלי סימון אצל המשתמשים), <b>בלימוד</b> (סרט כחול "בלימוד בכיתה") או <b>עוד לא נלמד</b> (סרט צהוב "עוד לא נלמד בכיתה"). הסרט מופיע בכרטיס הפרק וליד הכותרת שלו, והפרק נשאר פתוח לקריאה.<br>בנפרד, כפתור <b>העשרה</b> מסמן פרק כחומר העשרה: תגית סגולה "העשרה" בכרטיס הפרק, ליד הכותרת, בתפריט "כל הפרקים", ובתפריט הראשי ליד הנושא שיש בו פרק כזה.</p>
+      <p>לכל פרק בוחרים מצב: <b>נלמד</b> (ברירת המחדל, בלי סימון אצל המשתמשים), <b>בלימוד</b> (סרט כחול "בלימוד בכיתה") או <b>עוד לא נלמד</b> (סרט צהוב "עוד לא נלמד בכיתה"). הסרט מופיע בכרטיס הפרק וליד הכותרת שלו, והפרק נשאר פתוח לקריאה.<br>בנפרד, כפתור <b>העשרה</b> מסמן פרק כחומר העשרה: תגית סגולה "העשרה" בכרטיס הפרק, ליד הכותרת, בתפריט "כל הפרקים", ובתפריט הראשי ליד הנושא שיש בו פרק כזה.<br><b>נושאים בתוך פרק</b> (כרגע: השרירים ביחידה 5): לחיצה על נושא מסמנת אותו <b>"העשרה · לא למבחן"</b>. הכרטיס שלו מקבל מסגרת ותגית, והוא יוצא מהבוחן של הפרק, מתרגיל הזיהוי, משאלות ההכנה למבחן (כולל המבחן המדומה) ומ"בחן את עצמך" בסימולטור. לחיצה נוספת מחזירה אותו.</p>
       <div id="nyList"><p class="empty">טוען...</p></div>
       <div class="msg" id="nyMsg" role="status"></div>
     </div>
@@ -522,7 +535,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   $("vDays").onchange=loadViews;
   /* לשוניות: ניהול משתמשים / מונה כניסות / לוח זמנים / פרקים בכיתה / משובים. הלשונית הפתוחה נשמרת בכתובת (#views, #schedule, #class, #feedback), כך שרענון נשאר בה. */
   /* פרקים שעוד לא נלמדו בכיתה: רשימת כל הפרקים, וסימון לכל פרק נשמר מיד בשרת. */
-  let NYC=null,NYM={},LRN={},EXM={};
+  let NYC=null,NYM={},LRN={},EXM={},XTM={};
   function nyCount(){const n=Object.values(NYM).reduce((a,v)=>a+v.length,0);$("nyBadge").hidden=!n;$("nyBadge").textContent=n}
   const ST=[["done","נלמד"],["learning","בלימוד"],["notyet","עוד לא נלמד"]];
   /* אילו אקורדיונים פתוחים, כדי שיישארו פתוחים אחרי כל שמירה */
@@ -530,30 +543,38 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   $("nyList").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.k)return;d.open?NYO.add(d.dataset.k):NYO.delete(d.dataset.k)},true);
   function loadNy(){
     fetch("/api/notyet.php?catalog=1",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(j=>{
-      if(!j.ok||!j.catalog)return;NYC=j.catalog;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};nyCount();drawNy();
+      if(!j.ok||!j.catalog)return;NYC=j.catalog;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};XTM=j.xtopics||{};nyCount();drawNy();
     }).catch(()=>{$("nyList").innerHTML='<p class="empty">הטעינה נכשלה.</p>'});
   }
   function drawNy(){
     const CN={branch:"קורס ענפי",science:"קורס מדעי"};
-    const S=(lr,on,ex)=>([lr?lr+" בלימוד":"",on?on+" עוד לא נלמדו":""].filter(Boolean).join(" · ")||"הכול נלמד")+(ex?" · "+ex+" העשרה":"");
+    const S=(lr,on,ex,xt)=>([lr?lr+" בלימוד":"",on?on+" עוד לא נלמדו":""].filter(Boolean).join(" · ")||"הכול נלמד")+(ex?" · "+ex+" העשרה":"")+(xt?" · "+xt+(xt===1?" נושא לא למבחן":" נושאים לא למבחן"):"");
     $("nyList").innerHTML=["branch","science"].map(c=>{const pg=NYC.filter(p=>p.course===c);if(!pg.length)return"";
-      const cl=pg.reduce((a,p)=>a+(LRN[p.url]||[]).length,0),cn=pg.reduce((a,p)=>a+(NYM[p.url]||[]).length,0),ce=pg.reduce((a,p)=>a+(EXM[p.url]||[]).length,0);
-      return `<details class="nyc" data-k="${c}"${NYO.has(c)?" open":""}><summary>${CN[c]} <small>· ${pg.length} נושאים · ${S(cl,cn,ce)}</small></summary>`+pg.map(p=>{const on=NYM[p.url]||[],lr=LRN[p.url]||[],ex=EXM[p.url]||[];
-        return `<details class="nyp" data-k="${esc(p.url)}"${NYO.has(p.url)?" open":""}><summary>${esc(p.title)} <small>· ${p.chapters.length} פרקים · ${S(lr.length,on.length,ex.length)}</small></summary>`+
+      const cl=pg.reduce((a,p)=>a+(LRN[p.url]||[]).length,0),cn=pg.reduce((a,p)=>a+(NYM[p.url]||[]).length,0),ce=pg.reduce((a,p)=>a+(EXM[p.url]||[]).length,0),cx=pg.reduce((a,p)=>a+(XTM[p.url]||[]).length,0);
+      return `<details class="nyc" data-k="${c}"${NYO.has(c)?" open":""}><summary>${CN[c]} <small>· ${pg.length} נושאים · ${S(cl,cn,ce,cx)}</small></summary>`+pg.map(p=>{const on=NYM[p.url]||[],lr=LRN[p.url]||[],ex=EXM[p.url]||[],xt=XTM[p.url]||[];
+        return `<details class="nyp" data-k="${esc(p.url)}"${NYO.has(p.url)?" open":""}><summary>${esc(p.title)} <small>· ${p.chapters.length} פרקים · ${S(lr.length,on.length,ex.length,xt.length)}</small></summary>`+
           p.chapters.map((ch,i)=>{const cur=on.includes(ch.id)?"notyet":lr.includes(ch.id)?"learning":"done";
             return `<div class="nyi"><span class="n">${i+1}.</span><span>${esc(ch.title)}</span><span class="ctl"><button type="button" class="exb" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" aria-pressed="${ex.includes(ch.id)}" title="חומר העשרה">העשרה</button><span class="seg" role="group" aria-label="מצב בכיתה: ${esc(ch.title)}">`+
-              ST.map(([k,l])=>`<button type="button" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" data-s="${k}" aria-pressed="${k===cur}">${l}</button>`).join("")+`</span></span></div>`}).join("")+`</details>`}).join("")+`</details>`}).join("");
+              ST.map(([k,l])=>`<button type="button" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" data-s="${k}" aria-pressed="${k===cur}">${l}</button>`).join("")+`</span></span>`+
+              (ch.topics&&ch.topics.length?`<div class="xti"><div class="xl">נושאים בפרק (לחיצה = העשרה, לא למבחן):</div><div class="xc">`+ch.topics.map(t=>`<button type="button" class="xtb" data-u="${esc(p.url)}" data-t="${esc(t.id)}" aria-pressed="${xt.includes(t.id)}" title="${xt.includes(t.id)?"מסומן: העשרה, לא למבחן. לחיצה מחזירה למבחן":"לחיצה מסמנת: העשרה, לא למבחן"}">${esc(t.name)}<small lang="en">${esc(t.en)}</small></button>`).join("")+`</div></div>`:"")+`</div>`}).join("")+`</details>`}).join("")+`</details>`}).join("");
   }
   $("nyList").addEventListener("click",e=>{
+    const tb=e.target.closest("button.xtb");
+    if(tb){const url=tb.dataset.u,topic=tb.dataset.t,xt=tb.getAttribute("aria-pressed")!=="true",m=$("nyMsg"),nm=tb.firstChild.textContent;tb.disabled=true;
+      fetch("/api/notyet.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,topic,xt})})
+        .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};XTM=j.xtopics||{};drawNy();
+          const nb=document.querySelector(`button.xtb[data-u="${CSS.escape(url)}"][data-t="${CSS.escape(topic)}"]`);if(nb)nb.focus();
+          m.className="msg";m.textContent=xt?`נשמר: ${nm} מסומן כהעשרה ולא יופיע בבחנים.`:`נשמר: ${nm} חזר לבחנים.`;})
+        .catch(()=>{tb.disabled=false;m.className="msg err";m.textContent="השמירה נכשלה. נסה שוב."});return}
     const xb=e.target.closest("button.exb");
     if(xb){const url=xb.dataset.u,ch=xb.dataset.c,extra=xb.getAttribute("aria-pressed")!=="true",m=$("nyMsg");xb.disabled=true;
       fetch("/api/notyet.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,chapter:ch,extra})})
-        .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};drawNy();m.className="msg";m.textContent="נשמר.";})
+        .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};XTM=j.xtopics||{};drawNy();m.className="msg";m.textContent="נשמר.";})
         .catch(()=>{xb.disabled=false;m.className="msg err";m.textContent="השמירה נכשלה. נסה שוב."});return}
     const x=e.target.closest("button[data-s]");if(!x||x.getAttribute("aria-pressed")==="true")return;
     const url=x.dataset.u,ch=x.dataset.c,state=x.dataset.s,m=$("nyMsg"),bs=x.parentNode.querySelectorAll("button");bs.forEach(b=>b.disabled=true);
     fetch("/api/notyet.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,chapter:ch,state})})
-      .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};nyCount();drawNy();m.className="msg";m.textContent="נשמר.";})
+      .then(r=>r.json()).then(j=>{if(!j.ok)throw 0;NYM=j.notyet||{};LRN=j.learning||{};EXM=j.extra||{};XTM=j.xtopics||{};nyCount();drawNy();m.className="msg";m.textContent="נשמר.";})
       .catch(()=>{bs.forEach(b=>b.disabled=false);m.className="msg err";m.textContent="השמירה נכשלה. נסה שוב."});
   });
   /* ---------- לוח זמנים: עריכה של האירועים בעמוד כל קורס (api/schedule.php) ---------- */

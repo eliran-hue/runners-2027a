@@ -6,13 +6,20 @@ require __DIR__ . '/_helpers.php';
    notyet = עוד לא נלמד בכיתה, learning = בלימוד עכשיו. פרק שלא מופיע באף אחד מהם = נלמד.
    GET ?catalog=1 (מנהל): גם רשימת כל העמודים והפרקים, לעמוד הניהול.
    POST (מנהל): {url, chapter, state: "done"|"learning"|"notyet"} (או on=true/false כמו פעם).
-   חומר העשרה (נפרד ממצב הלימוד): GET מחזיר גם extra: {url: [chapterIds]}; POST {url, chapter, extra: true|false}. */
+   חומר העשרה (נפרד ממצב הלימוד): GET מחזיר גם extra: {url: [chapterIds]}; POST {url, chapter, extra: true|false}.
+   נושא בתוך פרק שמסומן "העשרה · לא למבחן" (למשל שריר ביחידה 5): GET מחזיר xtopics: {url: [topicIds]};
+   POST {url, topic, xt: true|false}. הנושאים מוגדרים בקטלוג (chapters[].topics, scripts/build_catalog.py).
+   העמודים (unit5, exam, skeleton.js) מסמנים את הנושא ומוציאים אותו מהבחנים; nav.js שומר עותק ב-localStorage (runners.xt). */
 header('Cache-Control: private, no-store');
 $u = current_user();
 if (!$u) json_error('not_logged_in', 401);
 $catalog = require __DIR__ . '/_catalog.php';
 $valid = [];
 foreach ($catalog as $p) foreach ($p['chapters'] as $c) $valid[$p['url']][$c['id']] = true;
+$validTopic = [];
+foreach ($catalog as $p) foreach ($p['chapters'] as $c) foreach ($c['topics'] ?? [] as $t) $validTopic[$p['url']][$t['id']] = true;
+$xt = setting_get('xtopics', []);
+if (!is_array($xt)) $xt = [];
 
 $maps = ['notyet' => setting_get('notyet', []), 'learning' => setting_get('learning', [])];
 $extra = setting_get('extra', []);
@@ -38,6 +45,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_admin();
     $in = json_input();
     $url = (string)($in['url'] ?? ''); $ch = (string)($in['chapter'] ?? '');
+    if (array_key_exists('topic', $in)) {
+        $tp = (string)$in['topic'];
+        if (empty($validTopic[$url][$tp])) json_error('bad_topic');
+        $list = array_values(array_filter($xt[$url] ?? [], fn($x) => $x !== $tp && !empty($validTopic[$url][$x])));
+        if (!empty($in['xt'])) $list[] = $tp;
+        if ($list) $xt[$url] = $list; else unset($xt[$url]);
+        setting_set('xtopics', $xt);
+    } else {
     if (empty($valid[$url][$ch])) json_error('bad_chapter');
     if (array_key_exists('extra', $in)) {
         $list = array_values(array_filter($extra[$url] ?? [], fn($x) => $x !== $ch && !empty($valid[$url][$x])));
@@ -55,7 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         setting_set($k, $map);
     }
     }
+    }
 }
-$out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra];
+$out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra, 'xtopics' => (object)$xt];
 if (!empty($_GET['catalog']) && is_admin($u)) $out['catalog'] = $catalog;
 json_out($out);

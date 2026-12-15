@@ -320,27 +320,179 @@ return json_decode(<<<'JSON'
    },
    {
     "id": "girdle",
-    "title": "חגורת הכתף: השרירים שמניעים את השכמה"
+    "title": "חגורת הכתף: השרירים שמניעים את השכמה",
+    "topics": [
+     {
+      "id": "trap",
+      "name": "טרפז",
+      "en": "Trapezius"
+     },
+     {
+      "id": "rhom",
+      "name": "רומבואידים",
+      "en": "Rhomboids"
+     },
+     {
+      "id": "lev",
+      "name": "מרים השכמה",
+      "en": "Levator scapulae"
+     },
+     {
+      "id": "serr",
+      "name": "משונן קדמי",
+      "en": "Serratus anterior"
+     }
+    ]
    },
    {
     "id": "shoulder",
-    "title": "שרירי מפרק הכתף"
+    "title": "שרירי מפרק הכתף",
+    "topics": [
+     {
+      "id": "delt",
+      "name": "דלתא",
+      "en": "Deltoid"
+     },
+     {
+      "id": "teres",
+      "name": "העגול הגדול",
+      "en": "Teres major"
+     },
+     {
+      "id": "lat",
+      "name": "רחב גבי",
+      "en": "Latissimus dorsi"
+     },
+     {
+      "id": "pec",
+      "name": "חזה גדול",
+      "en": "Pectoralis major"
+     }
+    ]
    },
    {
     "id": "arm",
-    "title": "שרירי הזרוע והאמה"
+    "title": "שרירי הזרוע והאמה",
+    "topics": [
+     {
+      "id": "bic",
+      "name": "דו-ראשי זרועי",
+      "en": "Biceps brachii"
+     },
+     {
+      "id": "tri",
+      "name": "תלת-ראשי זרועי",
+      "en": "Triceps brachii"
+     },
+     {
+      "id": "wflex",
+      "name": "מכופפי שורש כף היד",
+      "en": "Wrist flexors"
+     },
+     {
+      "id": "wext",
+      "name": "פושטי שורש כף היד",
+      "en": "Wrist extensors"
+     }
+    ]
    },
    {
     "id": "trunk",
-    "title": "שרירי הגו: זוקפי הגב ושרירי הבטן"
+    "title": "שרירי הגו: זוקפי הגב ושרירי הבטן",
+    "topics": [
+     {
+      "id": "erect",
+      "name": "זוקפי הגב",
+      "en": "Spinal erectors"
+     },
+     {
+      "id": "rect",
+      "name": "ישר בטני",
+      "en": "Rectus abdominis"
+     },
+     {
+      "id": "eobl",
+      "name": "אלכסוני חיצוני",
+      "en": "External oblique"
+     },
+     {
+      "id": "iobl",
+      "name": "אלכסוני פנימי",
+      "en": "Internal oblique"
+     },
+     {
+      "id": "tabd",
+      "name": "רוחבי בטני",
+      "en": "Transversus abdominis"
+     }
+    ]
    },
    {
     "id": "hip",
-    "title": "שרירי האגן ומפרק הירך"
+    "title": "שרירי האגן ומפרק הירך",
+    "topics": [
+     {
+      "id": "psoas",
+      "name": "מותני-כסלי",
+      "en": "Iliopsoas"
+     },
+     {
+      "id": "gmax",
+      "name": "עכוז גדול",
+      "en": "Gluteus maximus"
+     },
+     {
+      "id": "gmed",
+      "name": "עכוז בינוני",
+      "en": "Gluteus medius"
+     },
+     {
+      "id": "tfl",
+      "name": "מותח הפאציה",
+      "en": "Tensor fasciae latae"
+     },
+     {
+      "id": "add",
+      "name": "מקרבי הירך",
+      "en": "Hip adductors"
+     }
+    ]
    },
    {
     "id": "leg",
-    "title": "שרירי הירך והשוק"
+    "title": "שרירי הירך והשוק",
+    "topics": [
+     {
+      "id": "ham",
+      "name": "המסטרינג",
+      "en": "Hamstrings"
+     },
+     {
+      "id": "quad",
+      "name": "ארבע-ראשי",
+      "en": "Quadriceps femoris"
+     },
+     {
+      "id": "sart",
+      "name": "חייט",
+      "en": "Sartorius"
+     },
+     {
+      "id": "gast",
+      "name": "סובך",
+      "en": "Gastrocnemius"
+     },
+     {
+      "id": "sol",
+      "name": "סוליה",
+      "en": "Soleus"
+     },
+     {
+      "id": "tib",
+      "name": "שוקי קדמי",
+      "en": "Tibialis anterior"
+     }
+    ]
    },
    {
     "id": "drill",

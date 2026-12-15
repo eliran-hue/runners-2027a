@@ -250,6 +250,13 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .mus-t h3{margin:0;font-size:21px}
 .mus-t .lat{font-size:.78em}
 .jt{font:600 12.5px var(--body);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+/* topics marked "enrichment, not for the exam" (admin page → "פרקים בכיתה") */
+.mus.xt{border:2px dashed #8B5CF6;background:color-mix(in srgb,#8B5CF6 5%,var(--paper))}
+.xt-tag{font:800 12.5px var(--body);color:#fff;background:#8B5CF6;border-radius:999px;padding:2px 10px;white-space:nowrap;align-self:center}
+.xt-note{display:flex;gap:10px;align-items:flex-start;border:1px solid color-mix(in srgb,#8B5CF6 55%,transparent);background:color-mix(in srgb,#8B5CF6 9%,var(--paper));border-radius:12px;padding:10px 14px;margin:14px 0 0;line-height:1.6}
+.xt-note .i{font-size:19px;line-height:1.4}
+.xt-note a{color:inherit;font-weight:700}
+.fc-xt{display:block;margin-top:8px}.fc-xt .xt-tag{font-size:12px}
 .mus-b{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px;align-items:start}
 .mus-x p{margin:0 0 8px}
 .mus-x ul{margin:2px 0 0;padding-inline-start:18px}.mus-x li{margin:2px 0}
@@ -307,7 +314,7 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .dr-wl{margin:10px 0;line-height:1.9}.dr-wl a{color:var(--accent);font-weight:600}
 .dr-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 @media (max-width:520px){.drill{padding:14px 12px}.dr-cb{grid-template-columns:80px 1fr}.dr-name{font-size:21px}}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215c" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215d" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידה 5</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>07/12/2026</bdi></div>
@@ -497,13 +504,23 @@ tib:{he:"שוקי קדמי",en:"Tibialis anterior",reg:"low",img:"tib",vid:"5PsL
 const REG={up:"פלג גוף עליון",trunk:"גו",low:"פלג גוף תחתון"};
 
 /* one muscle, as a card */
+/* ---------- topics marked "enrichment, not for the exam" ----------
+   Set in the admin page ("פרקים בכיתה"), served by api/notyet.php (xtopics), cached by nav.js in localStorage "runners.xt".
+   A marked muscle keeps its card (with a frame and a tag) but leaves the chapter quiz, the drill and the exam pages.
+   Chapter quiz questions carry the muscles they are about as a 5th element: ["q",[options],answer,"explanation",["bic"]]. */
+const XURL="/science/anatomy/unit5/";
+function xtLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.xt")||"{}");a=(m&&m[XURL])||[]}catch(e){}return new Set(a)}
+let XT=xtLoad();
+const isXT=id=>XT.has(id);
+const xtQ=q=>!!(q[4]&&q[4].some(isXT));
+const XTAG='<span class="xt-tag">✨ העשרה · לא למבחן</span>';
 function mus(id,opt){
   const m=M[id];opt=opt||{};
   const row=(k,v)=>v?`<div class="oi-r"><span class="oi-k ${k[1]}">${k[0]}</span><div>${v}</div></div>`:"";
   const list=a=>a&&a.length?(a.length===1?a[0]:`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`):"";
   const parts=m.parts?`<div class="parts">${m.parts.map(p=>`<div class="part"><div class="pn">${p[0]}</div>${row(["מוצא","ko"],p[1])}${row(["אחיזה","ki"],p[2])}${row(["פעולה","ka"],p[3])}</div>`).join("")}</div>`:"";
-  return `<article class="mus" id="m-${id}">
-  <div class="mus-t"><h3>${m.he} ${L(m.en)}</h3>${m.j?`<span class="jt">${m.j}</span>`:""}</div>
+  return `<article class="mus${isXT(id)?" xt":""}" id="m-${id}">
+  <div class="mus-t"><h3>${m.he} ${L(m.en)}</h3>${m.j?`<span class="jt">${m.j}</span>`:""}${isXT(id)?XTAG:""}</div>
   <div class="mus-b"><div class="mus-x">
     <p>${m.gen}</p>
     ${m.parts?"":row(["מוצא","ko"],m.o)+row(["אחיזה","ki"],m.i)}
@@ -593,12 +610,12 @@ ${mus("serr")}
 ${trick("<b>רומבו</b>איד = <b>מעוין</b> (rhombus): שני מעוינים בין עמוד השדרה לשכמה, שמקרבים אותה פנימה. <b>Levator</b> = <b>מעלית</b> (lever, להרים): מרים את השכמה. <b>Serratus</b> = <b>מסור</b>: השיניים שלו על הצלעות נראות כמו להב של מסור.")}
 `,
 quiz:[
-["כמה מקטעים יש לשריר הטרפז?",["שניים","שלושה","ארבעה","מקטע אחד"],1,"עליון, אמצעי ותחתון."],
-["איזה מקטע של הטרפז מבצע גם פשיטה של הצוואר?",["העליון","האמצעי","התחתון","אף אחד"],0,"הטרפז העליון יוצא מחוליות C1–C7."],
-["מה הפעולה של הרומבואידים?",["הרחקת השכמה (protraction)","קירוב, הרמה וסיבוב פנימי של השכמה","כפיפת הכתף","פשיטת המרפק"],1,"הם יוצאים מ-C7–T5 ונאחזים בגבול הפנימי של השכמה."],
-["איזה שריר מרחיק את השכמה מעמוד השדרה ומצמיד אותה לצלעות?",["Rhomboids","Levator scapulae","Serratus anterior","Middle trapezius"],2,"הוא יוצא מצלעות 1–9."],
-["איזה מקטע של הטרפז מוריד את השכמה (depression)?",["העליון","האמצעי","התחתון","כל המקטעים"],2,"הטרפז התחתון יוצא מ-T5–T12."],
-["מרים השכמה (Levator scapulae) נאחז ב:",["Acromion","הגבול הפנימי העליון של השכמה","עצם הבריח","עצם הזרוע"],1,"ומבצע הרמה וסיבוב פנימי של השכמה."]
+["כמה מקטעים יש לשריר הטרפז?",["שניים","שלושה","ארבעה","מקטע אחד"],1,"עליון, אמצעי ותחתון.",["trap"]],
+["איזה מקטע של הטרפז מבצע גם פשיטה של הצוואר?",["העליון","האמצעי","התחתון","אף אחד"],0,"הטרפז העליון יוצא מחוליות C1–C7.",["trap"]],
+["מה הפעולה של הרומבואידים?",["הרחקת השכמה (protraction)","קירוב, הרמה וסיבוב פנימי של השכמה","כפיפת הכתף","פשיטת המרפק"],1,"הם יוצאים מ-C7–T5 ונאחזים בגבול הפנימי של השכמה.",["rhom"]],
+["איזה שריר מרחיק את השכמה מעמוד השדרה ומצמיד אותה לצלעות?",["Rhomboids","Levator scapulae","Serratus anterior","Middle trapezius"],2,"הוא יוצא מצלעות 1–9.",["serr"]],
+["איזה מקטע של הטרפז מוריד את השכמה (depression)?",["העליון","האמצעי","התחתון","כל המקטעים"],2,"הטרפז התחתון יוצא מ-T5–T12.",["trap"]],
+["מרים השכמה (Levator scapulae) נאחז ב:",["Acromion","הגבול הפנימי העליון של השכמה","עצם הבריח","עצם הזרוע"],1,"ומבצע הרמה וסיבוב פנימי של השכמה.",["lev"]]
 ]},
 
 {id:"shoulder",short:"5.3 הכתף",title:"שרירי מפרק הכתף",sub:"דלתא, שרירי ה-Rotator cuff, העגול הגדול, הרחב-גבי וחזה גדול",
@@ -619,12 +636,12 @@ ${mus("pec")}
 ${trick("החזה הגדול הוא שריר ה<b>חיבוק</b>: מביא את הזרועות קדימה ופנימה (קירוב אופקי) ומסובב אותן פנימה. שלושת הראשים נקראים לפי <b>מאיפה הם יוצאים</b>: Clavicle (עצם הבריח), Sternum (עצם החזה), Abdomen (הבטן).")}
 `,
 quiz:[
-["איזה חלק של הדלתא מבצע הרחקה (abduction)?",["הקדמי","האמצעי","האחורי","אף אחד"],1,"הדלתא האמצעית יוצאת מהאקרומיון."],
-["מה הפעולות של הדלתא האחורית?",["כפיפה וסיבוב פנימי","פשיטה, סיבוב חיצוני והרחקה אופקית","הרחקה בלבד","הרמת השכמה"],1,"והיא מסייעת בקירוב."],
-["לאן נאחז ה-Latissimus dorsi?",["לאקרומיון","לחריץ לגיד הדו-ראשי (bicipital groove) בעצם הזרוע","לעצם הבריח","לאולנה"],1,"הסיבים חוצים את בית השחי ומסתובבים על צירם."],
-["מה עושה ה-Latissimus dorsi בפעולה הפוכה, כשהידיים מקובעות?",["הטיית אגן לפנים","הטיית אגן לאחור","פשיטת הצוואר","כפיפת הברך"],0,"כך לפי המצגת."],
-["איזה שריר פועל יחד עם ה-Latissimus dorsi באותן התנועות בכתף?",["Teres major","Deltoid קדמי","Biceps brachii","Serratus anterior"],0,"סיבוב פנימי, פשיטה וקירוב."],
-["מה התנועות המשותפות לכל שלושת הראשים של החזה הגדול?",["כפיפה, פשיטה והרחקה","קירוב אופקי, סיבוב פנימי וקירוב","הרמת השכמה","סיבוב חיצוני והרחקה"],1,"הראש העליון מסייע גם בכפיפה, והתחתון בפשיטה מכפיפה מלאה."]
+["איזה חלק של הדלתא מבצע הרחקה (abduction)?",["הקדמי","האמצעי","האחורי","אף אחד"],1,"הדלתא האמצעית יוצאת מהאקרומיון.",["delt"]],
+["מה הפעולות של הדלתא האחורית?",["כפיפה וסיבוב פנימי","פשיטה, סיבוב חיצוני והרחקה אופקית","הרחקה בלבד","הרמת השכמה"],1,"והיא מסייעת בקירוב.",["delt"]],
+["לאן נאחז ה-Latissimus dorsi?",["לאקרומיון","לחריץ לגיד הדו-ראשי (bicipital groove) בעצם הזרוע","לעצם הבריח","לאולנה"],1,"הסיבים חוצים את בית השחי ומסתובבים על צירם.",["lat"]],
+["מה עושה ה-Latissimus dorsi בפעולה הפוכה, כשהידיים מקובעות?",["הטיית אגן לפנים","הטיית אגן לאחור","פשיטת הצוואר","כפיפת הברך"],0,"כך לפי המצגת.",["lat"]],
+["איזה שריר פועל יחד עם ה-Latissimus dorsi באותן התנועות בכתף?",["Teres major","Deltoid קדמי","Biceps brachii","Serratus anterior"],0,"סיבוב פנימי, פשיטה וקירוב.",["teres", "lat"]],
+["מה התנועות המשותפות לכל שלושת הראשים של החזה הגדול?",["כפיפה, פשיטה והרחקה","קירוב אופקי, סיבוב פנימי וקירוב","הרמת השכמה","סיבוב חיצוני והרחקה"],1,"הראש העליון מסייע גם בכפיפה, והתחתון בפשיטה מכפיפה מלאה.",["pec"]]
 ]},
 
 {id:"arm",short:"5.4 הזרוע והאמה",title:"שרירי הזרוע והאמה",sub:"דו-ראשי, תלת-ראשי, ומכופפי ופושטי שורש כף היד",
@@ -639,12 +656,12 @@ ${trick("<b>מכופפים בצד הפנימי, פושטים בצד החיצונ
 ${more("הרחבה: פגיעה אופיינית (לא מהמצגת)",`<p style="margin-top:10px">שתי הקבוצות יוצאות בגיד משותף מעצם הזרוע, ממש מעל המרפק. עומס חוזר על הגיד המשותף של הפושטים (בצד החיצוני) נקרא \"מרפק טניסאים\", ועל הגיד של המכופפים (בצד הפנימי) \"מרפק גולפאים\".</p>`)}
 `,
 quiz:[
-["מהיכן יוצא הראש הקצר של הדו-ראשי?",["החלק העליון של הגלנואיד","מקור העורב (coracoid process)","עצם הזרוע","האקרומיון"],1,"הראש הארוך יוצא מהחלק העליון של הגלנואיד."],
-["מה הפעולות של הדו-ראשי זרועי?",["פשיטת המרפק","כפיפת המרפק וסופינציה של האמה","פרונציה בלבד","הרחקת הכתף"],1,"והוא מסייע בכפיפת הכתף."],
-["איזה ראש של התלת-ראשי יוצא מעצם השכמה?",["הראש הארוך","הראש החיצוני","הראש הפנימי","כל הראשים"],0,"השניים האחרים יוצאים מעצם הזרוע."],
-["איפה נאחז התלת-ראשי?",["ברדיוס","בזיז המרפק (olecranon) באולנה","בעצם הזרוע","בשורש כף היד"],1,"שלושת הראשים מתאחדים לגיד אחד."],
-["פושטי שורש כף היד יוצאים מ:",["הצד הפנימי התחתון של עצם הזרוע","הצד החיצוני התחתון של עצם הזרוע","הרדיוס","השכמה"],1,"המכופפים יוצאים מהצד הפנימי."],
-["מה מהבאים מבצעים מכופפי שורש כף היד?",["כפיפה גבית","פשיטת האצבעות","כפיפה כפית (palmar flexion) וכפיפת האצבעות","יישור המרפק"],2,"והם מסייעים בכפיפת המרפק."]
+["מהיכן יוצא הראש הקצר של הדו-ראשי?",["החלק העליון של הגלנואיד","מקור העורב (coracoid process)","עצם הזרוע","האקרומיון"],1,"הראש הארוך יוצא מהחלק העליון של הגלנואיד.",["bic"]],
+["מה הפעולות של הדו-ראשי זרועי?",["פשיטת המרפק","כפיפת המרפק וסופינציה של האמה","פרונציה בלבד","הרחקת הכתף"],1,"והוא מסייע בכפיפת הכתף.",["bic"]],
+["איזה ראש של התלת-ראשי יוצא מעצם השכמה?",["הראש הארוך","הראש החיצוני","הראש הפנימי","כל הראשים"],0,"השניים האחרים יוצאים מעצם הזרוע.",["tri"]],
+["איפה נאחז התלת-ראשי?",["ברדיוס","בזיז המרפק (olecranon) באולנה","בעצם הזרוע","בשורש כף היד"],1,"שלושת הראשים מתאחדים לגיד אחד.",["tri"]],
+["פושטי שורש כף היד יוצאים מ:",["הצד הפנימי התחתון של עצם הזרוע","הצד החיצוני התחתון של עצם הזרוע","הרדיוס","השכמה"],1,"המכופפים יוצאים מהצד הפנימי.",["wext"]],
+["מה מהבאים מבצעים מכופפי שורש כף היד?",["כפיפה גבית","פשיטת האצבעות","כפיפה כפית (palmar flexion) וכפיפת האצבעות","יישור המרפק"],2,"והם מסייעים בכפיפת המרפק.",["wflex"]]
 ]},
 
 {id:"trunk",short:"5.5 הגו",title:"שרירי הגו: זוקפי הגב ושרירי הבטן",sub:"זוקפי הגב, ארבע שכבות של שרירי הבטן, ומרובע מותני",
@@ -669,12 +686,12 @@ ${fig("ql","מרובע מותני: בין הצלע התחתונה, החוליו�
 ${more("הרחבה (לא מהמצגת)",`<p style="margin-top:10px">שריר עמוק בגב התחתון, שיוצא מרכס עצם הכסל ונאחז בצלע ה-12 ובחוליות המותניות. כשצד אחד עובד הוא מבצע <b>כפיפה צידית</b> של הגו, או מרים את האגן באותו צד. כששני הצדדים עובדים, הוא מייצב את עמוד השדרה המותני.</p>`)}</div>
 `,
 quiz:[
-["למה זוקפי הגב נקראים כך?",["כי הם הכי חזקים בגוף","כי הם פועלים כל הזמן נגד כוח המשיכה","כי הם מכופפים את הגו","כי הם נאחזים בעצם הזנב"],1,"הם שומרים על הגו זקוף."],
-["מה עושה האלכסוני החיצוני השמאלי כשהוא עובד לבד?",["מסובב את הגו שמאלה","מסובב את הגו ימינה","מבצע פשיטה של הגו","מגביר רק את הלחץ התוך-בטני"],1,"החיצוני מסובב לצד הנגדי."],
-["איזה שריר בטן הוא העמוק ביותר?",["ישר בטני","אלכסוני חיצוני","אלכסוני פנימי","רוחבי בטני"],3,"הסיבים שלו אופקיים, והוא מייצב את עמוד השדרה המותני."],
-["מאיפה נוצרות \"הקוביות\" של הישר הבטני?",["משלושה גידים רוחביים שחוצים אותו","מהקו הלבן בלבד","מהצלעות","מהאלכסוני החיצוני"],0,"כך לפי המצגת."],
+["למה זוקפי הגב נקראים כך?",["כי הם הכי חזקים בגוף","כי הם פועלים כל הזמן נגד כוח המשיכה","כי הם מכופפים את הגו","כי הם נאחזים בעצם הזנב"],1,"הם שומרים על הגו זקוף.",["erect"]],
+["מה עושה האלכסוני החיצוני השמאלי כשהוא עובד לבד?",["מסובב את הגו שמאלה","מסובב את הגו ימינה","מבצע פשיטה של הגו","מגביר רק את הלחץ התוך-בטני"],1,"החיצוני מסובב לצד הנגדי.",["eobl"]],
+["איזה שריר בטן הוא העמוק ביותר?",["ישר בטני","אלכסוני חיצוני","אלכסוני פנימי","רוחבי בטני"],3,"הסיבים שלו אופקיים, והוא מייצב את עמוד השדרה המותני.",["tabd"]],
+["מאיפה נוצרות \"הקוביות\" של הישר הבטני?",["משלושה גידים רוחביים שחוצים אותו","מהקו הלבן בלבד","מהצלעות","מהאלכסוני החיצוני"],0,"כך לפי המצגת.",["rect"]],
 ["מה מהבאים אינו תפקיד של שרירי הבטן?",["הגנה על איברים פנימיים","עזרה בנשימה","הגברת הלחץ התוך-בטני","פשיטת הגו"],3,"פשיטת הגו היא תפקיד של זוקפי הגב."],
-["מה עושה הישר הבטני כשבית החזה מקובע?",["הטיית אגן לפנים","הטיית אגן לאחור","פשיטת הירך","סיבוב חיצוני של הירך"],1,"Posterior pelvic tilt."]
+["מה עושה הישר הבטני כשבית החזה מקובע?",["הטיית אגן לפנים","הטיית אגן לאחור","פשיטת הירך","סיבוב חיצוני של הירך"],1,"Posterior pelvic tilt.",["rect"]]
 ]},
 
 {id:"hip",short:"5.6 האגן והירך",title:"שרירי האגן ומפרק הירך",sub:"מותני-כסלי, רצפת האגן, עכוז גדול ובינוני, TFL ומקרבי הירך",
@@ -695,12 +712,12 @@ ${more("הרחבה: השמות של חמשת המקרבים (לא מהמצגת)"
 ${trick("<b>Ad</b>duction = <b>Ad</b>d, להוסיף: הרגל \"מצטרפת\" לקו האמצע. המקרבים נמצאים ב<b>צד הפנימי</b> של הירך, כמו שהמרחיקים (עכוז בינוני, TFL) נמצאים בצד החיצוני.")}
 `,
 quiz:[
-["איפה נאחז ה-Iliopsoas?",["בתל הגדול (greater trochanter)","בתל הקטן (lesser trochanter)","בפיקה","בשוקה"],1,"בצד הפנימי של עצם הירך."],
-["מה הפעולה העיקרית של העכוז הבינוני בעמידה על רגל אחת?",["פשיטת הירך","מניעת צניחת האגן לצד הנגדי","כפיפת הברך","סיבוב חיצוני"],1,"חולשה שלו גורמת להטיית הגוף לצד השריר החלש."],
-["אילו תנועות מבצע העכוז הגדול?",["כפיפה וסיבוב פנימי של הירך","פשיטה וסיבוב חיצוני של הירך","הרחקה בלבד","קירוב"],1,"וכשהרגליים מקובעות: הטיית אגן לאחור."],
-["מה מיוחד ב-Tensor fasciae latae?",["הוא נאחז ב-iliotibial band, ודרכה בעצם השוקה","הוא השריר הארוך בגוף","הוא יוצא מעצם השת","הוא מקרב את הירך"],0,"הוא יוצא מה-ASIS."],
-["מאיזו עצם יוצאים רוב מקרבי הירך?",["עצם הכסל","עצם החיק (pubis)","עצם העצה","עצם הירך"],1,"שריר אחד יוצא גם מעצם השת."],
-["מה עושה שריר המותן (Psoas) כשהרגליים מקובעות?",["מקטין את הלורדוזה המותנית","מושך את החוליות לפנים ומגדיל את הלורדוזה המותנית","מבצע פשיטה של הגו","מרחיק את הירך"],1,"כך לפי המצגת."]
+["איפה נאחז ה-Iliopsoas?",["בתל הגדול (greater trochanter)","בתל הקטן (lesser trochanter)","בפיקה","בשוקה"],1,"בצד הפנימי של עצם הירך.",["psoas"]],
+["מה הפעולה העיקרית של העכוז הבינוני בעמידה על רגל אחת?",["פשיטת הירך","מניעת צניחת האגן לצד הנגדי","כפיפת הברך","סיבוב חיצוני"],1,"חולשה שלו גורמת להטיית הגוף לצד השריר החלש.",["gmed"]],
+["אילו תנועות מבצע העכוז הגדול?",["כפיפה וסיבוב פנימי של הירך","פשיטה וסיבוב חיצוני של הירך","הרחקה בלבד","קירוב"],1,"וכשהרגליים מקובעות: הטיית אגן לאחור.",["gmax"]],
+["מה מיוחד ב-Tensor fasciae latae?",["הוא נאחז ב-iliotibial band, ודרכה בעצם השוקה","הוא השריר הארוך בגוף","הוא יוצא מעצם השת","הוא מקרב את הירך"],0,"הוא יוצא מה-ASIS.",["tfl"]],
+["מאיזו עצם יוצאים רוב מקרבי הירך?",["עצם הכסל","עצם החיק (pubis)","עצם העצה","עצם הירך"],1,"שריר אחד יוצא גם מעצם השת.",["add"]],
+["מה עושה שריר המותן (Psoas) כשהרגליים מקובעות?",["מקטין את הלורדוזה המותנית","מושך את החוליות לפנים ומגדיל את הלורדוזה המותנית","מבצע פשיטה של הגו","מרחיק את הירך"],1,"כך לפי המצגת.",["psoas"]]
 ]},
 
 {id:"leg",short:"5.7 הירך והשוק",title:"שרירי הירך והשוק",sub:"המסטרינג, ארבע-ראשי, חייט, סובך, סוליה ושוקי קדמי",
@@ -719,12 +736,12 @@ ${mus("tib")}
 ${run("בכל צעד השוקי הקדמי מרים את קצות האצבעות (כפיפה גבית) בזמן שהרגל באוויר, ואחר כך מוריד את כף הרגל בעדינות לקרקע. הסובך והסוליה דוחפים את הגוף קדימה דרך גיד אכילס. ה-iliotibial band (שאליה נאחזים העכוז הגדול ו-TFL) היא מקור מוכר לכאב בצד החיצוני של הברך אצל רצים.")}
 `,
 quiz:[
-["מה הפעולות המשותפות לכל שרירי ההמסטרינג?",["פשיטת הברך וכפיפת הירך","פשיטת הירך וכפיפת הברך","הרחקת הירך","כפיפה גבית"],1,"והם מסייעים בהטיית אגן לאחור."],
-["איזה ראש של הארבע-ראשי מבצע גם כפיפה של הירך?",["Vastus lateralis","Vastus medialis","Rectus femoris","Vastus intermedius"],2,"רק הראש הישר עובר את מפרק הירך."],
-["מהו השריר הארוך ביותר בגוף?",["Rectus femoris","Sartorius","Gastrocnemius","Latissimus dorsi"],1,"מה-ASIS עד מתחת ל-medial condyle של השוקה."],
-["מה ההבדל בין הסובך לסוליה?",["הסוליה מכופפת גם את הברך","הסובך עובר את הברך ואת הקרסול, הסוליה רק את הקרסול","הסובך מבצע כפיפה גבית","אין הבדל"],1,"הסובך יוצא מעצם הירך, והסוליה מהשוקה והשוקית."],
-["מה הפעולות של השוקי הקדמי (Tibialis anterior)?",["כפיפה כפית ואוורסיה","כפיפה גבית ואינוורסיה","פשיטת הברך","כפיפת הברך"],1,"כך לפי המצגת."],
-["לאן נאחז גיד אכילס?",["לעצם העקב (calcaneus)","לשוקית","לפיקה","לבוהן"],0,"גם הסובך וגם הסוליה נאחזים דרכו."]
+["מה הפעולות המשותפות לכל שרירי ההמסטרינג?",["פשיטת הברך וכפיפת הירך","פשיטת הירך וכפיפת הברך","הרחקת הירך","כפיפה גבית"],1,"והם מסייעים בהטיית אגן לאחור.",["ham"]],
+["איזה ראש של הארבע-ראשי מבצע גם כפיפה של הירך?",["Vastus lateralis","Vastus medialis","Rectus femoris","Vastus intermedius"],2,"רק הראש הישר עובר את מפרק הירך.",["quad"]],
+["מהו השריר הארוך ביותר בגוף?",["Rectus femoris","Sartorius","Gastrocnemius","Latissimus dorsi"],1,"מה-ASIS עד מתחת ל-medial condyle של השוקה.",["sart"]],
+["מה ההבדל בין הסובך לסוליה?",["הסוליה מכופפת גם את הברך","הסובך עובר את הברך ואת הקרסול, הסוליה רק את הקרסול","הסובך מבצע כפיפה גבית","אין הבדל"],1,"הסובך יוצא מעצם הירך, והסוליה מהשוקה והשוקית.",["gast", "sol"]],
+["מה הפעולות של השוקי הקדמי (Tibialis anterior)?",["כפיפה כפית ואוורסיה","כפיפה גבית ואינוורסיה","פשיטת הברך","כפיפת הברך"],1,"כך לפי המצגת.",["tib"]],
+["לאן נאחז גיד אכילס?",["לעצם העקב (calcaneus)","לשוקית","לפיקה","לבוהן"],0,"גם הסובך וגם הסוליה נאחזים דרכו.",["gast", "sol"]]
 ]},
 
 {id:"drill",short:"5.8 תרגיל זיהוי",title:"תרגיל זיהוי, כרטיסיות ושאלות חזרה",sub:"מזהים שרירים לפי תמונה, לפי פעולה ולפי מוצא ואחיזה",
@@ -740,12 +757,12 @@ html:()=>`
 ${warn("בשאלת החזרה הרביעית במצגת (\"איזה שריר מבצע כפיפה קדמית בכתף?\") מסומנת התשובה <b>Posterior Deltoid</b>. זה סותר את השקופית של הדלתא באותה מצגת, שלפיה <b>הדלתא הקדמית</b> מבצעת כפיפה (flexion), והאחורית מבצעת פשיטה. בבוחן למטה התשובה הנכונה היא Anterior Deltoid. כדאי לברר עם המרצה.")}
 `,
 quiz:[
-["שאלת חזרה מהמצגת: מיהו השריר שבתמונה?<div class=\"qimg\"><img src=\""+IMG.lat+"\" alt=\"שריר מסומן באדום\"></div>",["Gluteus maximus","Latissimus dorsi","Deltoid","Trapezius"],1,"הרחב-גבי, הגדול בשרירי הגב."],
-["שאלת חזרה מהמצגת: איזו תנועה יכול לבצע השריר מהשאלה הקודמת (Latissimus dorsi)?",["כפיפה בכתף","הרחקה בכתף","פשיטה בכתף","כפיפת עמוד השדרה"],2,"וגם קירוב וסיבוב פנימי."],
-["שאלת חזרה מהמצגת: איזה מהשרירים הבאים אינו מבצע כפיפה בירך?",["Iliopsoas","Quadriceps femoris","Tensor fasciae latae","Rectus abdominis"],3,"הישר הבטני מכופף את עמוד השדרה, לא את הירך."],
-["שאלת חזרה מהמצגת: איזה מהשרירים הבאים מבצע כפיפה קדמית בכתף?",["Anterior deltoid","Middle deltoid","Posterior deltoid","שלושת שרירי הכתף יחד"],0,"לפי השקופית של הדלתא. במצגת מסומנת כאן Posterior deltoid (ראו \"שימו לב\" למעלה)."],
-["איזה שריר עובר גם את מפרק הברך וגם את הקרסול?",["Soleus","Gastrocnemius","Tibialis anterior","Gluteus medius"],1,"הסובך יוצא מעצם הירך."],
-["איזה שריר מרחיק את השכמה (protraction)?",["Rhomboids","Serratus anterior","Middle trapezius","Levator scapulae"],1,"וגם מצמיד אותה לצלעות."]
+["שאלת חזרה מהמצגת: מיהו השריר שבתמונה?<div class=\"qimg\"><img src=\""+IMG.lat+"\" alt=\"שריר מסומן באדום\"></div>",["Gluteus maximus","Latissimus dorsi","Deltoid","Trapezius"],1,"הרחב-גבי, הגדול בשרירי הגב.",["lat"]],
+["שאלת חזרה מהמצגת: איזו תנועה יכול לבצע השריר מהשאלה הקודמת (Latissimus dorsi)?",["כפיפה בכתף","הרחקה בכתף","פשיטה בכתף","כפיפת עמוד השדרה"],2,"וגם קירוב וסיבוב פנימי.",["lat"]],
+["שאלת חזרה מהמצגת: איזה מהשרירים הבאים אינו מבצע כפיפה בירך?",["Iliopsoas","Quadriceps femoris","Tensor fasciae latae","Rectus abdominis"],3,"הישר הבטני מכופף את עמוד השדרה, לא את הירך.",["psoas", "quad", "tfl", "rect"]],
+["שאלת חזרה מהמצגת: איזה מהשרירים הבאים מבצע כפיפה קדמית בכתף?",["Anterior deltoid","Middle deltoid","Posterior deltoid","שלושת שרירי הכתף יחד"],0,"לפי השקופית של הדלתא. במצגת מסומנת כאן Posterior deltoid (ראו \"שימו לב\" למעלה).",["delt"]],
+["איזה שריר עובר גם את מפרק הברך וגם את הקרסול?",["Soleus","Gastrocnemius","Tibialis anterior","Gluteus medius"],1,"הסובך יוצא מעצם הירך.",["gast"]],
+["איזה שריר מרחיק את השכמה (protraction)?",["Rhomboids","Serratus anterior","Middle trapezius","Levator scapulae"],1,"וגם מצמיד אותה לצלעות.",["serr"]]
 ]}
 ];
 
@@ -754,7 +771,7 @@ const cards=[
 ["מושגי ייחוס","קדמי/אחורי, עליון/תחתון, מדיאלי (למרכז)/לטרלי (לצד), פנימי/חיצוני (ממרכז איבר), מקורב/מרוחק (משורש הגפה)."],
 ["תנועות השכמה","הרמה/הורדה, קירוב (retraction)/הרחקה (protraction), סיבוב כלפי מעלה/מטה."],
 ["Rotator cuff","SITS: Supraspinatus, Infraspinatus, Teres minor, Subscapularis."],
-...Object.values(M).map(m=>[`${m.en} · ${m.he}`,`<b>מוצא:</b> ${m.so}<br><b>אחיזה:</b> ${m.si}<br><b>פעולה:</b> ${m.sa}`])
+...Object.keys(M).map(id=>{const m=M[id];return [`${m.en} · ${m.he}`,`<b>מוצא:</b> ${m.so}<br><b>אחיזה:</b> ${m.si}<br><b>פעולה:</b> ${m.sa}`,id]})
 ];
 
 /* ---------- identification drill ---------- */
@@ -762,21 +779,21 @@ const DR={mode:"mix",reg:"all",q:[],i:0,ok:0,wrong:[],answered:false,cur:null};
 const DMODES=[["mix","מעורב"],["img","זיהוי בתמונה"],["act","פעולה"],["oi","מוצא ואחיזה"]];
 const DREGS=[["all","כל הגוף"],["up","פלג גוף עליון"],["trunk","גו"],["low","פלג גוף תחתון"]];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function drPool(){return Object.keys(M).filter(id=>DR.reg==="all"||M[id].reg===DR.reg)}
+function drPool(){return Object.keys(M).filter(id=>!isXT(id)&&(DR.reg==="all"||M[id].reg===DR.reg))}
 function drType(id){
   const can=t=>t!=="img"||(M[id].img&&M[id].dimg!==false);
   if(DR.mode!=="mix")return can(DR.mode)?DR.mode:"oi";
   return shuf(["img","act","oi"].filter(can))[0];
 }
 function drStart(only){
-  let ids=only&&only.length?only:drPool();
+  let ids=only&&only.length?only.filter(id=>!isXT(id)):drPool();
   if(DR.mode==="img"&&!only)ids=ids.filter(id=>M[id].img&&M[id].dimg!==false);
   DR.q=shuf(ids).map(id=>({id,t:drType(id)}));DR.i=0;DR.ok=0;DR.wrong=[];DR.answered=false;drDraw();
 }
 function drOpts(q){
   const m=M[q.id];
   /* distractors: prefer the same body region, so it isn't too easy */
-  const others=shuf(Object.keys(M).filter(x=>x!==q.id));
+  const others=shuf(Object.keys(M).filter(x=>x!==q.id&&!isXT(x)));
   const same=others.filter(x=>M[x].reg===m.reg),rest=others.filter(x=>M[x].reg!==m.reg);
   const pick=[];const key=x=>q.t==="act"?M[x].sa:x;
   for(const x of same.concat(rest)){if(pick.length===3)break;if(key(x)!==key(q.id)&&!pick.some(p=>key(p)===key(x)))pick.push(x)}
@@ -842,18 +859,24 @@ function renderRail(){
   const a=r.querySelector('[aria-selected="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function go(id){cur=id;store.set("sci.anat5.cur",cur);render();window.scrollTo({top:0})}
+/* the chapter quiz without questions on topics marked "enrichment, not for the exam" */
+const qz=c=>c.quiz.filter(q=>!xtQ(q));
 function quizHTML(c){
+  const list=qz(c),cut=c.quiz.length-list.length;
+  if(!list.length)return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2><p>כל השאלות בפרק הזה עוסקות בנושאים שמסומנים <b>העשרה · לא למבחן</b>, ולכן אין בו בוחן.</p></section>`;
   return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2>
-  ${c.quiz.map((q,qi)=>{const ord=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return `<div class="qitem" data-q="${qi}"><div class="qt">${qi+1}. ${q[0]}</div><div class="opts">${ord.map(oi=>`<button class="opt" data-o="${oi}">${q[1][oi]}</button>`).join("")}</div><div class="expl" hidden></div></div>`}).join("")}
-  <div class="score"><span id="scoreTxt">ענית על 0 מתוך ${c.quiz.length}</span><button class="btn" id="redo">התחל מחדש</button></div></section>`;
+  ${cut?`<p style="color:var(--muted);margin-top:-4px">${cut===1?"שאלה אחת על נושא העשרה הוסרה":cut+" שאלות על נושאי העשרה הוסרו"} מהבוחן.</p>`:""}
+  ${list.map((q,qi)=>{const ord=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return `<div class="qitem" data-q="${qi}"><div class="qt">${qi+1}. ${q[0]}</div><div class="opts">${ord.map(oi=>`<button class="opt" data-o="${oi}">${q[1][oi]}</button>`).join("")}</div><div class="expl" hidden></div></div>`}).join("")}
+  <div class="score"><span id="scoreTxt">ענית על 0 מתוך ${list.length}</span><button class="btn" id="redo">התחל מחדש</button></div></section>`;
 }
 function wireQuiz(c){
+  const list=qz(c);if(!list.length)return;
   let answered=0,right=0;
   const upd=()=>{const t=document.getElementById("scoreTxt");
-    t.textContent=answered<c.quiz.length?`ענית על ${answered} מתוך ${c.quiz.length}`:`סיימת: ${right} מתוך ${c.quiz.length} נכונות. ${right===c.quiz.length?"מצוין, הפרק בכיס!":right>=c.quiz.length*0.7?"כמעט! חזור על ההסברים של מה שפספסת.":"כדאי לקרוא שוב את הפרק ולנסות שוב."}`;
-    if(answered===c.quiz.length&&right>=Math.ceil(c.quiz.length*0.7)){done[c.id]=true;store.set("sci.anat5.done",done);renderRail()}};
+    t.textContent=answered<list.length?`ענית על ${answered} מתוך ${list.length}`:`סיימת: ${right} מתוך ${list.length} נכונות. ${right===list.length?"מצוין, הפרק בכיס!":right>=list.length*0.7?"כמעט! חזור על ההסברים של מה שפספסת.":"כדאי לקרוא שוב את הפרק ולנסות שוב."}`;
+    if(answered===list.length&&right>=Math.ceil(list.length*0.7)){done[c.id]=true;store.set("sci.anat5.done",done);renderRail()}};
   document.querySelectorAll(".qitem").forEach(el=>{
-    const q=c.quiz[+el.dataset.q];
+    const q=list[+el.dataset.q];
     el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
       const oi=+b.dataset.o;el.querySelectorAll(".opt").forEach(x=>x.disabled=true);
       el.querySelector(`[data-o="${q[2]}"]`).classList.add("right");
@@ -868,7 +891,8 @@ let fcOrder=cards.map((_,i)=>i),fcI=0,fcFlip=false;
 function fcRender(){
   const card=document.getElementById("fcCard");if(!card)return;
   const c=cards[fcOrder[fcI]];
-  card.innerHTML=bidi(fcFlip?`<div class="a"><div><b>${c[0]}</b></div><div style="margin-top:6px">${c[1]}</div></div>`:`<div class="q">${c[0]}</div><div class="hint">מה זה? נסה להסביר לעצמך, ואז לחץ להפוך</div>`);
+  const xt=c[2]&&isXT(c[2])?`<span class="fc-xt">${XTAG}</span>`:"";
+  card.innerHTML=bidi(fcFlip?`<div class="a"><div><b>${c[0]}</b></div><div style="margin-top:6px">${c[1]}</div>${xt}</div>`:`<div class="q">${c[0]}${xt}</div><div class="hint">מה זה? נסה להסביר לעצמך, ואז לחץ להפוך</div>`);
   document.getElementById("fcCount").textContent=`${fcI+1} / ${cards.length}`;
 }
 function wireCards(){
@@ -898,14 +922,19 @@ function fixBidi(root){
 function render(){
   renderRail();
   const c=chapters.find(x=>x.id===cur),idx=chapters.indexOf(c),next=chapters[idx+1];
-  document.getElementById("main").innerHTML=bidi(`<div class="chap-head"><div class="eyebrow">פרק ${idx+1} מתוך ${chapters.length}</div><h2>${c.title}</h2><p class="lead" style="margin:0">${c.sub}</p></div>
+  const xm=[...new Set([...c.html.toString().matchAll(/mus\("([a-z0-9]+)"/g)].map(x=>x[1]))].filter(isXT);
+  const xnote=xm.length?`<div class="xt-note"><span class="i" aria-hidden="true">✨</span><div><b>${xm.length===1?"נושא אחד בפרק הזה הוא העשרה":xm.length+" נושאים בפרק הזה הם העשרה"} ולא יופיע${xm.length===1?"":"ו"} במבחן:</b> ${xm.map(id=>`<a href="#m-${id}" data-xt="${id}">${M[id].he}</a>`).join(", ")}. הם מסומנים במסגרת סגולה, ולא נשאלים בבוחן ובתרגולים.</div></div>`:"";
+  document.getElementById("main").innerHTML=bidi(`<div class="chap-head"><div class="eyebrow">פרק ${idx+1} מתוך ${chapters.length}</div><h2>${c.title}</h2><p class="lead" style="margin:0">${c.sub}</p>${xnote}</div>
   <div class="stack">${c.html()}</div>${quizHTML(c)}
   ${next?`<div style="margin-top:18px"><button class="btn primary" id="nextChap">לפרק הבא: ${next.title}</button></div>`:""}`);
   if(document.getElementById("drill"))wireDrill();
   if(document.getElementById("fcCard"))wireCards();
   fixBidi(document.getElementById("main"));wireTips();wireQuiz(c);
+  document.querySelectorAll(".xt-note [data-xt]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById("m-"+a.dataset.xt);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   if(next)document.getElementById("nextChap").onclick=()=>go(next.id);
 }
 render();
+/* the markings arrive from the server after the page loads: redraw only if they changed */
+document.addEventListener("runners:xt",e=>{const n=xtLoad(e.detail&&e.detail.xt),k=x=>[...x].sort().join();if(k(n)!==k(XT)){XT=n;render()}});
 </script>
 </body></html>
