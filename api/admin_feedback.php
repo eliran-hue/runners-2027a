@@ -4,7 +4,7 @@ require __DIR__ . '/_helpers.php';
 
 /* לשונית "משובים" בעמוד הניהול (רק מנהל).
    GET  → {threads:[{id, email, name, kind, page, title, at, upd, unread, msgs:[...]}], unread}
-   GET ?count=1 → {unread}  (למעטפה בכותרת של המנהל)
+   GET ?count=1 → {unread, pending}  (למעטפה ולאייקון הבקשות בכותרת של המנהל; pending = בקשות הרשמה שממתינות לאישור)
    POST {action:"reply", id, text, email:bool} → תשובה ללומד. קופצת לו באתר; email=true שולח לו גם מייל.
    POST {action:"read", id, unread:bool}       → סימון השיחה כנקראה / כלא נקראה.
    POST {action:"delete", id}                  → מחיקת השיחה וכל ההודעות בה. */
@@ -22,7 +22,12 @@ function admin_fb_out(PDO $pdo, array $extra = []): void {
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!empty($_GET['count'])) {
-        json_out(['ok' => true, 'unread' => (int)$pdo->query('SELECT COUNT(*) FROM feedback WHERE admin_unread = 1')->fetchColumn()]);
+        /* ממתין לאישור = כמו isPending() בעמוד הניהול: אימת את המייל (התחבר), אין לו גישה לאף קורס, ואינו מנהל */
+        $adm = array_map('strtolower', admin_emails());
+        $pend = 0;
+        foreach ($pdo->query('SELECT email FROM users WHERE COALESCE(branch_access, 0) = 0 AND COALESCE(science_access, 0) = 0 AND last_login_at IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN) as $em)
+            if (!in_array(strtolower((string)$em), $adm, true)) $pend++;
+        json_out(['ok' => true, 'unread' => (int)$pdo->query('SELECT COUNT(*) FROM feedback WHERE admin_unread = 1')->fetchColumn(), 'pending' => $pend]);
     }
     admin_fb_out($pdo);
 }

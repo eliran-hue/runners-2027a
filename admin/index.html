@@ -262,7 +262,7 @@ td .sw + .sp{margin-top:4px}
 .fbr button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){#pFb .scc button{padding:7px 11px;font-size:14px}.fbt>summary{grid-template-columns:auto 1fr}.fbt .tm{grid-column:2}.fbm{max-width:94%}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215h" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215i" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -426,7 +426,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   });
   paintSort();
   /* ---------- סינון לפי המונים (מסנן אחד בכל פעם; ברירת מחדל: פעילים) ---------- */
-  let filt="active";
+  let filt="active",goPend=false;
   const week=()=>Date.now()-7*864e5;
   /* active in the last 24 hours: a green dot next to the last activity */
   const LIVE=[null,"פעילות ב-24 השעות האחרונות","פעילות לפני יום עד 3 ימים","פעילות לפני 3 ימים עד שבוע","פעילות לפני יותר משבוע"];
@@ -454,6 +454,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     $("sBr").textContent=users.filter(u=>u.branch).length;
     $("sSci").textContent=users.filter(u=>u.science).length;
     $("pend").hidden=!pend.length;
+    if(goPend){goPend=false;if(pend.length)requestAnimationFrame(()=>$("pend").scrollIntoView({behavior:"smooth",block:"start"}))}
     $("tabBadge").hidden=!pend.length;$("tabBadge").textContent=pend.length;
     $("pendList").innerHTML=pend.map(u=>`<div class="preq"><div class="who"><b>${u.name?esc(u.name):"(ללא שם)"}</b> <span class="pe">${esc(u.email)}</span>
       <span class="req">ביקש/ה: ${COURSE[u.course]||"לא צוין"} · נרשם/ה ${fmt(u.created_at)}</span></div>
@@ -724,7 +725,10 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   TABS.forEach(([t],i)=>{$(t).onclick=()=>showTab(i);$(t).onkeydown=e=>{
     const k={ArrowLeft:1,ArrowRight:-1,Home:"first",End:"last"}[e.key];if(k===undefined)return;e.preventDefault();
     showTab(k==="first"?0:k==="last"?TABS.length-1:(i+k+TABS.length)%TABS.length,true)}});
+  /* /admin/#pending (מהאייקון בכותרת): לשונית המשתמשים, וגלילה לבקשות שממתינות לאישור אחרי שהרשימה נטענת */
+  goPend=location.hash==="#pending";
   showTab(Math.max(0,TABS.findIndex(t=>t[2]&&location.hash==="#"+t[2])));
+  window.addEventListener("hashchange",()=>{if(location.hash!=="#pending")return;goPend=true;showTab(0);if(users.length)render()});
   loadNy();scLoad("branch");loadFb();
   /* משובים חדשים בזמן שעמוד הניהול פתוח */
   setInterval(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".fbr textarea:focus"))fbApi().then(fbDraw).catch(()=>{})},60000);

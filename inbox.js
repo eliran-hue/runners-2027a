@@ -7,12 +7,12 @@
 (function(){
   "use strict";
   if (window.runnersInbox) return;
-  var POLL = 60000, state = {threads: [], unread: 0, admin: 0}, btn = null, popped = {}, timer = null, dlg = null, cur = null, drafts = {};
+  var POLL = 60000, state = {threads: [], unread: 0, admin: 0, pending: 0}, btn = null, ubtn = null, popped = {}, timer = null, dlg = null, cur = null, drafts = {};
   var auth = function(){ return window.runnersAuth || {}; };
 
   var css = ""
     + ".ib-btn{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line,#D3DCE3);background:var(--paper,#fff);color:var(--ink,#1A2530);cursor:pointer;display:grid;place-items:center;flex:none}"
-    + ".ib-btn[hidden]{display:none}"
+    + ".ib-btn[hidden]{display:none}a.ib-btn{text-decoration:none}"
     + ".ib-btn:hover{border-color:var(--accent,#1F5FD6);color:var(--accent,#1F5FD6)}.ib-btn:focus-visible{outline:3px solid var(--accent,#1F5FD6);outline-offset:2px}"
     + ".ib-btn svg{width:21px;height:21px}"
     + ".ib-btn .ib-n{position:absolute;top:-6px;inset-inline-end:-6px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#E5484D;color:#fff;font:800 11.5px/19px 'Assistant',system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--paper,#fff)}"
@@ -97,6 +97,22 @@
     host.insertBefore(btn, acct || null);
     return btn;
   }
+  /* למנהל בלבד: אייקון משתמש עם מספר בקשות ההרשמה שממתינות לאישור. מופיע רק כשיש כאלה, ומוביל לרשימה בעמוד הניהול */
+  var USR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><path d="M19 8v6M16 11h6"/></svg>';
+  function paintPending(){
+    var n = auth().admin ? state.pending : 0;
+    if (!n) { if (ubtn) ubtn.hidden = true; return; }
+    if (!ubtn || !document.body.contains(ubtn)) {
+      if (!btn || !btn.parentNode) return;
+      ubtn = document.createElement("a"); ubtn.className = "ib-btn ib-usr"; ubtn.href = "/admin/#pending";
+      ubtn.innerHTML = USR + '<span class="ib-n"></span>';
+      btn.parentNode.insertBefore(ubtn, btn.nextSibling);
+    }
+    ubtn.hidden = false;
+    ubtn.querySelector(".ib-n").textContent = n > 9 ? "9+" : n;
+    var t = n === 1 ? "בקשת הרשמה אחת ממתינה לאישור" : n + " בקשות הרשמה ממתינות לאישור";
+    ubtn.setAttribute("aria-label", t); ubtn.title = t;
+  }
   function paint(){
     var b = mountBtn(); if (!b) return;
     var a = auth(), n = state.unread + (a.admin ? state.admin : 0);
@@ -105,13 +121,14 @@
     b.classList.toggle("has", !!state.unread);
     b.setAttribute("aria-label", "ההודעות שלי" + (n ? " (" + n + " חדשות)" : ""));
     b.title = "ההודעות שלי";
+    paintPending();
   }
 
   /* ---------- טעינה ובדיקה חוזרת ---------- */
   function load(){
     var a = auth(); if (!a.email || a.pending) return Promise.resolve();
     var adm = a.admin ? fetch("/api/admin_feedback.php?count=1", {credentials: "same-origin", cache: "no-store"})
-      .then(function(r){ return r.json(); }).then(function(j){ state.admin = (j && j.unread) || 0; }).catch(function(){}) : Promise.resolve();
+      .then(function(r){ return r.json(); }).then(function(j){ state.admin = (j && j.unread) || 0; state.pending = (j && j.pending) || 0; }).catch(function(){}) : Promise.resolve();
     return Promise.all([api().then(setData), adm]).then(function(){ paint(); if (!maybeWelcome()) maybePop(); schedule(); }).catch(function(){ schedule(); });
   }
   function schedule(){
@@ -121,7 +138,7 @@
   }
   document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible" && (state.threads.length || auth().admin)) load(); });
   document.addEventListener("runners:feedback-sent", function(){ load(); });
-  document.addEventListener("runners:auth", function(){ var a = auth(); if (!a.email || a.pending) { state = {threads: [], unread: 0, admin: 0}; paint(); } else load(); });
+  document.addEventListener("runners:auth", function(){ var a = auth(); if (!a.email || a.pending) { state = {threads: [], unread: 0, admin: 0, pending: 0}; paint(); } else load(); });
 
   /* ---------- ברוכים הבאים: פעם אחת, בכניסה הראשונה אחרי האישור ---------- */
   function maybeWelcome(){
