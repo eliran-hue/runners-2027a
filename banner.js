@@ -36,11 +36,10 @@
   function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
   function put(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) {} }
   function closed(b){ return b.close && get("runners.bn.x") === b.id; }
-  /* באנר לקורס אחד (aud): לא מוצג בעמודים של הקורס השני. בדף הבית ובשאר העמודים שמחוץ לקורסים הוא מוצג
-     (השרת כבר בדק שלמשתמש יש גישה לאותו קורס). */
+  /* באנר לקורס אחד (aud) מוצג רק בעמודים של אותו קורס: לא בקורס השני, ולא בדף הבית או בשאר העמודים שמחוץ לקורסים. */
   function here(b){
     var a = b.aud || "all", m = location.pathname.match(/^\/(branch|science)(?:[\/_.]|$)/);
-    return a === "all" || !m || m[1] === a;
+    return a === "all" || (!!m && m[1] === a);
   }
   function show(b){
     var bar = document.getElementById("topbar"); if (!bar) return;

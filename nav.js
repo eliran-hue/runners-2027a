@@ -234,7 +234,7 @@
   }
   loadClass();
   /* Messages (inbox.js: the envelope in the header and replies to feedback), loaded for logged-in, approved users only. */
-  var IBV = "20261215h", BNV = "20261215b";
+  var IBV = "20261215h", BNV = "20261215c";
   function inbox(){
     var a = window.runnersAuth || {};
     if (!a.email || a.pending || document.getElementById("ibJs")) return;
