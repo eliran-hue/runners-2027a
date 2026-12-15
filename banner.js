@@ -36,10 +36,16 @@
   function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
   function put(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) {} }
   function closed(b){ return b.close && get("runners.bn.x") === b.id; }
+  /* באנר לקורס אחד (aud): לא מוצג בעמודים של הקורס השני. בדף הבית ובשאר העמודים שמחוץ לקורסים הוא מוצג
+     (השרת כבר בדק שלמשתמש יש גישה לאותו קורס). */
+  function here(b){
+    var a = b.aud || "all", m = location.pathname.match(/^\/(branch|science)(?:[\/_.]|$)/);
+    return a === "all" || !m || m[1] === a;
+  }
   function show(b){
     var bar = document.getElementById("topbar"); if (!bar) return;
     var el = document.getElementById("siteBanner");
-    if (!b || !b.text || closed(b)) { if (el) el.remove(); bar.classList.remove("has-bn"); return; }
+    if (!b || !b.text || closed(b) || !here(b)) { if (el) el.remove(); bar.classList.remove("has-bn"); return; }
     if (!el) { el = document.createElement("div"); el.id = "siteBanner"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "הודעה מהאתר"); bar.appendChild(el); }
     el.className = "bn bn-" + (TONE[b.tone] ? b.tone : "info");
     bar.classList.add("has-bn");

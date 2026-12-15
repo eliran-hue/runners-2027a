@@ -3,7 +3,8 @@ declare(strict_types=1);
 require __DIR__ . '/_helpers.php';
 
 /* באנר הודעה בראש האתר (מתחת לסרגל העליון), שהמנהל מגדיר בעמוד הניהול. נשמר ב-site_settings במפתח banner.
-   GET          → {banner: {id, text, link, label, tone, close} | null}  למשתמש מאושר, לפי הקורס שלו ועד התאריך שנקבע.
+   GET          → {banner: {id, text, link, label, tone, close, aud} | null}  למשתמש מאושר, לפי הקורס שלו ועד התאריך שנקבע.
+                  banner.js מציג באנר של קורס אחד רק בעמודים של אותו קורס (ובעמודים שמחוץ לקורסים, כמו דף הבית).
    GET ?all=1   → {banner: ההגדרה המלאה, כולל on, aud, until}  (רק מנהל, לעריכה)
    POST         → שמירת ההגדרה (רק מנהל): {on, text, link, label, tone, aud, close, until}
    id משתנה כשמשנים את הטקסט או הקישור, וכך באנר חדש מופיע שוב גם למי שסגר את הקודם. */
@@ -25,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         && (empty($b['until']) || date('Y-m-d') <= $b['until']);
     json_out(['ok' => true, 'banner' => $show ? [
         'id' => $b['id'], 'text' => $b['text'], 'link' => $b['link'] ?? '', 'label' => $b['label'] ?? '',
-        'tone' => $b['tone'] ?? 'info', 'close' => !empty($b['close']),
+        'tone' => $b['tone'] ?? 'info', 'close' => !empty($b['close']), 'aud' => $b['aud'] ?? 'all',
     ] : null]);
 }
 
