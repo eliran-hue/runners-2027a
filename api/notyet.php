@@ -12,7 +12,10 @@ require __DIR__ . '/_helpers.php';
    POST {url, topic, xt: true|false}. הנושאים מוגדרים בקטלוג (chapters[].topics, scripts/build_catalog.py).
    העמודים (unit5, exam, skeleton.js) מסמנים את הנושא ומוציאים אותו מהבחנים; nav.js שומר עותק ב-localStorage (runners.xt).
    נושא שהמרצה הדגישה ("🎯 דגש של המרצה", צפוי במבחן): GET מחזיר etopics: {url: [topicIds]}; POST {url, topic, em: true|false}.
-   נושא הוא או העשרה או דגש, לא שניהם: סימון אחד מוחק את השני. nav.js שומר עותק ב-runners.et. */
+   נושא הוא או העשרה או דגש, לא שניהם: סימון אחד מוחק את השני. nav.js שומר עותק ב-runners.et.
+   פרק שלם בדגש של המרצה (בכל עמודי האתר): GET מחזיר emch: {url: [chapterIds]}; POST {url, chapter, em: true|false}.
+   פרק הוא או העשרה (extra, "לא למבחן") או דגש, לא שניהם. לפרק דגש יש מצב לימוד כרגיל.
+   xtopics_all / etopics_all: הנושאים בפועל, כולל כל הנושאים של פרקים שמסומנים העשרה / דגש (לתרגיל הזיהוי, לסימולטור ולשאלות ההכנה). */
 header('Cache-Control: private, no-store');
 $u = current_user();
 if (!$u) json_error('not_logged_in', 401);
@@ -25,6 +28,8 @@ $xt = setting_get('xtopics', []);
 if (!is_array($xt)) $xt = [];
 $et = setting_get('etopics', []);
 if (!is_array($et)) $et = [];
+$emch = setting_get('emch', []);
+if (!is_array($emch)) $emch = [];
 
 $maps = ['notyet' => setting_get('notyet', []), 'learning' => setting_get('learning', [])];
 $extra = setting_get('extra', []);
@@ -68,10 +73,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
     if (empty($valid[$url][$ch])) json_error('bad_chapter');
-    if (array_key_exists('extra', $in)) {
+    if (array_key_exists('em', $in) && !array_key_exists('topic', $in)) {
+        if (empty($valid[$url][$ch])) json_error('bad_chapter');
+        $list = array_values(array_filter($emch[$url] ?? [], fn($x) => $x !== $ch && !empty($valid[$url][$x])));
+        if (!empty($in['em'])) {
+            $list[] = $ch;
+            /* דגש ולא העשרה */
+            $l2 = array_values(array_filter($extra[$url] ?? [], fn($x) => $x !== $ch));
+            if ($l2) $extra[$url] = $l2; else unset($extra[$url]);
+            setting_set('extra', $extra);
+        }
+        if ($list) $emch[$url] = $list; else unset($emch[$url]);
+        setting_set('emch', $emch);
+    } elseif (array_key_exists('extra', $in)) {
         $list = array_values(array_filter($extra[$url] ?? [], fn($x) => $x !== $ch && !empty($valid[$url][$x])));
         if (!empty($in['extra'])) {
             $list[] = $ch;
+            /* העשרה ולא דגש */
+            $l3 = array_values(array_filter($emch[$url] ?? [], fn($x) => $x !== $ch));
+            if ($l3) $emch[$url] = $l3; else unset($emch[$url]);
+            setting_set('emch', $emch);
             /* פרק העשרה לא מקבל מצב לימוד: מוחקים ממנו "בלימוד" / "עוד לא נלמד". אם יוסר הסימון, הוא חוזר ל"נלמד". */
             foreach ($maps as $k => $map) {
                 $l2 = array_values(array_filter($map[$url] ?? [], fn($x) => $x !== $ch));
@@ -101,6 +122,18 @@ foreach ($maps as $k => $map) foreach ($map as $url => $ids) {
     $ids = array_values(array_filter($ids, fn($x) => !in_array($x, $extra[$url] ?? [], true)));
     if ($ids) $maps[$k][$url] = $ids; else unset($maps[$k][$url]);
 }
-$out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra, 'xtopics' => (object)$xt, 'etopics' => (object)$et];
+/* הנושאים בפועל: נושא מסומן, או נושא בפרק שמסומן כולו (העשרה / דגש). נושא שבפועל העשרה לא נחשב דגש. */
+$xtAll = $xt; $etAll = $et;
+foreach ($catalog as $p) foreach ($p['chapters'] as $c) {
+    if (empty($c['topics'])) continue;
+    $ids = array_column($c['topics'], 'id');
+    if (in_array($c['id'], $extra[$p['url']] ?? [], true)) $xtAll[$p['url']] = array_values(array_unique(array_merge($xtAll[$p['url']] ?? [], $ids)));
+    if (in_array($c['id'], $emch[$p['url']] ?? [], true)) $etAll[$p['url']] = array_values(array_unique(array_merge($etAll[$p['url']] ?? [], $ids)));
+}
+foreach ($etAll as $u2 => $ids) {
+    $ids = array_values(array_diff($ids, $xtAll[$u2] ?? []));
+    if ($ids) $etAll[$u2] = $ids; else unset($etAll[$u2]);
+}
+$out = ['ok' => true, 'notyet' => (object)$maps['notyet'], 'learning' => (object)$maps['learning'], 'extra' => (object)$extra, 'xtopics' => (object)$xt, 'etopics' => (object)$et, 'emch' => (object)$emch, 'xtopics_all' => (object)$xtAll, 'etopics_all' => (object)$etAll];
 if (!empty($_GET['catalog']) && is_admin($u)) $out['catalog'] = $catalog;
 json_out($out);

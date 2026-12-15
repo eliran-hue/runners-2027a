@@ -167,8 +167,9 @@
   var here = canon(location.href);
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   /* Pages that contain enrichment chapters (marked in the admin page) get a small tag in the menu. */
-  var EXP = {};
-  function link(href, text){ return '<a href="' + href + '"' + (here === canon(href) ? ' aria-current="page"' : '') + '>' + ic(href) + '<span>' + esc(text) + '</span>' + (EXP[href] ? '<span class="ex-tag">העשרה</span>' : '') + '</a>'; }
+  /* ...and pages with chapters the lecturer emphasised get a 🎯 tag. */
+  var EXP = {}, EMP = {};
+  function link(href, text){ return '<a href="' + href + '"' + (here === canon(href) ? ' aria-current="page"' : '') + '>' + ic(href) + '<span>' + esc(text) + '</span>' + (EMP[href] ? '<span class="em-tag2" title="יש כאן פרק שהמרצה הדגישה">🎯 דגש</span>' : '') + (EXP[href] ? '<span class="ex-tag">העשרה</span>' : '') + '</a>'; }
   /* Sub-menus start closed; the ones on the path to the current page start open.
      What the visitor opens or closes stays that way until they leave the page. */
   var OPEN = {};
@@ -222,13 +223,17 @@
       /* Topics marked "enrichment, not for the exam" ({url: [topicIds]}): a copy in localStorage so pages
          (unit 5, the exam page, the simulator) can apply it at once on the next visit, and an event for this one. */
       /* Also topics the lecturer emphasised ("likely in the exam"): etopics, cached as "runners.et". */
+      /* runners.xt / runners.et: topics marked one by one (unit 5 cards, chapter quiz).
+         runners.xta / runners.eta: in effect, including every topic of a chapter marked as a whole (drill, simulator).
+         runners.ch: chapters marked as a whole, {extra, emch} (the exam page goes by the question's chapter). */
       if (j && j.xtopics) {
-        var xs = JSON.stringify(j.xtopics), es = JSON.stringify(j.etopics || {}), old = null, olde = null;
-        try { old = localStorage.getItem("runners.xt"); olde = localStorage.getItem("runners.et"); localStorage.setItem("runners.xt", xs); localStorage.setItem("runners.et", es); } catch(e) {}
-        document.dispatchEvent(new CustomEvent("runners:xt", {detail: {xt: j.xtopics, et: j.etopics || {}, changed: old !== xs || olde !== es}}));
+        var C = {"runners.xt": j.xtopics, "runners.et": j.etopics || {}, "runners.xta": j.xtopics_all || j.xtopics, "runners.eta": j.etopics_all || j.etopics || {}, "runners.ch": {extra: j.extra || {}, emch: j.emch || {}}}, changed = false;
+        try { for (var ck in C) { var v = JSON.stringify(C[ck]); if (localStorage.getItem(ck) !== v) { changed = true; localStorage.setItem(ck, v); } } } catch(e) {}
+        document.dispatchEvent(new CustomEvent("runners:xt", {detail: {xt: C["runners.xt"], et: C["runners.et"], xta: C["runners.xta"], eta: C["runners.eta"], ch: C["runners.ch"], changed: changed}}));
       }
-      EXP = {}; var e = (j && j.extra) || {};
+      EXP = {}; EMP = {}; var e = (j && j.extra) || {}, em = (j && j.emch) || {};
       for (var k in e) if (e[k] && e[k].length) EXP[k] = true;
+      for (var k2 in em) if (em[k2] && em[k2].length) EMP[k2] = true;
       if (drawer.hidden) render();
     });
   }
@@ -423,6 +428,8 @@
     + ".chx-card .ny-rib{position:absolute;top:22px;left:-46px;width:190px;transform:rotate(-35deg);background:#E0A100;color:#1b1400;font:800 12.5px var(--body);text-align:center;padding:5px 0;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}"
     + ".ex-tag{display:inline-block;vertical-align:middle;margin-inline-start:8px;font:800 11.5px var(--body);color:#fff;background:#8B5CF6;border-radius:999px;padding:1px 8px;white-space:nowrap;line-height:1.5}"
     + ".ny-badge.ex{background:#8B5CF6;color:#fff}"
+    + ".em-tag2{display:inline-block;vertical-align:middle;margin-inline-start:8px;font:800 11.5px var(--body);color:#1b1400;background:#F59E0B;border-radius:999px;padding:1px 8px;white-space:nowrap;line-height:1.5}"
+    + ".ny-badge.em{background:#F59E0B;color:#1b1400}"
     + ".chx-card .ny-rib.lr{background:#3B82F6;color:#fff}"
     + ".ny-badge.lr,.cp-panel .ny-tag.lr{background:#3B82F6;color:#fff}"
     + ".ny-badge{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-inline-start:10px;font:800 13px var(--body);color:#1b1400;background:#E0A100;border-radius:999px;padding:3px 10px;white-space:nowrap}"
@@ -535,8 +542,9 @@
   var NY = [], LR = [];
   var NYS = {ny: {rib: "עוד לא נלמד בכיתה", tag: "עוד לא נלמד", badge: "🕓 עוד לא נלמד בכיתה", cls: ""},
              lr: {rib: "בלימוד בכיתה", tag: "בלימוד", badge: "📖 בלימוד בכיתה", cls: " lr"}};
-  var EX = [];
+  var EX = [], EM = [];
   function isEx(b){ return !!(b && EX.indexOf(b.getAttribute("data-id")) >= 0); }
+  function isEm(b){ return !!(b && EM.indexOf(b.getAttribute("data-id")) >= 0 && !isEx(b)); }   /* lecturer's emphasis: likely in the exam */
   function stateOf(b){ if (!b || isEx(b)) return null; var id = b.getAttribute("data-id");   /* an enrichment chapter has no class state */ return NY.indexOf(id) >= 0 ? "ny" : LR.indexOf(id) >= 0 ? "lr" : null; }
   function decorate(){
     var t = tabs();
@@ -549,6 +557,9 @@
       var no = c.querySelector(".no"), et = no && no.querySelector(".ex-tag"), ex = isEx(t[+c.getAttribute("data-i")]);
       if (ex && no && !et) no.insertAdjacentHTML("beforeend", '<span class="ex-tag">העשרה</span>');
       if (!ex && et) et.remove();
+      var mt = no && no.querySelector(".em-tag2"), em = isEm(t[+c.getAttribute("data-i")]);
+      if (em && no && !mt) no.insertAdjacentHTML("beforeend", '<span class="em-tag2">🎯 דגש</span>');
+      if (!em && mt) mt.remove();
       var stx = c.querySelector(".st");
       if (stx) { stx.textContent = stx.textContent.replace(/ · (עוד לא נלמד|בלימוד) בכיתה$/, ""); if (s) stx.textContent += " · " + NYS[s].rib; }
     });
@@ -557,24 +568,28 @@
       if (g && g.getAttribute("data-s") !== s) { g.remove(); g = null; }
       if (s && !g) x.insertAdjacentHTML("beforeend", '<span class="ny-tag' + NYS[s].cls + '" data-s="' + s + '">' + NYS[s].tag + '</span>');
       if (isEx(t[+x.getAttribute("data-p")]) && !x.querySelector(".ex-tag")) x.insertAdjacentHTML("beforeend", '<span class="ex-tag">העשרה</span>');
+      if (isEm(t[+x.getAttribute("data-p")]) && !x.querySelector(".em-tag2")) x.insertAdjacentHTML("beforeend", '<span class="em-tag2">🎯 דגש</span>');
     });
     var h = main.querySelector(".chap-head h2"), cur = t.length && t[sel(t)];
     if (h) {
-      var s2 = stateOf(cur), bd = h.querySelector(".ny-badge");
+      var s2 = stateOf(cur), bd = h.querySelector(".ny-badge[data-s]");
       if (bd && bd.getAttribute("data-s") !== s2) { bd.remove(); bd = null; }
       if (s2 && !bd) h.insertAdjacentHTML("beforeend", '<span class="ny-badge' + NYS[s2].cls + '" data-s="' + s2 + '">' + NYS[s2].badge + '</span>');
       var e2 = isEx(cur), eb = h.querySelector(".ny-badge.ex");
-      if (e2 && !eb) h.insertAdjacentHTML("beforeend", '<span class="ny-badge ex">✨ חומר העשרה</span>');
+      if (e2 && !eb) h.insertAdjacentHTML("beforeend", '<span class="ny-badge ex">✨ העשרה · לא למבחן</span>');
       if (!e2 && eb) eb.remove();
+      var m2 = isEm(cur), mb = h.querySelector(".ny-badge.em");
+      if (m2 && !mb) h.insertAdjacentHTML("beforeend", '<span class="ny-badge em">🎯 דגש של המרצה · צפוי במבחן</span>');
+      if (!m2 && mb) mb.remove();
     }
   }
-  new MutationObserver(function(){ if (NY.length || LR.length || EX.length) decorate(); }).observe(main, {childList: true});
-  new MutationObserver(function(){ if (NY.length || LR.length || EX.length) decorate(); }).observe(idx, {childList: true});
-  new MutationObserver(function(){ if (NY.length || LR.length || EX.length) decorate(); }).observe(panel, {childList: true, subtree: true});
+  new MutationObserver(function(){ if (NY.length || LR.length || EX.length || EM.length) decorate(); }).observe(main, {childList: true});
+  new MutationObserver(function(){ if (NY.length || LR.length || EX.length || EM.length) decorate(); }).observe(idx, {childList: true});
+  new MutationObserver(function(){ if (NY.length || LR.length || EX.length || EM.length) decorate(); }).observe(panel, {childList: true, subtree: true});
   drawBar(); route();
   try {
     (window.runnersClass || fetch("/api/notyet.php", {credentials: "same-origin", cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }))
-      .then(function(j){ if (j && j.notyet) { var p = location.pathname; NY = j.notyet[p] || []; LR = (j.learning || {})[p] || []; EX = (j.extra || {})[p] || []; decorate(); } })
+      .then(function(j){ if (j && j.notyet) { var p = location.pathname; NY = j.notyet[p] || []; LR = (j.learning || {})[p] || []; EX = (j.extra || {})[p] || []; EM = (j.emch || {})[p] || []; decorate(); } })
       .catch(function(){});
   } catch(e) {}
 })();

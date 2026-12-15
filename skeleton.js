@@ -217,12 +217,12 @@
   var MORDER = Object.keys(MU);
   /* Muscles marked "enrichment, not for the exam" in the admin page (unit 5 topics, cached by nav.js in localStorage
      "runners.xt"): they stay clickable, with a tag, but the "test yourself" rounds skip them. */
-  function xtLoad(m){ var o = {}; try { m = m || JSON.parse(localStorage.getItem("runners.xt") || "{}"); ((m && m["/science/anatomy/unit5/"]) || []).forEach(function(id){ o[id] = 1; }); } catch(e) {} return o; }
+  function xtLoad(m){ var o = {}; try { m = m || JSON.parse(localStorage.getItem("runners.xta") || localStorage.getItem("runners.xt") || "{}"); ((m && m["/science/anatomy/unit5/"]) || []).forEach(function(id){ o[id] = 1; }); } catch(e) {} return o; }
   var XT = xtLoad();
-  /* and muscles the lecturer emphasised ("runners.et"): a tag only */
-  function etLoad(m){ var o = {}; try { m = m || JSON.parse(localStorage.getItem("runners.et") || "{}"); ((m && m["/science/anatomy/unit5/"]) || []).forEach(function(id){ o[id] = 1; }); } catch(e) {} return o; }
+  /* and muscles the lecturer emphasised ("runners.eta", including whole chapters): a tag only. Both sets are "in effect": a muscle in a chapter marked as a whole counts too. */
+  function etLoad(m){ var o = {}; try { m = m || JSON.parse(localStorage.getItem("runners.eta") || localStorage.getItem("runners.et") || "{}"); ((m && m["/science/anatomy/unit5/"]) || []).forEach(function(id){ o[id] = 1; }); } catch(e) {} return o; }
   var EM = etLoad();
-  document.addEventListener("runners:xt", function(e){ XT = xtLoad(e.detail && e.detail.xt); EM = etLoad(e.detail && e.detail.et); });
+  document.addEventListener("runners:xt", function(e){ XT = xtLoad(e.detail && (e.detail.xta || e.detail.xt)); EM = etLoad(e.detail && (e.detail.eta || e.detail.et)); });
   /* The 3D view lives in /3d/: skeleton3d.js (three.js + viewer) and anatomy3d.bin (BodyParts3D, simplified). */
   var D3 = "/3d/", D3V = "4";
   /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */

@@ -322,7 +322,7 @@ ol.steps li div{display:flex;flex-direction:column}ol.steps li div span{color:va
 .dr-wl{margin:10px 0;line-height:1.9}.dr-wl a{color:var(--accent);font-weight:600}
 .dr-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 @media (max-width:520px){.drill{padding:14px 12px}.dr-cb{grid-template-columns:80px 1fr}.dr-name{font-size:21px}}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215f" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידה 5</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>07/12/2026</bdi></div>
@@ -528,6 +528,12 @@ let EM=etLoad();
 const isEM=id=>EM.has(id)&&!XT.has(id);
 const emQ=q=>!!(q[4]&&q[4].some(isEM));
 const EMTAG='<span class="em-tag">🎯 דגש של המרצה · צפוי במבחן</span>';
+/* in effect, including the muscles of a chapter marked as a whole (runners.xta / runners.eta): for the drill and the flashcards.
+   Cards and the chapter quiz go by the muscle-level marks only; a whole chapter gets a badge beside its title (nav.js). */
+function setLoad(k,k0,m){let a=[];try{m=m||JSON.parse(localStorage.getItem(k)||localStorage.getItem(k0)||"{}");a=(m&&m[XURL])||[]}catch(e){}return new Set(a)}
+let XTA=setLoad("runners.xta","runners.xt"),EMA=setLoad("runners.eta","runners.et");
+const isXTA=id=>XTA.has(id)||XT.has(id);
+const isEMA=id=>(EMA.has(id)||EM.has(id))&&!isXTA(id);
 function mus(id,opt){
   const m=M[id];opt=opt||{};
   const row=(k,v)=>v?`<div class="oi-r"><span class="oi-k ${k[1]}">${k[0]}</span><div>${v}</div></div>`:"";
@@ -793,23 +799,23 @@ const DR={mode:"mix",reg:"all",q:[],i:0,ok:0,wrong:[],answered:false,cur:null};
 const DMODES=[["mix","מעורב"],["img","זיהוי בתמונה"],["act","פעולה"],["oi","מוצא ואחיזה"]];
 const DREGS0=[["all","כל הגוף"],["up","פלג גוף עליון"],["trunk","גו"],["low","פלג גוף תחתון"]];
 /* "🎯 lecturer emphasis" appears only when some muscle is marked */
-const dregs=()=>Object.keys(M).some(isEM)?DREGS0.concat([["em","🎯 דגש למבחן"]]):DREGS0;
+const dregs=()=>Object.keys(M).some(isEMA)?DREGS0.concat([["em","🎯 דגש למבחן"]]):DREGS0;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function drPool(){if(DR.reg==="em"&&!Object.keys(M).some(isEM))DR.reg="all";return Object.keys(M).filter(id=>!isXT(id)&&(DR.reg==="all"||(DR.reg==="em"?isEM(id):M[id].reg===DR.reg)))}
+function drPool(){if(DR.reg==="em"&&!Object.keys(M).some(isEMA))DR.reg="all";return Object.keys(M).filter(id=>!isXTA(id)&&(DR.reg==="all"||(DR.reg==="em"?isEMA(id):M[id].reg===DR.reg)))}
 function drType(id){
   const can=t=>t!=="img"||(M[id].img&&M[id].dimg!==false);
   if(DR.mode!=="mix")return can(DR.mode)?DR.mode:"oi";
   return shuf(["img","act","oi"].filter(can))[0];
 }
 function drStart(only){
-  let ids=only&&only.length?only.filter(id=>!isXT(id)):drPool();
+  let ids=only&&only.length?only.filter(id=>!isXTA(id)):drPool();
   if(DR.mode==="img"&&!only)ids=ids.filter(id=>M[id].img&&M[id].dimg!==false);
   DR.q=shuf(ids).map(id=>({id,t:drType(id)}));DR.i=0;DR.ok=0;DR.wrong=[];DR.answered=false;drDraw();
 }
 function drOpts(q){
   const m=M[q.id];
   /* distractors: prefer the same body region, so it isn't too easy */
-  const others=shuf(Object.keys(M).filter(x=>x!==q.id&&!isXT(x)));
+  const others=shuf(Object.keys(M).filter(x=>x!==q.id&&!isXTA(x)));
   const same=others.filter(x=>M[x].reg===m.reg),rest=others.filter(x=>M[x].reg!==m.reg);
   const pick=[];const key=x=>q.t==="act"?M[x].sa:x;
   for(const x of same.concat(rest)){if(pick.length===3)break;if(key(x)!==key(q.id)&&!pick.some(p=>key(p)===key(x)))pick.push(x)}
@@ -907,7 +913,7 @@ let fcOrder=cards.map((_,i)=>i),fcI=0,fcFlip=false;
 function fcRender(){
   const card=document.getElementById("fcCard");if(!card)return;
   const c=cards[fcOrder[fcI]];
-  const xt=c[2]&&isXT(c[2])?`<span class="fc-xt">${XTAG}</span>`:c[2]&&isEM(c[2])?`<span class="fc-xt">${EMTAG}</span>`:"";
+  const xt=c[2]&&isXTA(c[2])?`<span class="fc-xt">${XTAG}</span>`:c[2]&&isEMA(c[2])?`<span class="fc-xt">${EMTAG}</span>`:"";
   card.innerHTML=bidi(fcFlip?`<div class="a"><div><b>${c[0]}</b></div><div style="margin-top:6px">${c[1]}</div>${xt}</div>`:`<div class="q">${c[0]}${xt}</div><div class="hint">מה זה? נסה להסביר לעצמך, ואז לחץ להפוך</div>`);
   document.getElementById("fcCount").textContent=`${fcI+1} / ${cards.length}`;
 }
@@ -952,6 +958,6 @@ function render(){
 }
 render();
 /* the markings arrive from the server after the page loads: redraw only if they changed */
-document.addEventListener("runners:xt",e=>{const d=e.detail||{},n=xtLoad(d.xt),ne=etLoad(d.et),k=x=>[...x].sort().join();if(k(n)!==k(XT)||k(ne)!==k(EM)){XT=n;EM=ne;render()}});
+document.addEventListener("runners:xt",e=>{const d=e.detail||{},n=xtLoad(d.xt),ne=etLoad(d.et),na=setLoad("runners.xta","runners.xt",d.xta),nea=setLoad("runners.eta","runners.et",d.eta),k=x=>[...x].sort().join();if(k(n)!==k(XT)||k(ne)!==k(EM)||k(na)!==k(XTA)||k(nea)!==k(EMA)){XT=n;EM=ne;XTA=na;EMA=nea;render()}});
 </script>
 </body></html>

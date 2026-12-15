@@ -4,7 +4,7 @@
 <title>שאלות הכנה למבחן · אנטומיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215f" defer></script><script src="/feedback.js?v=20261215c" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6">
 <style>
 /* שאלות הכנה למבחן: בחירת נושא, תרגול שאלה-שאלה, מבחן מדומה והטעויות שלי */
 :root{--sel:#1E3A8A;--bad:#C62828;--okBg:color-mix(in srgb,var(--ok) 13%,var(--paper));--badBg:color-mix(in srgb,#DC2626 11%,var(--paper))}
@@ -294,7 +294,7 @@ const SETS=[
  {k:"u5b",t:"יחידה 5: שרירים · גו ופלג גוף תחתון",d:"זוקפי הגב, שרירי הבטן, האגן, הירך והשוק.",c:"--d2",f:q=>q.s==="u5b"},
  {k:"all",t:"כל השאלות, מעורבב",d:"כל המאגר בסדר אקראי, מכל היחידות.",c:"--d3",f:()=>true},
  /* shown only when the lecturer emphasised some topic (admin page → "פרקים בכיתה") */
- {k:"em",t:"🎯 נושאים שהמרצה הדגישה",d:"השאלות על הנושאים שהמרצה שמה עליהם דגש גדול, ולכן יש סיכוי גבוה שיופיעו במבחן.",c:"--d4",f:q=>isEM(q),em:true}
+ {k:"em",t:"🎯 נושאים שהמרצה הדגישה",d:"השאלות על הנושאים והפרקים שהמרצה שמה עליהם דגש גדול, ולכן יש סיכוי גבוה שיופיעו במבחן.",c:"--d4",f:q=>isEM(q),em:true}
 ];
 /* the mock exam follows the mix of the lecturer's sample: about 15% unit 1, 30% units 2–3, 5–10% unit 4, 45–50% unit 5 */
 const MIX={20:{1:3,3:6,4:2,5:9},30:{1:4,3:9,4:3,5:14},40:{1:6,3:12,4:4,5:18}};
@@ -307,13 +307,18 @@ const QI={};Q.forEach(q=>QI[q.id]=q);
 /* Topics marked "enrichment, not for the exam" in the admin page ("פרקים בכיתה"): unit 5 muscles (api/notyet.php xtopics,
    cached by nav.js in localStorage "runners.xt"). A question carries the muscles it is about in m:[...];
    a question on a marked muscle leaves the practice sets, the mock exam and "my mistakes". */
-function xtLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.xt")||"{}");a=(m&&m["/science/anatomy/unit5/"])||[]}catch(e){}return new Set(a)}
+function xtLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.xta")||localStorage.getItem("runners.xt")||"{}");a=(m&&m["/science/anatomy/unit5/"])||[]}catch(e){}return new Set(a)}
 let XT=xtLoad();
-const isOn=q=>!(q.m&&q.m.some(id=>XT.has(id)));
+/* chapters marked as a whole in the admin page ({extra, emch}, cached as "runners.ch"): a question goes by its chapter, q.r → REF */
+function chLoad(m){try{m=m||JSON.parse(localStorage.getItem("runners.ch")||"{}")}catch(e){m={}}return {extra:(m&&m.extra)||{},emch:(m&&m.emch)||{}}}
+let CH=chLoad();
+const chOf=q=>{const r=REF[q.r];return r?["/science/anatomy/"+r[0]+"/",r[1]]:null};
+const chIn=(map,q)=>{const c=chOf(q);return !!(c&&(map[c[0]]||[]).includes(c[1]))};
+const isOn=q=>!(q.m&&q.m.some(id=>XT.has(id)))&&!chIn(CH.extra,q);
 /* topics the lecturer emphasised (etopics, cached as "runners.et"): a 🎯 tag on the question and a practice set of their own */
-function etLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.et")||"{}");a=(m&&m["/science/anatomy/unit5/"])||[]}catch(e){}return new Set(a)}
+function etLoad(m){let a=[];try{m=m||JSON.parse(localStorage.getItem("runners.eta")||localStorage.getItem("runners.et")||"{}");a=(m&&m["/science/anatomy/unit5/"])||[]}catch(e){}return new Set(a)}
 let EM=etLoad();
-const isEM=q=>!!(q.m&&q.m.some(id=>EM.has(id)&&!XT.has(id)))&&isOn(q);
+const isEM=q=>(!!(q.m&&q.m.some(id=>EM.has(id)&&!XT.has(id)))||chIn(CH.emch,q))&&isOn(q);
 const QA=()=>Q.filter(isOn);
 
 /* ---------- helpers ---------- */
@@ -360,7 +365,7 @@ function picker(){
   app.innerHTML=`
   <h2 class="xs-h">תרגול לפי נושא</h2>
   <p class="xs-sub">שאלה אחרי שאלה. אחרי כל תשובה מופיע הסבר קצר וקישור לפרק שבו החומר נמצא.</p>
-  ${off?`<p class="xt-off">✨ ${off===1?"שאלה אחת על נושא שמסומן":off+" שאלות על נושאים שמסומנים"} <b>העשרה · לא למבחן</b> ${off===1?"הוסרה":"הוסרו"} מהתרגול ומהמבחן המדומה.</p>`:""}
+  ${off?`<p class="xt-off">✨ ${off===1?"שאלה אחת על נושא או פרק שמסומן":off+" שאלות על נושאים או פרקים שמסומנים"} <b>העשרה · לא למבחן</b> ${off===1?"הוסרה":"הוסרו"} מהתרגול ומהמבחן המדומה.</p>`:""}
   <div class="grid xg">${SETS.filter(s=>!s.em||QA().some(s.f)).map(card).join("")}</div>
 
   <h2 class="xs-h">מבחן מדומה</h2>
@@ -548,6 +553,6 @@ function route(){
 addEventListener("hashchange",route);
 route();
 /* the markings arrive from the server after the page loads: if they changed and the topic list is showing, redraw it */
-document.addEventListener("runners:xt",e=>{const d=e.detail||{},n=xtLoad(d.xt),ne=etLoad(d.et),k=x=>[...x].sort().join();if(k(n)===k(XT)&&k(ne)===k(EM))return;XT=n;EM=ne;if(!/^#[tm]=/.test(location.hash))picker()});
+document.addEventListener("runners:xt",e=>{const d=e.detail||{},n=xtLoad(d.xta||d.xt),ne=etLoad(d.eta||d.et),nc=chLoad(d.ch),k=x=>[...x].sort().join();if(k(n)===k(XT)&&k(ne)===k(EM)&&JSON.stringify(nc)===JSON.stringify(CH))return;XT=n;EM=ne;CH=nc;if(!/^#[tm]=/.test(location.hash))picker()});
 </script>
 </body></html>
