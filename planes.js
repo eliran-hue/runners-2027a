@@ -40,20 +40,27 @@
     + ".pla-img{margin-top:10px}.pla-img summary{cursor:pointer;font-weight:700;color:var(--c);font-size:15px}"
     + ".pla-img img{display:block;max-width:100%;max-height:300px;margin:8px auto 0;border-radius:10px;border:1px solid var(--line,#D3DCE3);background:#fff}"
     + ".pla-note{margin:10px 0 0;font-size:13.5px;color:var(--muted,#5B6B78)}"
-    + ".pla svg .plq{fill:var(--c);fill-opacity:.13;stroke:var(--c);stroke-width:2;stroke-opacity:.75}"
+    + ".pla svg .plq{fill:var(--c);fill-opacity:.13;stroke:var(--c);stroke-width:2!important;stroke-opacity:.75}"
     + ".pla svg .plt{fill:var(--c);font-weight:800;font-size:14px;font-family:inherit}"
-    + ".pla svg .trc{fill:none;stroke:var(--c);stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round;opacity:.85}"
-    + ".pla svg .gnd{fill:var(--ink,#1A2530);opacity:.08}"
+    + ".pla svg .trc{fill:none;stroke:var(--c);stroke-width:2.5!important;stroke-dasharray:5 5;stroke-linecap:round;opacity:.85}"
+    + ".pla svg .gnd{fill:var(--ink,#1A2530);opacity:.08;stroke:none}"
     + ".pla svg .bo{stroke:var(--pl-edge);fill:none;stroke-linecap:round;stroke-linejoin:round}"
     + ".pla svg .bn{stroke:var(--pl-near);fill:none;stroke-linecap:round;stroke-linejoin:round}"
     + ".pla svg .bf{stroke:var(--pl-far);fill:none;stroke-linecap:round;stroke-linejoin:round}"
-    + ".pla svg .fn{fill:var(--pl-near);stroke:var(--pl-edge);stroke-width:2}"
-    + ".pla svg .ff{fill:var(--pl-far);stroke:var(--pl-edge);stroke-width:2}"
-    + ".pla svg .tor{fill:var(--pl-near);stroke:var(--pl-edge);stroke-width:2;stroke-linejoin:round}"
-    + ".pla svg .pal{fill:var(--pl-palm);stroke:var(--pl-edge);stroke-width:1.5;stroke-linejoin:round}"
-    + ".pla svg .scp{fill:var(--c);fill-opacity:.8;stroke:var(--pl-edge);stroke-width:1.5;stroke-linejoin:round}"
-    + ".pla svg .spn{stroke:var(--pl-edge);stroke-width:2.5;stroke-dasharray:3 4;fill:none;opacity:.9}"
+    + ".pla svg .fn{fill:var(--pl-near);stroke:var(--pl-edge);stroke-width:2!important}"
+    + ".pla svg .ff{fill:var(--pl-far);stroke:var(--pl-edge);stroke-width:2!important}"
+    + ".pla svg .tor{fill:var(--pl-near);stroke:var(--pl-edge);stroke-width:2!important;stroke-linejoin:round}"
+    + ".pla svg .pal{fill:var(--pl-palm);stroke:var(--pl-edge);stroke-width:1.5!important;stroke-linejoin:round}"
+    + ".pla svg .scp{fill:var(--c);fill-opacity:.8;stroke:var(--pl-edge);stroke-width:1.5!important;stroke-linejoin:round}"
+    + ".pla svg .spn{stroke:var(--pl-edge);stroke-width:2.5!important;stroke-dasharray:3 4;fill:none;opacity:.9}"
     + ".pla svg .nose{fill:var(--pl-edge)}"
+    + ".pla svg .hl{stroke:var(--c);fill:none;stroke-linecap:round;stroke-linejoin:round}"
+    + ".pla svg .hlf{fill:var(--c);stroke:var(--pl-edge);stroke-width:2!important}"
+    + ".pla.pla-mv{padding:8px 10px;margin:8px 0 0;border-color:color-mix(in srgb,var(--c) 45%,var(--line,#D3DCE3))}"
+    + ".pla-mvh{display:flex;align-items:center;justify-content:space-between;gap:8px}.pla-mvh b{color:var(--c);font-size:15px}"
+    + ".pla-mvh .pla-btn{font-size:13px;padding:3px 11px}"
+    + ".pla-mv .pla-stage{margin-top:6px}.pla-mv .pla-stage svg{max-height:250px}.pla-mv .pla-now{font-size:13.5px}.pla-mv .pla-view{font-size:12px}"
+    + ".pla-mvn{margin:6px 0 0;font-size:13.5px;color:var(--ink,#1A2530);background:color-mix(in srgb,var(--c) 8%,transparent);border-radius:8px;padding:5px 9px}"
     + "@media (max-width:520px){.pla{padding:10px}.pla-tabs button{font-size:14.5px}.pla-info{font-size:15px}.pla-seg button{font-size:13.5px;padding:5px 10px}}";
   var stl = document.createElement("style"); stl.textContent = css; document.head.appendChild(stl);
 
@@ -196,40 +203,184 @@
     return "";
   }
 
+  /* ---------- תנועה של שריר בודד (סימולטור השלד) ----------
+     RTPlanes.move(el, key, opt): נגן קטן שמראה תנועה אחת, בצד ימין של הדמות, הלוך (התנועה) ושוב (חזרה).
+     key = "מפרק:שם באנגלית", כמו בשדה mv של השרירים ב-skeleton.js (למשל "sh:Flexion"). המישור לפי מצגת יחידה 3. */
+  function bend(p, a, py){   /* כפיפה של פלג הגוף העליון (a>0 קדימה) סביב ציר רוחבי בגובה py (ברירת מחדל: הירכיים) */
+    if (!a) return p; py = py == null ? 92 : py; a *= D2R;
+    var dy = p[1] - py, dz = p[2];
+    return v(p[0], py + dy * Math.cos(a) - dz * Math.sin(a), dy * Math.sin(a) + dz * Math.cos(a));
+  }
+  function sagQ(x, y0, y1, z0, z1){ z0 = z0 == null ? -45 : z0; z1 = z1 == null ? 58 : z1; return {n: v(1, 0, 0), o: v(x, 0, 0), q: [v(x, y0, z0), v(x, y0, z1), v(x, y1, z1), v(x, y1, z0)]}; }
+  function frQ(x0, x1, y0, y1){ return {n: v(0, 0, 1), o: v(0, 0, 0), q: [v(x0, y0, 0), v(x1, y0, 0), v(x1, y1, 0), v(x0, y1, 0)]}; }
+  function trQ(h, x0, x1, z0, z1){ return {n: v(0, 1, 0), o: v(0, h, 0), q: [v(x0, h, z0), v(x1, h, z0), v(x1, h, z1), v(x0, h, z1)]}; }
+  function L(a, b, k){ return a + (b - a) * k; }
+  /* משפחות: מצלמה [yaw, pitch, זום, מרכז x,y,z], מישור, מקטעים מודגשים (צד ימין = 1) ומסלול */
+  var ARM = ["ua1", "fa1", "hd1"], LEG = ["th1", "sk1", "ft1"];
+  var FAM = {
+    shS: {pl: "sag", cam: [90, 0, 1.25, -18, 118, 0], pq: sagQ(-18, 60, 214, -60, 70), hl: ARM, tr: ["wr"], view: "מבט מהצד"},
+    shF: {pl: "fr", cam: [0, 0, 1.25, -30, 118, 0], pq: frQ(-110, 30, 60, 214), hl: ARM, tr: ["wr"], view: "מבט מלפנים"},
+    shH: {pl: "tr", cam: [35, 40, 1.35, -20, 135, 10], pq: trQ(147, -100, 30, -50, 75), hl: ARM, tr: ["wr"], view: "מבט בזווית, מלמעלה"},
+    shR: {pl: "tr", cam: [28, 40, 1.6, -18, 115, 10], pq: trQ(117, -75, 20, -40, 60), hl: ["fa1", "hd1"], tr: ["wr"], view: "מבט בזווית, מלמעלה"},
+    elb: {pl: "sag", cam: [90, 0, 1.8, -18, 118, 0], pq: sagQ(-18, 70, 172, -30, 60), hl: ["fa1", "hd1"], tr: ["wr"], view: "מבט מהצד"},
+    fore: {pl: "tr", cam: [20, 24, 2.2, -24, 96, 0], pq: trQ(85, -55, 0, -22, 26), hl: ["hd1"], tr: ["th"], view: "מבט מלפנים, מלמעלה"},
+    wri: {pl: "sag", cam: [90, 0, 2.6, -18, 92, 0], pq: sagQ(-18, 62, 122, -24, 32), hl: ["hd1"], tr: ["hd"], view: "מבט מהצד, קרוב"},
+    hipS: {pl: "sag", cam: [90, 0, 1.3, -9, 82, 0], pq: sagQ(-9, -4, 150, -60, 95), hl: LEG, tr: ["an"], view: "מבט מהצד"},
+    hipF: {pl: "fr", cam: [0, 0, 1.3, -14, 82, 0], pq: frQ(-90, 45, -4, 150), hl: LEG, tr: ["an"], view: "מבט מלפנים"},
+    hipR: {pl: "tr", cam: [25, 45, 2.6, -9, 8, 6], pq: trQ(5, -42, 22, -20, 42), hl: LEG, tr: ["toe"], view: "מבט בזווית, מלמעלה"},
+    knS: {pl: "sag", cam: [90, 0, 1.6, -9, 55, -10], pq: sagQ(-9, -4, 110, -60, 40), hl: ["sk1", "ft1"], tr: ["an"], view: "מבט מהצד"},
+    knR: {pl: "tr", cam: [25, 40, 1.8, -9, 68, 30], pq: trQ(49, -42, 22, 18, 82), hl: ["sk1", "ft1"], tr: ["toe"], view: "מבט בזווית, מלמעלה"},
+    ank: {pl: "sag", cam: [90, 4, 3.6, -9, 12, 6], pq: sagQ(-9, -3, 36, -18, 34), hl: ["ft1"], tr: ["toe"], view: "מבט מהצד, קרוב"},
+    inv: {pl: "tr", cam: [0, 10, 5.2, -9, 7, 6], pq: trQ(0, -38, 20, -16, 30), hl: ["ft1"], tr: ["toe"], view: "מבט מלפנים"},
+    spR: {pl: "tr", cam: [25, 48, 1.3, 0, 125, 0], pq: trQ(147, -72, 72, -55, 60), hl: [], tr: ["wr"], both: 1, view: "מבט בזווית, מלמעלה"},
+    spS: {pl: "sag", cam: [90, 0, 1.05, 0, 112, 20], pq: sagQ(0, -4, 214, -70, 110), hl: [], tr: [], both: 1, view: "מבט מהצד"},
+    nk: {pl: "sag", cam: [90, 0, 2.4, 0, 158, 0], pq: sagQ(0, 128, 196, -32, 34), hl: [], tr: [], both: 1, view: "מבט מהצד, קרוב"},
+    sc: {pl: "tr", cam: [180, 8, 2.5, -8, 128, 0], pq: null, hl: [], tr: [], scap: 1, view: "מבט מאחור"}
+  };
+  /* q: הפרמטרים של צד אחד; g: הגו והצוואר. k: 0 = תחילת התנועה, 1 = סופה */
+  var MOVES = {
+    "sh:Flexion": ["shS", function(q, k){ q.u = q.f = flex(L(0, 160, k)); }],
+    "sh:Extension": ["shS", function(q, k){ q.u = q.f = flex(L(90, -45, k)); }],
+    "sh:Abduction": ["shF", function(q, k, sg){ q.u = q.f = abd(L(0, 160, k), sg); }],
+    "sh:Adduction": ["shF", function(q, k, sg){ q.u = q.f = abd(L(150, 0, k), sg); }],
+    "sh:Horizontal adduction": ["shH", function(q, k, sg){ q.u = q.f = horiz(L(90, -25, k), sg); }],
+    "sh:Horizontal abduction": ["shH", function(q, k, sg){ q.u = q.f = horiz(L(0, 115, k), sg); }],
+    "sh:Internal rotation": ["shR", function(q, k, sg){ q.f = horiz(L(0, -55, k), sg); }],
+    "sh:External rotation": ["shR", function(q, k, sg){ q.f = horiz(L(0, 70, k), sg); }],
+    "elbow:Flexion": ["elb", function(q, k){ q.f = flex(L(0, 140, k)); }],
+    "elbow:Extension": ["elb", function(q, k){ q.f = flex(L(140, 0, k)); }],
+    "fore:Supination": ["fore", function(q, k, sg){ q.u = q.f = abd(14, sg); q.ps = L(165, 0, k); }],
+    "wrist:Palmar flexion": ["wri", function(q, k){ q.hd = flex(L(0, 75, k)); }],
+    "wrist:Dorsiflexion": ["wri", function(q, k){ q.hd = flex(L(0, -65, k)); }],
+    "hip:Flexion": ["hipS", function(q, k){ var a = L(0, 80, k); q.lu = q.ld = flex(a); q.ft = flex(a + 90); }],
+    "hip:Extension": ["hipS", function(q, k){ var a = L(30, -25, k); q.lu = q.ld = flex(a); q.ft = flex(a + 90); }],
+    "hip:Abduction": ["hipF", function(q, k, sg){ q.lu = q.ld = abd(L(0, 40, k), sg); }],
+    "hip:Adduction": ["hipF", function(q, k, sg){ q.lu = q.ld = abd(L(40, -6, k), sg); }],
+    "hip:Internal rotation": ["hipR", function(q, k, sg){ q.ft = horiz(L(0, -40, k), sg); }],
+    "hip:External rotation": ["hipR", function(q, k, sg){ q.ft = horiz(L(0, 45, k), sg); }],
+    "knee:Flexion": ["knS", function(q, k){ var a = L(0, -120, k); q.ld = flex(a); q.ft = flex(a + 90); }],
+    "knee:Extension": ["knS", function(q, k){ var a = L(-120, 0, k); q.ld = flex(a); q.ft = flex(a + 90); }],
+    "knee:Internal rotation": ["knR", function(q, k, sg){ q.lu = flex(90); q.ft = horiz(L(0, -30, k), sg); }],
+    "knee:Rotation": ["knR", function(q, k, sg){ q.lu = flex(90); q.ft = horiz(L(-25, 25, k), sg); }],
+    "ankle:Dorsiflexion": ["ank", function(q, k){ q.ft = flex(L(90, 110, k)); }],
+    "ankle:Plantar flexion": ["ank", function(q, k){ q.ft = flex(L(90, 45, k)); }],
+    "ankle:Inversion": ["inv", function(q, k){ q.inv = L(0, 28, k); }],
+    "spine:Rotation": ["spR", function(q, k, sg, g){ q.u = q.f = abd(90, sg); g.tw = L(0, -40, k); }],
+    "spine:Rotation (same side)": ["spR", function(q, k, sg, g){ q.u = q.f = abd(90, sg); g.tw = L(0, -40, k); }],
+    "spine:Rotation (opposite side)": ["spR", function(q, k, sg, g){ q.u = q.f = abd(90, sg); g.tw = L(0, 40, k); }],
+    "spine:Flexion": ["spS", function(q, k, sg, g){ g.tf = L(0, 70, k); }],
+    "spine:Trunk flexion": ["spS", function(q, k, sg, g){ g.tf = L(0, 70, k); }],
+    "spine:Trunk extension": ["spS", function(q, k, sg, g){ g.tf = L(60, -15, k); }],
+    "neck:Extension": ["nk", function(q, k, sg, g){ g.nk = L(0, 45, k); }],
+    "scap:Elevation": ["sc", function(q, k){ q.el0 = L(0, 7, k); }],
+    "scap:Depression": ["sc", function(q, k){ q.el0 = L(0, -4, k); }],
+    "scap:Protraction": ["sc", function(q, k){ q.pr0 = L(0, 7, k); }],
+    "scap:Retraction": ["sc", function(q, k){ q.pr0 = L(0, -4, k); }],
+    "scap:Adduction (Retraction)": ["sc", function(q, k){ q.pr0 = L(0, -4, k); }],
+    "scap:Upward rotation": ["sc", function(q, k, sg){ q.ur0 = L(0, 28, k); q.u = q.f = abd(q.ur0 * 3.6, sg); }],
+    "scap:Medial rotation": ["sc", function(q, k){ q.ur0 = L(0, -10, k); }]
+  };
+  MOVES["hip:Lateral rotation"] = MOVES["hip:External rotation"];
+  function poseM(mv, t){
+    var k = (1 - Math.cos(TAU * t)) / 2, g = {tw: 0, tf: 0, nk: 0};
+    var P = {sh: [], el: [], wr: [], hp: [], kn: [], an: [], toe: [], hand: [], foot: [], scap: [], th: [], thb: [], hd: []};
+    [1, -1].forEach(function(sg, i){
+      var q = {u: DOWN, f: DOWN, lu: DOWN, ld: DOWN, ft: v(0, 0, 1), hd: null, ps: null, inv: null, el0: 0, pr0: 0, ur0: 0};
+      if (i === 1 || mv.both) mv.fn(q, k, sg, g);
+      var T = function(p){ return bend(rotY(p, g.tw), g.tf); };
+      var sh = v(sg * (18 + q.pr0 * .8), 147 + q.el0, q.pr0 * .5), hp = v(sg * 9, 92, 0);
+      var el = add(sh, mul(q.u, 30)), wr = add(el, mul(q.f, 26)), kn = add(hp, mul(q.lu, 44)), an = add(kn, mul(q.ld, 43));
+      P.sh[i] = T(sh); P.el[i] = T(el); P.wr[i] = T(wr); P.hp[i] = hp; P.kn[i] = kn; P.an[i] = an; P.toe[i] = add(an, mul(q.ft, 15));
+      if (q.hd) P.hd[i] = T(add(wr, mul(q.hd, 13)));
+      if (q.ps != null) {
+        var ps = q.ps * D2R, tv = v(sg * Math.cos(ps), 0, Math.sin(ps)), nrm = v(-sg * Math.sin(ps), 0, Math.cos(ps)), d = v(0, -1, 0);
+        P.hand[i] = {q: [add(wr, mul(tv, 4)), add(wr, mul(tv, -4)), add(add(wr, mul(tv, -4)), mul(d, 15)), add(add(wr, mul(tv, 4)), mul(d, 15))], n: nrm};
+        P.thb[i] = add(add(wr, mul(tv, 4)), mul(d, 2)); P.th[i] = add(add(wr, mul(tv, 9)), mul(d, 9));
+      }
+      if (q.inv != null) {
+        var b = q.inv * D2R, n = v(-sg * Math.sin(b), -Math.cos(b), 0), l = v(sg * Math.cos(b), -Math.sin(b), 0);
+        var c0 = add(an, v(0, -3, 0)), fw = v(0, 0, 1), heel = add(c0, mul(fw, -4)), tip = add(c0, mul(fw, 16));
+        P.foot[i] = {q: [add(heel, mul(l, 4.5)), add(tip, mul(l, 4.5)), add(tip, mul(l, -4.5)), add(heel, mul(l, -4.5))], n: n, box: mul(n, -5)};
+        P.toe[i] = add(tip, mul(l, 4.5));
+      }
+      if (mv.scap) {
+        var cc = v(sg * (11 + q.pr0), 136 + q.el0, -9 + q.pr0 * .3), ga = sg * q.ur0 * D2R;
+        P.scap[i] = [v(sg * -4, 11, 0), v(sg * -2, -19, 0), v(sg * 8, 11, 0)].map(function(p){
+          return add(cc, v(p[0] * Math.cos(ga) - p[1] * Math.sin(ga), p[0] * Math.sin(ga) + p[1] * Math.cos(ga), 0)); });
+      }
+    });
+    return {P: P, s: 0, c01: k, tw: g.tw, tf: g.tf, nk: g.nk, el0: 0, lab: null};
+  }
+  function moveSpec(key){
+    var m = MOVES[key]; if (!m) return null; var f = FAM[m[0]];
+    return {fn: m[1], pl: f.pl, cam: f.cam, pq: f.pq, hl: f.hl, tr: f.tr, both: !!f.both, scap: !!f.scap, view: f.view};
+  }
+  /* opt: {name: שם התנועה (מוצג בזמן התנועה), title: כותרת, note: שורת הסבר} */
+  function moveTo(host, key, opt){
+    var mv = moveSpec(key); if (!mv) return false; opt = opt || {};
+    mv.name = opt.name || key;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    host.innerHTML = '<div class="pla pla-mv" data-on="1" style="--c:var(--pl-' + mv.pl + ')">'
+      + '<div class="pla-mvh"><b></b><button type="button" class="pla-btn pla-pp"></button></div>'
+      + '<div class="pla-stage" role="img"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg"></svg><span class="pla-now" aria-live="polite"></span><span class="pla-view"></span></div>'
+      + '<p class="pla-mvn"></p></div>';
+    var el = host.firstChild, st = {pl: mv.pl, sub: null, t: reduce ? .5 : 0, play: !reduce, cam: mv.cam.slice(), mv: mv, last: 0};
+    st.svg = el.querySelector("svg"); st.now = el.querySelector(".pla-now");
+    el.querySelector(".pla-mvh b").textContent = (opt.title || "") + " · מישור " + PL[mv.pl].he;
+    el.querySelector(".pla-view").textContent = mv.view;
+    var note = el.querySelector(".pla-mvn"); note.textContent = opt.note || ""; note.hidden = !opt.note;
+    el.querySelector(".pla-stage").setAttribute("aria-label", "הדגמה מונפשת: " + (opt.title || ""));
+    var pp = el.querySelector(".pla-pp"), raf = 0;
+    function paint(){ pp.textContent = st.play ? "⏸ עצירה" : "▶ הפעלה"; draw(st); }
+    function tick(ts){
+      raf = 0; if (!document.body.contains(el)) return;
+      var dt = st.last ? Math.min(.05, (ts - st.last) / 1000) : 0; st.last = ts;
+      st.t = (st.t + dt / 3) % 1; paint();
+      if (st.play) raf = requestAnimationFrame(tick); else st.last = 0;
+    }
+    function play(on){ st.play = on; paint(); if (on && !raf) { st.last = 0; raf = requestAnimationFrame(tick); } }
+    pp.onclick = function(){ play(!st.play); };
+    el.querySelector(".pla-stage").onclick = function(){ play(!st.play); };
+    paint(); if (st.play) play(true);
+    return true;
+  }
+
   function f1(n){ return n.toFixed(1); }
   function path(pts){ return "M" + pts.map(function(p){ return f1(p[0]) + " " + f1(p[1]); }).join("L"); }
   function draw(st){
     var pl = st.pl, sub = st.sub, t = st.t, W = 360, H = 300;
     var cam = Cam(st.cam, W, 152), S = cam.S, K = st.cam[2];
-    var res = pose(pl, sub, t), P = res.P, pq = planeQuad(pl, sub);
+    var mv = st.mv, res = mv ? poseM(mv, t) : pose(pl, sub, t), P = res.P, pq = mv ? mv.pq : planeQuad(pl, sub);
     var g = pq ? cam.raw(add(pq.o, pq.n))[2] - cam.raw(pq.o)[2] : 1;
     function side(m){ if (!pq) return 1; var d = (m[0] - pq.o[0]) * pq.n[0] + (m[1] - pq.o[1]) * pq.n[1] + (m[2] - pq.o[2]) * pq.n[2]; return Math.abs(d) < 3 ? 1 : (d * g > 0 ? 1 : -1); }
     var torsoDepth = cam.raw(v(0, 120, 0))[2], items = [];
-    function seg(a, b, w){
+    function hl(nm){ return mv && nm && mv.hl.indexOf(nm) >= 0; }
+    function seg(a, b, w, nm){
       var A = S(a), B = S(b), m = mul(add(a, b), .5), dep = (A[2] + B[2]) / 2, ww = w * K / 1.2;
-      var cls = dep < torsoDepth - 3 ? "bf" : "bn", d = path([A, B]);
-      items.push({d: dep, s: side(m), h: '<path class="bo" stroke-width="' + f1(ww + 4) + '" d="' + d + '"/><path class="' + cls + '" stroke-width="' + f1(ww) + '" d="' + d + '"/>'});
+      var cls = hl(nm) ? "hl" : dep < torsoDepth - 3 ? "bf" : "bn", d = path([A, B]);
+      items.push({d: dep, s: side(m), h: '<path class="bo" style="stroke-width:' + f1(ww + 4) + '" d="' + d + '"/><path class="' + cls + '" style="stroke-width:' + f1(ww) + '" d="' + d + '"/>'});
     }
-    function dot(c, r){ var C = S(c), cls = C[2] < torsoDepth - 3 ? "ff" : "fn"; items.push({d: C[2] + .5, s: side(c), h: '<circle class="' + cls + '" cx="' + f1(C[0]) + '" cy="' + f1(C[1]) + '" r="' + f1(r * K) + '"/>'}); }
-    function plate(o){   /* לוח (כף יד / סוליה): כתום כשהצד הצבוע פונה למצלמה. box = עובי (כף רגל) */
+    function dot(c, r, nm){ var C = S(c), cls = hl(nm) ? "hlf" : C[2] < torsoDepth - 3 ? "ff" : "fn"; items.push({d: C[2] + .5, s: side(c), h: '<circle class="' + cls + '" cx="' + f1(C[0]) + '" cy="' + f1(C[1]) + '" r="' + f1(r * K) + '"/>'}); }
+    function plate(o, nm){   /* לוח (כף יד / סוליה): כתום כשהצד הצבוע פונה למצלמה. box = עובי (כף רגל) */
       var Q = o.q.map(S), c = mul(o.q.reduce(function(a, p){ return add(a, p); }, v(0, 0, 0)), .25);
       var facing = cam.raw(add(c, o.n))[2] - cam.raw(c)[2] > 0, dep = Q.reduce(function(a, p){ return a + p[2]; }, 0) / 4;
-      var body = dep < torsoDepth - 3 ? "ff" : "fn", h = "";
+      var body = hl(nm) ? "hlf" : dep < torsoDepth - 3 ? "ff" : "fn", h = "";
       if (o.box) { h = '<path class="' + body + '" d="' + path(hull(Q.concat(o.q.map(function(p){ return S(add(p, o.box)); })))) + 'Z"/>'; if (facing) h += '<path class="pal" d="' + path(Q) + 'Z"/>'; }
       else h = '<path class="' + (facing ? "pal" : body) + '" d="' + path(Q) + 'Z"/>';
       items.push({d: dep + .3, s: side(c), h: h});
     }
     for (var i = 0; i < 2; i++) {
-      seg(P.hp[i], P.kn[i], 13); seg(P.kn[i], P.an[i], 11);
-      if (P.foot[i]) plate(P.foot[i]); else seg(P.an[i], P.toe[i], 8);
-      seg(P.sh[i], P.el[i], 10); seg(P.el[i], P.wr[i], 8.5);
-      if (P.hand[i]) { plate(P.hand[i]); seg(P.thb[i], P.th[i], 3.5); } else dot(P.wr[i], 4.2);
+      seg(P.hp[i], P.kn[i], 13, "th" + i); seg(P.kn[i], P.an[i], 11, "sk" + i);
+      if (P.foot[i]) plate(P.foot[i], "ft" + i); else seg(P.an[i], P.toe[i], 8, "ft" + i);
+      seg(P.sh[i], P.el[i], 10, "ua" + i); seg(P.el[i], P.wr[i], 8.5, "fa" + i);
+      if (P.hand[i]) { plate(P.hand[i], "hd" + i); seg(P.thb[i], P.th[i], 3.5, "hd" + i); }
+      else if (P.hd && P.hd[i]) seg(P.wr[i], P.hd[i], 7, "hd" + i); else dot(P.wr[i], 4.2, "hd" + i);
     }
     /* פלג גוף עליון: מעטפת של נקודות הגו (עובד מכל זווית). בסיבוב הגו החלק העליון מסתובב מעל האגן */
     var rows = [[19, 149 + res.el0 * .5], [15, 118], [15, 90]];
     function torso(rs, sd){
       var tp = [];
-      rs.forEach(function(r){ var a = res.tw * Math.max(0, Math.min(1, (r[1] - 92) / 50)); [-1, 1].forEach(function(sx){ [-7, 7].forEach(function(z){ tp.push(S(rotY(v(sx * r[0], r[1], z), a))); }); }); });
+      rs.forEach(function(r){ var a = res.tw * Math.max(0, Math.min(1, (r[1] - 92) / 50)); [-1, 1].forEach(function(sx){ [-7, 7].forEach(function(z){ tp.push(S(bend(rotY(v(sx * r[0], r[1], z), a), res.tf))); }); }); });
       items.push({d: torsoDepth - (sd < 0 ? 1 : 0), s: sd, h: '<path class="tor" d="' + path(hull(tp)) + 'Z"/>'});
     }
     if (pq && pq.n[1] === 1 && pq.o[1] > 92 && pq.o[1] < 150) {   /* המישור האופקי חותך את הגו */
@@ -237,18 +388,21 @@
       torso(rows.filter(function(r){ return r[1] >= hh; }).concat([[wh, hh]]), g > 0 ? 1 : -1);
       torso([[wh, hh]].concat(rows.filter(function(r){ return r[1] < hh; })), g > 0 ? -1 : 1);
     } else torso(rows, 1);
-    seg(rotY(v(0, 150 + res.el0 * .3, 0), res.tw), rotY(v(0, 158, 0), res.tw), 9);
-    var hd = S(v(0, 171, 0)), ns = S(rotY(v(0, 171, 11.5), res.tw));
+    function up(p){ return bend(rotY(p, res.tw), res.tf); }
+    function head(p){ return up(res.nk ? bend(p, -res.nk, 158) : p); }
+    seg(up(v(0, 150 + res.el0 * .3, 0)), up(v(0, 158, 0)), 9);
+    var hd = S(head(v(0, 171, 0))), ns = S(head(v(0, 171, 11.5)));
     items.push({d: hd[2] + 1, s: 1, h: '<circle class="fn" cx="' + f1(hd[0]) + '" cy="' + f1(hd[1]) + '" r="' + f1(12 * K) + '"/>'
       + (ns[2] > hd[2] - 2 ? '<circle class="nose" cx="' + f1(ns[0]) + '" cy="' + f1(ns[1]) + '" r="' + f1(2.2 * K) + '"/>' : '')});
-    if (sub === "scap") {   /* עמוד השדרה והשכמות על הגב */
+    if (P.scap.length) {   /* עמוד השדרה והשכמות על הגב */
       items.push({d: torsoDepth + 20, s: 1, h: '<path class="spn" d="' + path([S(v(0, 152, -9)), S(v(0, 96, -9))]) + '"/>'
         + P.scap.map(function(q){ return '<path class="scp" d="' + path(q.map(S)) + 'Z"/>'; }).join("")});
     }
     /* מסלולי התנועה (מקווקו) לאורך כל המחזור */
-    var keys = {hor: ["wr"], rot: ["wr", "toe"], pron: ["th"], inv: ["toe"], scap: [], spine: ["wr"], ankle: ["toe"], arms: ["wr"], legs: ["an"], both: ["wr", "an"]}[sub] || [], trc = "";
+    var keys = mv ? mv.tr : {hor: ["wr"], rot: ["wr", "toe"], pron: ["th"], inv: ["toe"], scap: [], spine: ["wr"], ankle: ["toe"], arms: ["wr"], legs: ["an"], both: ["wr", "an"]}[sub] || [], trc = "";
     keys.forEach(function(k){ for (var j = 0; j < 2; j++) {
-      var pts = []; for (var n = 0; n <= 48; n++) pts.push(S(pose(pl, sub, n / 48).P[k][j]));
+      if (mv && !mv.both && j === 0) continue;   /* בתנועה של שריר זז רק הצד הימני */
+      var pts = []; for (var n = 0; n <= 48; n++) pts.push(S((mv ? poseM(mv, n / 48) : pose(pl, sub, n / 48)).P[k][j]));
       trc += '<path class="trc" d="' + path(pts) + '"/>';
     } });
     var plane = "";
@@ -267,7 +421,7 @@
     var front = items.filter(function(it){ return it.s >= 0; }).sort(function(a, b){ return a.d - b.d; });
     st.svg.innerHTML = '<ellipse class="gnd" cx="' + f1(gnd[0]) + '" cy="' + f1(gnd[1] + 2) + '" rx="' + f1(38 * K) + '" ry="' + f1((5 + 8 * Math.sin(Math.abs(st.cam[1]) * D2R)) * K) + '"/>'
       + back.map(function(i){ return i.h; }).join("") + plane + trc + front.map(function(i){ return i.h; }).join("");
-    st.now.textContent = nowLabel(pl, sub, t, res);
+    st.now.textContent = mv ? (Math.sin(TAU * t) >= -1e-9 ? mv.name : "↩ חזרה") : nowLabel(pl, sub, t, res);
   }
 
   function mount(el){
@@ -342,7 +496,7 @@
   }
 
   function scan(root){ (root || document).querySelectorAll(".pla:not([data-on])").forEach(mount); }
-  window.RTPlanes = {scan: scan};
+  window.RTPlanes = {scan: scan, move: moveTo, has: function(key){ return !!MOVES[key]; }};
   function start(){ scan(); new MutationObserver(function(){ scan(); }).observe(document.body, {childList: true, subtree: true}); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

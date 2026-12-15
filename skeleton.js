@@ -464,6 +464,17 @@
     + ".sk-chip.em{background:#F59E0B;color:#1b1400}"
     + ":root[data-theme=dark] .sk-chip.ap{color:#FBBF24}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sk-chip.ap{color:#FBBF24}}"
     + ".sk-panel p{margin:4px 0 0}.sk-hint{color:var(--muted)}"
+    /* movement tags (muscle card): colour = plane, as in planes.js; outline only = assists; dashed = reverse action */
+    + ".sk{--mv-s:#2C6AD6;--mv-f:#8549CC;--mv-t:#1C9461}"
+    + ":root[data-theme=dark] .sk{--mv-s:#82AAFF;--mv-f:#C29CFF;--mv-t:#5ECC93}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sk{--mv-s:#82AAFF;--mv-f:#C29CFF;--mv-t:#5ECC93}}"
+    + ".mv-h{font-weight:800;margin:10px 0 0}.mv-g{margin-top:6px}.mv-gl{font-size:12.5px;font-weight:700;color:var(--muted)}.mv-cs{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}"
+    + ".mv-c{font:700 13.5px var(--body);border-radius:999px;padding:3px 10px;border:1.5px solid var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent);color:var(--pc);cursor:pointer;line-height:1.35}"
+    + ".mv-c.pl-s{--pc:var(--mv-s)}.mv-c.pl-f{--pc:var(--mv-f)}.mv-c.pl-t{--pc:var(--mv-t)}.mv-c.pl-n{--pc:var(--muted)}"
+    + ".mv-c.r-as,.mv-c.r-note{background:transparent;font-weight:600}.mv-c.r-rev{border-style:dashed;background:transparent}"
+    + ".mv-c small{font-weight:600;font-size:11.5px;opacity:.85}.mv-c[aria-pressed=true]{background:var(--pc);color:var(--paper)}"
+    + "span.mv-c{cursor:default}.mv-c:focus-visible{outline:3px solid var(--pc);outline-offset:2px}"
+    + ".mv-lg{font-size:12.5px;color:var(--muted);margin-top:8px!important}.mv-lg i{font-style:normal;font-weight:800}"
+    + ".mv-cnd{font-size:14px;margin-top:8px!important;padding:5px 9px;border-radius:8px;background:var(--accent-soft)}"
     + ".sk-q{font:800 19px var(--display);margin:0 0 4px}.sk-q b{color:var(--accent)}"
     + ".sk-score{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}"
     + ".sk-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}"
@@ -624,11 +635,52 @@
     /* ----- panel and bubble ----- */
     function sayBtn(id){ return canSpeak ? '<button type="button" class="sk-say" data-say="' + id + '" aria-label="הקראת השם ' + tterm(id) + '" title="הקראה">🔊</button>' : ''; }
     function tterm(id){ return MU[id] && sys === "mus" ? MU[id].en : term(B[id]); }
+    /* Movement tags: grouped by the part of the muscle and the joint, in the order of the presentation.
+       A tag with a plane plays the movement (planes.js, loaded on the first click); a tag with a condition shows it. */
+    function moves(id){
+      var gs = [], by = {};
+      MU[id].mv.forEach(function(e, n){ var k = (e.p || "") + "|" + e.j; if (!by[k]) { by[k] = []; gs.push({p: e.p, j: e.j, l: by[k]}); } by[k].push(n); });
+      return '<p class="mv-h">תנועות</p>' + gs.map(function(g){
+        return '<div class="mv-g"><div class="mv-gl">' + lt([g.p, JN[g.j]].filter(Boolean).join(" · ")) + '</div><div class="mv-cs">' + g.l.map(function(n){
+          var e = MU[id].mv[n], play = e.pl && e.r !== "fn", cls = "mv-c pl-" + (e.pl || "n") + (e.r ? " r-" + e.r : "");
+          var txt = (e.r === "rev" ? "↺ " : play ? "▶ " : "") + e.m + (e.r && e.r !== "rev" ? ' <small>· ' + ROLE[e.r] + '</small>' : e.r === "rev" ? ' <small>· הפוכה</small>' : "");
+          var lab = JN[e.j] + ", " + e.m + (e.pl ? ", מישור " + PLN[e.pl] : "") + (e.r ? ", " + ROLE[e.r] : "");
+          return play || e.c ? '<button type="button" class="' + cls + '" data-mv="' + id + ':' + n + '" aria-pressed="false" aria-label="' + lab + '">' + txt + '</button>'
+            : '<span class="' + cls + '" title="' + lab + '">' + txt + '</span>';
+        }).join("") + '</div></div>';
+      }).join("") + '<p class="mv-cnd" hidden></p><div class="mv-p"></div>'
+        + '<p class="mv-lg">צבע = מישור: <i style="color:var(--mv-s)">חיצי</i> · <i style="color:var(--mv-f)">חזיתי</i> · <i style="color:var(--mv-t)">אופקי</i>. ▶ = לחצו להדגמה. מסגרת בלבד = מסייע, מקווקו = פעולה הפוכה.</p>';
+    }
+    var PLV = "20261215b", plQ = null;
+    function needPlanes(cb){
+      if (window.RTPlanes && window.RTPlanes.move) return cb();
+      if (plQ) { plQ.push(cb); return; } plQ = [cb];
+      var sc = document.createElement("script"); sc.src = "/planes.js?v=" + PLV;
+      sc.onload = function(){ var q = plQ; plQ = null; q.forEach(function(f){ f(); }); };
+      sc.onerror = function(){ plQ = null; };
+      document.head.appendChild(sc);
+    }
+    function showMove(btn){
+      var pr = btn.dataset.mv.split(":"), id = pr[0], e = MU[id].mv[+pr[1]], on = btn.getAttribute("aria-pressed") !== "true";
+      var box = btn.closest(".sk-panel") || panel, cnd = box.querySelector(".mv-cnd"), pl = box.querySelector(".mv-p");
+      box.querySelectorAll("[data-mv]").forEach(function(b){ b.setAttribute("aria-pressed", String(on && b === btn)); });
+      var note = [e.p, e.c].filter(Boolean).join(": ");
+      if (!on) { cnd.hidden = true; pl.innerHTML = ""; return; }
+      var play = e.pl && e.r !== "fn";
+      cnd.hidden = !note || play; cnd.innerHTML = lt(note);
+      if (!play) { pl.innerHTML = ""; return; }
+      pl.innerHTML = '<p class="sk-hint">טוען הדגמה…</p>';
+      needPlanes(function(){
+        if (btn.getAttribute("aria-pressed") !== "true" || !document.body.contains(pl)) return;
+        if (!window.RTPlanes.move(pl, e.j + ":" + e.en, {title: [e.p, JN[e.j], e.m].filter(Boolean).join(" · "), name: e.m + " (" + e.en + ")",
+          note: [e.r ? ROLE[e.r] : "", e.c].filter(Boolean).join(": ")})) pl.innerHTML = "";
+      });
+    }
     function info(id){
       if (sys === "mus") { var m = MU[id];
         return '<h4 class="la-main"><span>' + m.he + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en" lang="en" dir="ltr">' + m.en + '</span></div>'
           + '<div class="sk-chips"><span class="sk-chip">' + RG[m.reg] + '</span><span class="sk-chip ap">' + (m.deep ? "שכבה עמוקה" : "שכבה שטחית") + '</span>' + (XT[id] ? '<span class="sk-chip xt">✨ העשרה · לא למבחן</span>' : EM[id] ? '<span class="sk-chip em">🎯 דגש של המרצה</span>' : "") + '</div>'
-          + '<dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(m.o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(m.i) + '</dd><dt>פעולה</dt><dd>' + lt(m.a) + '</dd></dl>';
+          + '<dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(m.o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(m.i) + '</dd></dl>' + moves(id);
       }
       var b = B[id];
       return '<h4 class="la-main"><span>' + b.pr + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en">' + (b.la ? 'בלטינית: <bdi lang="la">' + b.la + '</bdi>' : 'באנגלית: <bdi lang="en">' + b.en + '</bdi>') + '</span></div><div class="sk-chips"><span class="sk-chip ' + (b.g === AP ? "ap" : b.mk ? "mk" : "") + '">' + b.g + '</span>'
@@ -757,6 +809,8 @@
     root.addEventListener("click", function(e){
       var c = function(s){ return e.target.closest && e.target.closest(s); }, el;
       if ((el = c("[data-say]"))) { e.stopPropagation(); say(el.dataset.say, el, sys === "mus" ? MU[el.dataset.say].en : null); return; }
+      if ((el = c("[data-mv]"))) { showMove(el); return; }
+      if (c(".mv-p")) return;
       if ((el = c(".mu"))) { pick(el.dataset.m, e); return; }
       if ((el = c(".bone-only .sk-bone"))) { pick(el.dataset.b, el.closest(".sk-sideview") ? null : e); return; }
       if ((el = c("[data-pick]")) || (el = c("[data-mpick]"))) { explore(el.dataset.pick || el.dataset.mpick); return; }
