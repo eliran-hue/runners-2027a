@@ -274,7 +274,7 @@ td.lo{font-weight:700;color:var(--bad)}
 .tl-eg{font-size:14px;color:var(--muted);margin-top:4px}
 @media (max-width:560px){.tl-i{grid-template-columns:1fr}}
 table.nw{min-width:0}
-</style><script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215e" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head>
+</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261215e" defer></script><script src="/sync.js?v=20261214a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head>
 <body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/enrichment/">העשרה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">תזונה לרצים</span></nav>
@@ -913,17 +913,21 @@ function renderRail(){
 }
 function go(id){cur=id;store.set("nutr.cur",cur);render();window.scrollTo({top:0})}
 function quizHTML(c){
-  return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2>
-  ${c.quiz.map((q,qi)=>{const ord=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return `<div class="qitem" data-q="${qi}"><div class="qt">${qi+1}. ${q[0]}</div><div class="opts">${ord.map(oi=>`<button class="opt" data-o="${oi}">${q[1][oi]}</button>`).join("")}</div><div class="expl" hidden></div></div>`}).join("")}
-  <div class="score"><span id="scoreTxt">ענית על 0 מתוך ${c.quiz.length}</span><button class="btn" id="redo">התחל מחדש</button></div></section>`;
+  /* RT (topics.js): without questions on enrichment sub-topics, and a 🎯 tag on emphasised ones */
+  const QZ=RT.quiz(c);
+  if(!QZ.length)return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2><p>כל השאלות בפרק הזה עוסקות בנושאים שמסומנים <b>העשרה · לא למבחן</b>, ולכן אין בו בוחן.</p></section>`;
+  return `<section class="quiz" aria-label="בוחן"><div class="eyebrow">סוף הפרק</div><h2>בדוק את עצמך</h2>${RT.cut(c)}
+  ${QZ.map((q,qi)=>{const ord=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);return `<div class="qitem" data-q="${qi}"><div class="qt">${qi+1}. ${q[0]}${RT.emQ(q)}</div><div class="opts">${ord.map(oi=>`<button class="opt" data-o="${oi}">${q[1][oi]}</button>`).join("")}</div><div class="expl" hidden></div></div>`}).join("")}
+  <div class="score"><span id="scoreTxt">ענית על 0 מתוך ${QZ.length}</span><button class="btn" id="redo">התחל מחדש</button></div></section>`;
 }
 function wireQuiz(c){
+  const QZ=RT.quiz(c);if(!QZ.length)return;
   let answered=0,right=0;
   const upd=()=>{const t=document.getElementById("scoreTxt");
-    t.textContent=answered<c.quiz.length?`ענית על ${answered} מתוך ${c.quiz.length}`:`סיימת: ${right} מתוך ${c.quiz.length} נכונות. ${right===c.quiz.length?"מצוין, הפרק בכיס!":right>=c.quiz.length*0.7?"כמעט! חזור על ההסברים של מה שפספסת.":"כדאי לקרוא שוב את הפרק ולנסות שוב."}`;
-    if(answered===c.quiz.length&&right>=Math.ceil(c.quiz.length*0.7)){done[c.id]=true;store.set("nutr.done",done);renderRail()}};
+    t.textContent=answered<QZ.length?`ענית על ${answered} מתוך ${QZ.length}`:`סיימת: ${right} מתוך ${QZ.length} נכונות. ${right===QZ.length?"מצוין, הפרק בכיס!":right>=QZ.length*0.7?"כמעט! חזור על ההסברים של מה שפספסת.":"כדאי לקרוא שוב את הפרק ולנסות שוב."}`;
+    if(answered===QZ.length&&right>=Math.ceil(QZ.length*0.7)){done[c.id]=true;store.set("nutr.done",done);renderRail()}};
   document.querySelectorAll(".qitem").forEach(el=>{
-    const q=c.quiz[+el.dataset.q];
+    const q=QZ[+el.dataset.q];
     el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
       const oi=+b.dataset.o;el.querySelectorAll(".opt").forEach(x=>x.disabled=true);
       el.querySelector(`[data-o="${q[2]}"]`).classList.add("right");

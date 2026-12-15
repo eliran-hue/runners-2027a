@@ -9,7 +9,8 @@ require __DIR__ . '/_helpers.php';
    חומר העשרה: GET מחזיר גם extra: {url: [chapterIds]}; POST {url, chapter, extra: true|false}.
    לפרק העשרה אין מצב לימוד: סימון העשרה מוחק ממנו "בלימוד"/"עוד לא נלמד", ו-POST state עליו נדחה (extra_chapter).
    נושא בתוך פרק שמסומן "העשרה · לא למבחן" (למשל שריר ביחידה 5): GET מחזיר xtopics: {url: [topicIds]};
-   POST {url, topic, xt: true|false}. הנושאים מוגדרים בקטלוג (chapters[].topics, scripts/build_catalog.py).
+   POST {url, topic, xt: true|false}. הנושאים: שרירי יחידה 5 בקטלוג (scripts/build_catalog.py), ותתי-הנושאים (כותרות h3) בכל הפרקים
+   ב-_topics.php (scripts/build_topics.js, topics.js).
    העמודים (unit5, exam, skeleton.js) מסמנים את הנושא ומוציאים אותו מהבחנים; nav.js שומר עותק ב-localStorage (runners.xt).
    נושא שהמרצה הדגישה ("🎯 דגש של המרצה", צפוי במבחן): GET מחזיר etopics: {url: [topicIds]}; POST {url, topic, em: true|false}.
    נושא הוא או העשרה או דגש, לא שניהם: סימון אחד מוחק את השני. nav.js שומר עותק ב-runners.et. */
@@ -17,6 +18,13 @@ header('Cache-Control: private, no-store');
 $u = current_user();
 if (!$u) json_error('not_logged_in', 401);
 $catalog = require __DIR__ . '/_catalog.php';
+/* תתי-הנושאים בכל פרק (scripts/build_topics.js → _topics.php), אחרי השרירים של יחידה 5 שכבר בקטלוג */
+$TOPICS = is_file(__DIR__ . '/_topics.php') ? (require __DIR__ . '/_topics.php') : [];
+foreach ($catalog as &$cp) foreach ($cp['chapters'] as &$cc) {
+    $more = $TOPICS[$cp['url']][$cc['id']] ?? [];
+    if ($more) $cc['topics'] = array_merge($cc['topics'] ?? [], $more);
+}
+unset($cp, $cc);
 $valid = [];
 foreach ($catalog as $p) foreach ($p['chapters'] as $c) $valid[$p['url']][$c['id']] = true;
 $validTopic = [];

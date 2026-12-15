@@ -571,7 +571,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
               /* לפרק העשרה אין מצב לימוד */
               (isx?"":`<span class="seg" role="group" aria-label="מצב בכיתה: ${esc(ch.title)}">`+ST.map(([k,l])=>`<button type="button" data-u="${esc(p.url)}" data-c="${esc(ch.id)}" data-s="${k}" aria-pressed="${k===cur}">${l}</button>`).join("")+`</span>`)+`</span>`+
               (ch.topics&&ch.topics.length?`<div class="xti"><div class="xl">נושאים בפרק:</div><div class="xc">`+ch.topics.map(t=>{const st=xt.includes(t.id)?"xt":em.includes(t.id)?"em":"";
-                return `<button type="button" class="xtb" data-u="${esc(p.url)}" data-t="${esc(t.id)}" data-st="${st}" aria-pressed="${st===XMODE}" title="${st==="xt"?"מסומן: העשרה, לא למבחן":st==="em"?"מסומן: דגש של המרצה":"לא מסומן"}">${esc(t.name)}<small lang="en">${esc(t.en)}</small></button>`}).join("")+`</div></div>`:"")+`</div>`}).join("")+`</details>`}).join("")+`</details>`}).join("");
+                return `<button type="button" class="xtb" data-u="${esc(p.url)}" data-t="${esc(t.id)}" data-st="${st}" aria-pressed="${st===XMODE}" title="${st==="xt"?"מסומן: העשרה, לא למבחן":st==="em"?"מסומן: דגש של המרצה":"לא מסומן"}">${esc(t.name)}${t.en?`<small lang="en">${esc(t.en)}</small>`:""}</button>`}).join("")+`</div></div>`:"")+`</div>`}).join("")+`</details>`}).join("")+`</details>`}).join("");
   }
   document.querySelectorAll("[data-xm]").forEach(b=>b.onclick=()=>{XMODE=b.dataset.xm;document.querySelectorAll("[data-xm]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(NYC)drawNy()});
   $("nyList").addEventListener("click",e=>{
