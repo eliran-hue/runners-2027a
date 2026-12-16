@@ -481,7 +481,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   /* ---------- מיון טבלת המשתמשים (ברירת מחדל: לפי שם, א׳–ת׳) ---------- */
   const brDone=u=>(u.done.anat||0)+(u.done.phys||0)+(u.done.train||0)+(u.done.plan||0)+(u.done.meth||0);
   const sciDone=u=>SCI_TOPICS.reduce((a,t)=>a+Math.min(u.done[t[1]]||0,t[2]),0);
-  let sortKey="name",sortDir=1;
+  let sortKey="seen",sortDir=-1; /* ברירת מחדל: הפעילות האחרונה למעלה */
   const coll=new Intl.Collator("he",{sensitivity:"base",numeric:true});
   /* ערך למיון; null = ריק, ותמיד בסוף הרשימה בשני הכיוונים */
   const SORT_VAL={
