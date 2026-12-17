@@ -1210,6 +1210,62 @@ return json_decode(<<<'JSON'
    }
   ]
  },
+ "/branch/strength/": {
+  "overview": [
+   {
+    "id": "overview~5nbwnb",
+    "name": "מה יש במפגש"
+   },
+   {
+    "id": "overview~10uzwfu",
+    "name": "הטבלה המלאה"
+   }
+  ],
+  "legs": [
+   {
+    "id": "legs~56fqa2",
+    "name": "סקוואט עם משקל גוףBodyweight squat"
+   },
+   {
+    "id": "legs~qk1muy",
+    "name": "מכרעיםLunges"
+   },
+   {
+    "id": "legs~6275ky",
+    "name": "עליות מדרגהStep-up"
+   }
+  ],
+  "hip": [
+   {
+    "id": "hip~vqd0n9",
+    "name": "גשר אחוריGlute bridge"
+   },
+   {
+    "id": "hip~1ua2w8s",
+    "name": "דדליפטDeadlift · Hip hinge"
+   }
+  ],
+  "calf": [
+   {
+    "id": "calf~eoimd6",
+    "name": "עליית בהונותCalf raise"
+   }
+  ],
+  "core": [
+   {
+    "id": "core~1bhkgqy",
+    "name": "פלאנק / \"בננה\"Plank"
+   },
+   {
+    "id": "core~plpytw",
+    "name": "פלאנק צידיSide plank"
+   },
+   {
+    "id": "core~r2ml4z",
+    "name": "Hollow hold"
+   }
+  ]
+ },
  "/science/anatomy/unit1/": {
   "cell": [
    {

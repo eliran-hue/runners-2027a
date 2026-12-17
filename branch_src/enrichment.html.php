@@ -4,7 +4,7 @@
 <title>העשרה · קורס ענפי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215m" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261214a" defer></script><style>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261217a" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261217a" defer></script><style>
 .sched{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .sched h2{margin:0 0 4px;font:400 24px var(--display)}
 .sched-lead{margin:0 0 12px;color:var(--muted)}
@@ -36,6 +36,10 @@
   <div class="grid">
     <a class="topic wide" href="/branch/nutrition/" style="--c:var(--d3)">
       <div><h2>תזונה לרצים</h2><p>הרצאה של ניר פינק, פיזיולוג מאמץ ודיאטן ספורט: מה אוכלים ושותים לפני, במהלך ואחרי ריצה ארוכה.</p></div>
+      <span class="go">לנושא ←</span>
+    </a>
+    <a class="topic wide" href="/branch/strength/" style="--c:var(--d1)">
+      <div><h2>תרגילי כוח לרצים</h2><p>מפגש העשרה: היכרות עם תרגילי כוח לרצים חובבים, שתי דרגות התקדמות לכל תרגיל, ודגשי הביצוע העיקריים.</p></div>
       <span class="go">לנושא ←</span>
     </a>
   </div>

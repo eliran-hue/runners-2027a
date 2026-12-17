@@ -233,6 +233,33 @@ return json_decode(<<<'JSON'
   ]
  },
  {
+  "url": "/branch/strength/",
+  "course": "branch",
+  "title": "תרגילי כוח לרצים",
+  "chapters": [
+   {
+    "id": "overview",
+    "title": "מבט על: התרגילים ואיך מתקדמים"
+   },
+   {
+    "id": "legs",
+    "title": "סקוואט, מכרעים ועליות מדרגה"
+   },
+   {
+    "id": "hip",
+    "title": "גשר אחורי ודדליפט"
+   },
+   {
+    "id": "calf",
+    "title": "עליית בהונות"
+   },
+   {
+    "id": "core",
+    "title": "ליבה: פלאנק, פלאנק צידי ו-Hollow hold"
+   }
+  ]
+ },
+ {
   "url": "/science/anatomy/unit1/",
   "course": "science",
   "title": "יחידה 1: מערכות גוף האדם",

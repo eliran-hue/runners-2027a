@@ -303,7 +303,7 @@ td .sw + .sp{margin-top:4px}
 .bnprev{display:grid;gap:6px}#bnPrev{border:1px dashed var(--line);border-radius:12px;overflow:hidden;min-height:20px}
 #bnPrev .empty{padding:12px}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261215m" defer></script><script src="/sync.js?v=20261214a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261217a" defer></script><script src="/sync.js?v=20261217a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -619,7 +619,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   }
   $("q").oninput=render;
   /* ---------- מונה כניסות ---------- */
-  const PAGE_NAMES={"/":"דף הבית","/branch/":"קורס ענפי","/branch/tools.html":"מחשבונים וכלי עזר","/branch/anatomy.html":"האנטומיה של הריצה","/branch/physiology.html":"הפיזיולוגיה של הריצה","/branch/training.html":"תורת האימון","/branch/planning.html":"תכנון אימונים","/branch/body/":"אנטומיה ופיזיולוגיה (נושא ראשי)","/branch/theory/":"תורת האימון (נושא ראשי)","/branch/methodology.html":"מתודיקה באימון","/branch/enrichment/":"העשרה (נושא ראשי)","/branch/nutrition.html":"תזונה לרצים (העשרה)","/science/":"קורס מדעי","/science/anatomy.html":"קורס מדעי · אנטומיה (כתובת ישנה)","/science/anatomy/":"קורס מדעי · אנטומיה","/science/anatomy/unit1.html":"אנטומיה · יחידה 1","/science/anatomy/unit3.html":"אנטומיה · יחידות 2–3","/science/anatomy/unit4.html":"אנטומיה · יחידה 4","/science/anatomy/unit5.html":"אנטומיה · יחידה 5","/science/anatomy/skeleton.html":"אנטומיה · סימולטור שלד ושרירים","/science/anatomy/exam.html":"אנטומיה · שאלות הכנה למבחן","/admin/":"ניהול"};
+  const PAGE_NAMES={"/":"דף הבית","/branch/":"קורס ענפי","/branch/tools.html":"מחשבונים וכלי עזר","/branch/anatomy.html":"האנטומיה של הריצה","/branch/physiology.html":"הפיזיולוגיה של הריצה","/branch/training.html":"תורת האימון","/branch/planning.html":"תכנון אימונים","/branch/body/":"אנטומיה ופיזיולוגיה (נושא ראשי)","/branch/theory/":"תורת האימון (נושא ראשי)","/branch/methodology.html":"מתודיקה באימון","/branch/enrichment/":"העשרה (נושא ראשי)","/branch/nutrition.html":"תזונה לרצים (העשרה)","/branch/strength.html":"תרגילי כוח לרצים (העשרה)","/science/":"קורס מדעי","/science/anatomy.html":"קורס מדעי · אנטומיה (כתובת ישנה)","/science/anatomy/":"קורס מדעי · אנטומיה","/science/anatomy/unit1.html":"אנטומיה · יחידה 1","/science/anatomy/unit3.html":"אנטומיה · יחידות 2–3","/science/anatomy/unit4.html":"אנטומיה · יחידה 4","/science/anatomy/unit5.html":"אנטומיה · יחידה 5","/science/anatomy/skeleton.html":"אנטומיה · סימולטור שלד ושרירים","/science/anatomy/exam.html":"אנטומיה · שאלות הכנה למבחן","/admin/":"ניהול"};
   const nf=n=>Number(n||0).toLocaleString("he-IL");
   function loadViews(){
     fetch("/api/admin_stats.php?days="+$("vDays").value,{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(j=>{

@@ -18,6 +18,7 @@ const PAGES = [
   ["branch", "planning", "/branch/planning/"],
   ["branch", "methodology", "/branch/methodology/"],
   ["branch", "nutrition", "/branch/nutrition/"],
+  ["branch", "strength", "/branch/strength/"],
   ["science", "anatomy/unit1", "/science/anatomy/unit1/"],
   ["science", "anatomy/unit3", "/science/anatomy/unit3/"],
   ["science", "anatomy/unit4", "/science/anatomy/unit4/"],
