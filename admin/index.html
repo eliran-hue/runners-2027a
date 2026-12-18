@@ -21,6 +21,8 @@ button.stat:hover,.seg button:hover{border-color:var(--accent)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font:600 13.5px var(--body);color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;text-align:right;min-width:74px}
 .seg button b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+/* mobile: the counters fill the full width, two per row (the "users" card with its three buttons gets a row of its own) */
+@media (max-width:640px){.stats{display:grid;grid-template-columns:1fr 1fr}.stats>.stat{min-width:0}.stat.users{grid-column:1/-1}.seg{display:grid;grid-template-columns:repeat(3,1fr)}.seg button{min-width:0}}
 /* how recently a user was active: green up to 24h, light orange 1–3 days, dark orange 3–7 days, red over a week (no dot = never) */
 .live{--lc:#16A34A;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lc);margin-inline-end:7px;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 25%,transparent)}
 .live.l1{--lc:#16A34A;animation:livePulse 2s ease-in-out infinite}
@@ -46,7 +48,7 @@ form.add input{flex:1 1 240px;font:inherit;font-size:16px;padding:8px 12px;borde
 .tools-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
 .tools-row input{flex:1 1 220px;font:inherit;font-size:15.5px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 body .wrap{max-width:1040px}
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin-top:10px}
+.tbl{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin-top:10px}
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
 th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{background:var(--accent-soft);font-size:13.5px;font-weight:700;white-space:nowrap}
@@ -300,10 +302,20 @@ td .sw + .sp{margin-top:4px}
 .bch .who span{font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px}
 .bch .who .s{border-color:var(--ok);color:var(--ok)}.bch .who .rp{border-color:var(--accent);color:var(--accent);font-weight:700}
 .bch .del{background:none;border:1px solid #E5484D;color:#E5484D;border-radius:8px;padding:5px 12px;font:600 14px var(--body);cursor:pointer}
-.bnprev{display:grid;gap:6px}#bnPrev{border:1px dashed var(--line);border-radius:12px;overflow:hidden;min-height:20px}
-#bnPrev .empty{padding:12px}
+.bnprev{display:grid;gap:6px}.bnpv{border:1px dashed var(--line);border-radius:12px;overflow:hidden;min-height:20px}
+.bnpv .empty{padding:12px}
+/* banners: one for both courses, or one per course (each editor is a .bned box) */
+.bnhint{margin:-6px 0 0!important;font-size:14.5px!important}
+.bned{display:grid;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.bned h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bned h3 .st{font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--muted)}
+.bned h3 .st.on{border-color:var(--ok);color:var(--ok)}
+.bned.off>:not(h3):not(.sw.bnon){display:none}
+#bnEds{display:grid;gap:14px}.bned[hidden]{display:none}
+/* mobile: the choice buttons wrap into a grid instead of running off the screen */
+@media (max-width:640px){.bcr .scc{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:12px}.bcr .scc button{padding:8px 10px;border-top:1px solid var(--line)}.bcr .scc button:nth-child(-n+2){border-top:0}.bcr .scc button:nth-child(odd){border-inline-start:0}.bcr .scc.bnmode{grid-template-columns:1fr}.bcr .scc.bnmode button{border-inline-start:0}.bcr .scc.bnmode button+button{border-top:1px solid var(--line)}.bned{padding:12px}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261217a" defer></script><script src="/sync.js?v=20261217a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261218a" defer></script><script src="/sync.js?v=20261217a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -421,22 +433,12 @@ td .sw + .sp{margin-top:4px}
       <div id="bcList"><p class="empty">טוען...</p></div>
     </div>
     <div class="panel">
-      <h2>📢 באנר בראש האתר</h2>
-      <p>פס הודעה קצר מתחת לסרגל העליון, בכל העמודים, למשתמשים המאושרים (לפי הקורס שבחרת). לא נשלח במייל ולא נשמר במעטפה. כשמשנים את הטקסט או הקישור, הבאנר מופיע שוב גם למי שסגר את הקודם.</p>
+      <h2>📢 באנרים בראש האתר</h2>
+      <p>פס הודעה קצר מתחת לסרגל העליון, למשתמשים המאושרים. אפשר באנר אחד לשני הקורסים יחד, או באנר נפרד לכל קורס. לא נשלח במייל ולא נשמר במעטפה. כשמשנים את הטקסט, הקישור או הצבע, הבאנר מופיע שוב גם למי שסגר את הקודם.</p>
       <div class="bcf">
-        <label class="sw"><input type="checkbox" id="bnOn"><span></span><b>הבאנר מוצג באתר</b></label>
-        <label class="bcfld"><span>הטקסט</span><input id="bnText" maxlength="220" placeholder="למשל: המבחן באנטומיה ביום שני הקרוב, 28/12. בהצלחה!" autocomplete="off"></label>
-        <div class="bcgrid">
-          <label class="bcfld"><span>קישור (לא חובה)</span><input id="bnLink" maxlength="300" dir="ltr" placeholder="/science/anatomy/exam/  או  https://..." autocomplete="off"></label>
-          <label class="bcfld"><span>הטקסט על הקישור</span><input id="bnLabel" maxlength="40" placeholder="לפרטים" autocomplete="off"></label>
-        </div>
-        <div class="bcr"><span class="bcl" id="bnToneL">צבע:</span><div class="scc" role="group" aria-labelledby="bnToneL" id="bnTone"><button type="button" data-t="info" aria-pressed="true">📢 כחול · מידע</button><button type="button" data-t="warn" aria-pressed="false">⚠️ כתום · חשוב</button><button type="button" data-t="ok" aria-pressed="false">✅ ירוק · חדשות טובות</button><button type="button" data-t="alert" aria-pressed="false">🚨 אדום · דחוף</button></div></div>
-        <div class="bcr"><span class="bcl" id="bnAudL">למי:</span><div class="scc" role="group" aria-labelledby="bnAudL" id="bnAud"><button type="button" data-a="all" aria-pressed="true">כל המשתמשים</button><button type="button" data-a="branch" aria-pressed="false">קורס ענפי</button><button type="button" data-a="science" aria-pressed="false">קורס מדעי</button></div></div>
-        <div class="bcgrid">
-          <label class="sw"><input type="checkbox" id="bnClose" checked><span></span>המשתמש יכול לסגור את הבאנר</label>
-          <label class="bcfld bcuntil"><span>מוצג עד (כולל, לא חובה)</span><input id="bnUntil" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label>
-        </div>
-        <div class="bnprev"><span class="bcl">תצוגה מקדימה:</span><div id="bnPrev"></div></div>
+        <div class="bcr"><span class="bcl" id="bnModeL">כמה באנרים:</span><div class="scc bnmode" role="group" aria-labelledby="bnModeL" id="bnMode"><button type="button" data-m="all" aria-pressed="true">באנר אחד לשני הקורסים</button><button type="button" data-m="split" aria-pressed="false">באנר נפרד לכל קורס</button></div></div>
+        <p class="bnhint" id="bnHint"></p>
+        <div id="bnEds"></div>
         <div class="bcbar"><button type="button" class="btn" id="bnSave" disabled>שמירה</button></div>
         <div class="msg" id="bnMsg" role="status"></div>
       </div>
@@ -856,31 +858,73 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     bcApi({action:"delete",id:+b.dataset.bdel}).then(j=>{if(j.ok){bcHist=j.list;bcHistDraw();loadFb()}})};
   function loadBc(){bcApi().then(j=>{bcHist=(j&&j.list)||[];bcHistDraw()}).catch(()=>{$("bcList").innerHTML='<p class="empty">הטעינה נכשלה.</p>'})}
 
-  /* ---------- באנר בראש האתר (api/banner.php) ---------- */
-  let bnTone="info",bnAud="all",bnSaved="";
-  function bnVal(){return {on:$("bnOn").checked,text:$("bnText").value.trim(),link:$("bnLink").value.trim(),label:$("bnLabel").value.trim(),tone:bnTone,aud:bnAud,close:$("bnClose").checked,until:isoOf($("bnUntil").value)}}
+  /* ---------- באנרים בראש האתר (api/banner.php) ----------
+     עד שני באנרים: mode=all → באנר אחד לשני הקורסים (המשבצת all); mode=split → באנר נפרד לכל קורס (branch, science).
+     לכל משבצת עורך משלו (.bned[data-s]). שלושתם קיימים תמיד, כדי שטיוטה לא תאבד במעבר בין המצבים. */
+  const BN_SLOT={all:"באנר לשני הקורסים",branch:"🏃 באנר לקורס הענפי",science:"🔬 באנר לקורס המדעי"};
+  const BN_PH={all:"למשל: עודכן לוח הזמנים. בהצלחה לכולם!",branch:"למשל: סדנת המתודיקה ביום שישי, 01/01. מגיעים עם בגדי ספורט.",science:"למשל: המבחן באנטומיה ביום שני הקרוב, 28/12. בהצלחה!"};
+  const BN_USED={all:["all"],split:["branch","science"]};
+  const BN_HINT={all:"הבאנר מוצג בכל האתר, לכל המשתמשים המאושרים.",split:"כל באנר מוצג רק בעמודים של הקורס שלו (לא בדף הבית). מי שרשום לשני הקורסים רואה בכל קורס את הבאנר שלו. אפשר להפעיל רק אחד מהם."};
+  let bnMode="all",bnSaved="";
+  const bnEd=s=>$("bnEds").querySelector(`.bned[data-s="${s}"]`);
+  const bnF=(s,k)=>bnEd(s).querySelector(`[data-k="${k}"]`);
+  $("bnEds").innerHTML=["all","branch","science"].map(s=>`<div class="bned" data-s="${s}" data-tone="info">
+    <h3>${BN_SLOT[s]} <span class="st"></span></h3>
+    <label class="sw bnon"><input type="checkbox" data-k="on"><span></span><b>הבאנר מוצג באתר</b></label>
+    <label class="bcfld"><span>הטקסט</span><input data-k="text" maxlength="220" placeholder="${BN_PH[s]}" autocomplete="off"></label>
+    <div class="bcgrid">
+      <label class="bcfld"><span>קישור (לא חובה)</span><input data-k="link" maxlength="300" dir="ltr" placeholder="${s==="branch"?"/branch/":s==="science"?"/science/anatomy/exam/":"/"}  או  https://..." autocomplete="off"></label>
+      <label class="bcfld"><span>הטקסט על הקישור</span><input data-k="label" maxlength="40" placeholder="לפרטים" autocomplete="off"></label>
+    </div>
+    <div class="bcr"><span class="bcl" id="bnToneL-${s}">צבע:</span><div class="scc bntone" role="group" aria-labelledby="bnToneL-${s}"><button type="button" data-t="info" aria-pressed="true">📢 כחול · מידע</button><button type="button" data-t="warn" aria-pressed="false">⚠️ כתום · חשוב</button><button type="button" data-t="ok" aria-pressed="false">✅ ירוק · חדשות טובות</button><button type="button" data-t="alert" aria-pressed="false">🚨 אדום · דחוף</button></div></div>
+    <div class="bcgrid">
+      <label class="sw"><input type="checkbox" data-k="close" checked><span></span>המשתמש יכול לסגור את הבאנר</label>
+      <label class="bcfld bcuntil"><span>מוצג עד (כולל, לא חובה)</span><input data-k="until" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off"></label>
+    </div>
+    <div class="bnprev"><span class="bcl">תצוגה מקדימה:</span><div class="bnpv"></div></div>
+  </div>`).join("");
+  const today=()=>new Date().toISOString().slice(0,10);
+  function bnSlot(s){return {on:bnF(s,"on").checked,text:bnF(s,"text").value.trim(),link:bnF(s,"link").value.trim(),label:bnF(s,"label").value.trim(),tone:bnEd(s).dataset.tone,close:bnF(s,"close").checked,until:isoOf(bnF(s,"until").value)}}
+  function bnVal(){return {mode:bnMode,all:bnSlot("all"),branch:bnSlot("branch"),science:bnSlot("science")}}
+  const bnLive=v=>!!v.on&&!!v.text&&(!v.until||v.until>=today());
   function bnPrev(){
-    const v=bnVal(),bad=!!$("bnUntil").value.trim()&&!v.until;
-    $("bnUntil").classList.toggle("inv",bad&&$("bnUntil").value.length>=8);
-    const p=$("bnPrev");
-    if(v.text&&window.runnersBanner)p.innerHTML=`<div class="bn bn-${v.tone}">${window.runnersBanner.html(v)}</div>`;else p.innerHTML='<p class="empty">'+(v.text?"":"כותבים טקסט, והבאנר יופיע כאן.")+'</p>';
-    const x=p.querySelector(".bn-x");if(x)x.onclick=e=>e.preventDefault();p.querySelectorAll("a").forEach(a=>a.onclick=e=>e.preventDefault());
-    $("bnSave").disabled=JSON.stringify(v)===bnSaved||bad||(v.on&&!v.text);
+    const v=bnVal();let block=false;
+    $("bnHint").textContent=BN_HINT[bnMode];
+    $("bnMode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===bnMode));
+    ["all","branch","science"].forEach(s=>{
+      const e=bnEd(s),x=v[s],used=BN_USED[bnMode].includes(s),u=bnF(s,"until"),bad=!!u.value.trim()&&!x.until;
+      e.hidden=!used;e.classList.toggle("off",!x.on);
+      u.classList.toggle("inv",bad&&u.value.length>=8);
+      const st=e.querySelector("h3 .st");st.textContent=bnLive(x)?"מוצג באתר":x.on?"לא מוצג (התאריך עבר)":"כבוי";st.classList.toggle("on",bnLive(x));
+      if(used&&(bad||(x.on&&!x.text)))block=true;
+      const p=e.querySelector(".bnpv");
+      if(x.text&&window.runnersBanner)p.innerHTML=`<div class="bn bn-${x.tone}">${window.runnersBanner.html(x)}</div>`;else p.innerHTML='<p class="empty">'+(x.text?"":"כותבים טקסט, והבאנר יופיע כאן.")+'</p>';
+      const xb=p.querySelector(".bn-x");if(xb)xb.onclick=ev=>ev.preventDefault();p.querySelectorAll("a").forEach(a=>a.onclick=ev=>ev.preventDefault());
+    });
+    $("bnSave").disabled=JSON.stringify(v)===bnSaved||block;
   }
-  function bnSet(b){b=b||{};$("bnOn").checked=!!b.on;$("bnText").value=b.text||"";$("bnLink").value=b.link||"";$("bnLabel").value=b.label||"";$("bnClose").checked=b.close!==false;$("bnUntil").value=dmy(b.until||"");
-    bnTone=b.tone||"info";bnAud=b.aud||"all";
-    $("bnTone").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===bnTone));$("bnAud").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.a===bnAud));
-    bnSaved=JSON.stringify(bnVal());const live=!!b.on&&!!b.text&&(!b.until||b.until>=new Date().toISOString().slice(0,10));$("bnBadge").hidden=!live;bnPrev()}
-  ["bnOn","bnClose"].forEach(id=>$(id).onchange=bnPrev);["bnText","bnLink","bnLabel","bnUntil"].forEach(id=>$(id).oninput=bnPrev);
-  $("bnUntil").addEventListener("input",e=>{const el=e.target,d=el.value.replace(/[^\d]/g,"").slice(0,8);if(e.inputType&&e.inputType.startsWith("delete"))return;el.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d;bnPrev()});
-  $("bnTone").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;bnTone=b.dataset.t;$("bnTone").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));bnPrev()};
-  $("bnAud").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;bnAud=b.dataset.a;$("bnAud").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));bnPrev()};
+  function bnSetSlot(s,b){b=b||{};bnF(s,"on").checked=!!b.on;bnF(s,"text").value=b.text||"";bnF(s,"link").value=b.link||"";bnF(s,"label").value=b.label||"";bnF(s,"close").checked=b.close!==false;bnF(s,"until").value=dmy(b.until||"");
+    const t=b.tone||"info";bnEd(s).dataset.tone=t;bnEd(s).querySelectorAll(".bntone button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t))}
+  /* active banners as banner.js expects them (with aud), for updating this page right after a save */
+  const bnList=b=>BN_USED[b.mode==="split"?"split":"all"].map(s=>Object.assign({},b[s],{aud:s})).filter(bnLive);
+  function bnSet(b){b=b||{};
+    if(!b.mode){const o=b;b={mode:"all"};if(o.text!==undefined){const a=o.aud&&o.aud!=="all"?o.aud:"all";b.mode=a==="all"?"all":"split";b[a]=o}}
+    bnMode=b.mode==="split"?"split":"all";["all","branch","science"].forEach(s=>bnSetSlot(s,b[s]));
+    bnSaved=JSON.stringify(bnVal());const n=bnList(b).length;$("bnBadge").hidden=!n;$("bnBadge").textContent=n>1?"2 באנרים פעילים":"באנר פעיל";bnPrev()}
+  $("bnMode").onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;bnMode=b.dataset.m;bnPrev()};
+  $("bnEds").addEventListener("change",bnPrev);
+  $("bnEds").addEventListener("input",e=>{const el=e.target;
+    if(el.dataset.k==="until"&&!(e.inputType&&e.inputType.startsWith("delete"))){const d=el.value.replace(/[^\d]/g,"").slice(0,8);el.value=d.length>4?d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4):d.length>2?d.slice(0,2)+"/"+d.slice(2):d}
+    bnPrev()});
+  $("bnEds").addEventListener("click",e=>{const b=e.target.closest(".bntone button[data-t]");if(!b)return;const ed=b.closest(".bned");ed.dataset.tone=b.dataset.t;ed.querySelectorAll(".bntone button").forEach(x=>x.setAttribute("aria-pressed",x===b));bnPrev()});
   const BNERR={bad_text:"הטקסט ארוך מדי (עד 220 תווים).",empty_text:"כדי להציג באנר צריך טקסט.",bad_link:"הקישור צריך להתחיל ב-/ (עמוד באתר) או ב-https://",bad_until:"התאריך לא תקין."};
   $("bnSave").onclick=()=>{const b=$("bnSave");b.disabled=true;$("bnMsg").className="msg";$("bnMsg").textContent="";
     fetch("/api/banner.php",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(bnVal())}).then(r=>r.json()).then(j=>{
-      if(!j.ok)throw new Error(BNERR[j.error]||j.error);bnSet(j.banner);$("bnMsg").textContent=j.banner.on?"✓ נשמר. הבאנר מוצג עכשיו באתר.":"✓ נשמר. הבאנר כבוי.";
+      if(!j.ok){const m=BNERR[j.error]||j.error;throw new Error(j.slot&&BN_SLOT[j.slot]?BN_SLOT[j.slot].replace(/^\S+ /,"")+": "+m:m)}
+      bnSet(j.banner);const l=bnList(j.banner);
+      $("bnMsg").textContent=!l.length?"✓ נשמר. אין באנר פעיל באתר.":l.length>1?"✓ נשמר. שני הבאנרים מוצגים עכשיו באתר, כל אחד בקורס שלו.":l[0].aud==="all"?"✓ נשמר. הבאנר מוצג עכשיו בכל האתר.":`✓ נשמר. הבאנר מוצג עכשיו בעמודי ה${l[0].aud==="branch"?"קורס הענפי":"קורס המדעי"}.`;
       try{localStorage.removeItem("runners.bn")}catch(e){}
-      if(window.runnersBanner){const v=j.banner,show=v.on&&(!v.until||v.until>=new Date().toISOString().slice(0,10));window.runnersBanner.show(show?v:null)}
+      if(window.runnersBanner)window.runnersBanner.show(l);
     }).catch(e=>{$("bnMsg").className="msg err";$("bnMsg").textContent=e.message||"השמירה נכשלה.";bnPrev()})};
   function loadBn(){fetch("/api/banner.php?all=1",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(j=>bnSet(j.banner)).catch(()=>{})}
   /* runnersBanner (banner.js) נטען אחרי העמוד: התצוגה המקדימה מתעדכנת כשהוא מוכן */

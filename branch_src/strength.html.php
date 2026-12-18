@@ -173,7 +173,7 @@ table.full{min-width:720px}
 .dirs .mini{border-top:4px solid var(--c)}
 .dirs .mini .k{color:var(--c)}
 .dirs .mini .eg{font-size:14px;color:var(--muted);margin-top:4px}
-</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261217a" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261217a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head>
+</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261218a" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261217a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head>
 <body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/">קורס ענפי</a><span class="sep" aria-hidden="true">‹</span><a href="/branch/enrichment/">העשרה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">תרגילי כוח לרצים</span></nav>

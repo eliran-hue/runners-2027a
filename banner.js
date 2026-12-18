@@ -1,8 +1,10 @@
 /* באנר הודעה בסרגל העליון (מתחת לשורת הלוגו), שהמנהל מגדיר בעמוד הניהול (לשונית "הודעות ובאנר").
    nav.js טוען את הקובץ למשתמשים מחוברים ומאושרים. ההגדרה מגיעה מ-/api/banner.php, ונשמרת גם ב-localStorage (runners.bn),
-   כדי שהבאנר יופיע מיד בטעינת העמוד, בלי קפיצה. באנר שאפשר לסגור: הסגירה נשמרת לפי ה-id שלו (runners.bn.x),
-   ובאנר חדש (טקסט או קישור אחרים) מקבל id חדש ומופיע שוב.
-   window.runnersBanner = {html(b), show(b)}: עמוד הניהול משתמש בהם לתצוגה המקדימה ולעדכון מיד אחרי שמירה. */
+   כדי שהבאנר יופיע מיד בטעינת העמוד, בלי קפיצה.
+   עד שני באנרים (מ-18/12/2026): באנר אחד לשני הקורסים (aud=all), או באנר נפרד לכל קורס (aud=branch / science).
+   בכל עמוד מוצג לכל היותר באנר אחד: זה שמתאים לעמוד (here()).
+   באנר שאפשר לסגור: הסגירה נשמרת לפי ה-id שלו (runners.bn.x, רשימה), ובאנר חדש (טקסט או קישור אחרים) מקבל id חדש ומופיע שוב.
+   window.runnersBanner = {html(b), show(b | [b] | null)}: עמוד הניהול משתמש בהם לתצוגה המקדימה ולעדכון מיד אחרי שמירה. */
 (function(){
   if (window.runnersBanner) return;
   var TONE = {info: "📢", warn: "⚠️", ok: "✅", alert: "🚨"};
@@ -35,22 +37,30 @@
   }
   function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
   function put(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) {} }
-  function closed(b){ return b.close && get("runners.bn.x") === b.id; }
+  /* הבאנרים שנסגרו: רשימת id (בגרסה הקודמת: id יחיד כמחרוזת) */
+  function shut(){ var v = get("runners.bn.x"); if (!v) return []; if (v.charAt(0) !== "[") return [v]; try { var a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch(e) { return []; } }
+  function closed(b){ return b.close && shut().indexOf(b.id) >= 0; }
+  function shutAdd(id){ var a = shut().filter(function(x){ return x !== id; }); a.push(id); put("runners.bn.x", JSON.stringify(a.slice(-10))); }
   /* באנר לקורס אחד (aud) מוצג רק בעמודים של אותו קורס: לא בקורס השני, ולא בדף הבית או בשאר העמודים שמחוץ לקורסים. */
   function here(b){
     var a = b.aud || "all", m = location.pathname.match(/^\/(branch|science)(?:[\/_.]|$)/);
     return a === "all" || (!!m && m[1] === a);
   }
-  function show(b){
+  function pick(x){
+    var l = Array.isArray(x) ? x : (x ? [x] : []);
+    for (var i = 0; i < l.length; i++) { var b = l[i]; if (b && b.text && !closed(b) && here(b)) return b; }
+    return null;
+  }
+  function show(x){
     var bar = document.getElementById("topbar"); if (!bar) return;
-    var el = document.getElementById("siteBanner");
-    if (!b || !b.text || closed(b) || !here(b)) { if (el) el.remove(); bar.classList.remove("has-bn"); return; }
+    var el = document.getElementById("siteBanner"), b = pick(x);
+    if (!b) { if (el) el.remove(); bar.classList.remove("has-bn"); return; }
     if (!el) { el = document.createElement("div"); el.id = "siteBanner"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "הודעה מהאתר"); bar.appendChild(el); }
     el.className = "bn bn-" + (TONE[b.tone] ? b.tone : "info");
     bar.classList.add("has-bn");
     el.innerHTML = html(b);
-    var x = el.querySelector(".bn-x");
-    if (x) x.onclick = function(){ put("runners.bn.x", b.id); el.remove(); bar.classList.remove("has-bn"); };
+    var xb = el.querySelector(".bn-x");
+    if (xb) xb.onclick = function(){ shutAdd(b.id); el.remove(); bar.classList.remove("has-bn"); };
   }
   var cached = null;
   try { cached = JSON.parse(get("runners.bn") || "null"); } catch(e) {}
@@ -58,7 +68,7 @@
   function load(){
     fetch("/api/banner.php", {credentials: "same-origin", cache: "no-store"})
       .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(j){ if (!j || !j.ok) return; put("runners.bn", j.banner ? JSON.stringify(j.banner) : null); show(j.banner); })
+      .then(function(j){ if (!j || !j.ok) return; var l = j.banners || (j.banner ? [j.banner] : []); put("runners.bn", l.length ? JSON.stringify(l) : null); show(l); })
       .catch(function(){});
   }
   load();
