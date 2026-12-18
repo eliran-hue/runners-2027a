@@ -23,6 +23,9 @@
     + ":root[data-theme=dark] .pla-seg button[aria-pressed=true]{color:#0B1220}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pla-seg button[aria-pressed=true]{color:#0B1220}}"
     + ".pla-stage{position:relative;margin-top:10px;border-radius:12px;background:color-mix(in srgb,var(--c) 5%,var(--bg,#F4F7FA));overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}"
     + ".pla-stage svg{display:block;width:100%;height:auto;max-height:430px}"
+    + ".pla-cv{display:block;width:100%;height:auto;aspect-ratio:360/300;max-height:430px;touch-action:pan-y;cursor:grab}.pla-cv:active{cursor:grabbing}"
+    + ".pla-plt{position:absolute;transform:translateY(-100%);color:var(--c);font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--paper,#fff),0 0 3px var(--paper,#fff)}"
+    + ".pla-rst{position:absolute;bottom:8px;inset-inline-start:10px;font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line,#D3DCE3);background:var(--paper,#fff);color:var(--ink,#1A2530);border-radius:999px;padding:3px 10px;cursor:pointer}"
     + ".pla-now{position:absolute;top:8px;inset-inline-start:10px;font-weight:800;font-size:15px;color:var(--c);background:var(--paper,#fff);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:999px;padding:3px 12px;pointer-events:none;max-width:calc(100% - 20px)}"
     + ".pla-view{position:absolute;top:8px;inset-inline-end:10px;font-size:13px;color:var(--muted,#5B6B78);background:var(--paper,#fff);border-radius:999px;padding:3px 10px;pointer-events:none;border:1px solid var(--line,#D3DCE3)}"
     + "@media (max-width:520px){.pla-view{top:auto;bottom:8px}}"
@@ -59,7 +62,7 @@
     + ".pla.pla-mv{padding:8px 10px;margin:8px 0 0;border-color:color-mix(in srgb,var(--c) 45%,var(--line,#D3DCE3))}"
     + ".pla-mvh{display:flex;align-items:center;justify-content:space-between;gap:8px}.pla-mvh b{color:var(--c);font-size:15px}"
     + ".pla-mvh .pla-btn{font-size:13px;padding:3px 11px}"
-    + ".pla-mv .pla-stage{margin-top:6px}.pla-mv .pla-stage svg{max-height:250px}.pla-mv .pla-now{font-size:13.5px}.pla-mv .pla-view{font-size:12px}"
+    + ".pla-mv .pla-stage{margin-top:6px}.pla-mv .pla-stage svg,.pla-mv .pla-cv{max-height:250px}.pla-mv .pla-now{font-size:13.5px}.pla-mv .pla-view{font-size:12px}"
     + ".pla-mvn{margin:6px 0 0;font-size:13.5px;color:var(--ink,#1A2530);background:color-mix(in srgb,var(--c) 8%,transparent);border-radius:8px;padding:5px 9px}"
     + "@media (max-width:520px){.pla{padding:10px}.pla-tabs button{font-size:14.5px}.pla-info{font-size:15px}.pla-seg button{font-size:13.5px;padding:5px 10px}}";
   var stl = document.createElement("style"); stl.textContent = css; document.head.appendChild(stl);
@@ -318,6 +321,7 @@
   /* opt: {name: שם התנועה (מוצג בזמן התנועה), title: כותרת, note: שורת הסבר} */
   function moveTo(host, key, opt){
     var mv = moveSpec(key); if (!mv) return false; opt = opt || {};
+    sweep3();
     mv.name = opt.name || key;
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     host.innerHTML = '<div class="pla pla-mv" data-on="1" style="--c:var(--pl-' + mv.pl + ')">'
@@ -325,13 +329,14 @@
       + '<div class="pla-stage" role="img"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg"></svg><span class="pla-now" aria-live="polite"></span><span class="pla-view"></span></div>'
       + '<p class="pla-mvn"></p></div>';
     var el = host.firstChild, st = {pl: mv.pl, sub: null, t: reduce ? .5 : 0, play: !reduce, cam: mv.cam.slice(), mv: mv, last: 0};
-    st.svg = el.querySelector("svg"); st.now = el.querySelector(".pla-now");
+    st.svg = el.querySelector("svg"); st.now = el.querySelector(".pla-now"); st.stage = el.querySelector(".pla-stage");
     el.querySelector(".pla-mvh b").textContent = (opt.title || "") + " · מישור " + PL[mv.pl].he;
-    el.querySelector(".pla-view").textContent = mv.view;
+    var vw = el.querySelector(".pla-view"); vw.textContent = mv.view;
     var note = el.querySelector(".pla-mvn"); note.textContent = opt.note || ""; note.hidden = !opt.note;
     el.querySelector(".pla-stage").setAttribute("aria-label", "הדגמה מונפשת: " + (opt.title || ""));
     var pp = el.querySelector(".pla-pp"), raf = 0;
-    function paint(){ pp.textContent = st.play ? "⏸ עצירה" : "▶ הפעלה"; draw(st); }
+    function paint(){ pp.textContent = st.play ? "⏸ עצירה" : "▶ הפעלה"; vw.textContent = mv.view + (st.r3 ? " · גררו לסיבוב" : ""); draw(st); }
+    st.redraw = paint;
     function tick(ts){
       raf = 0; if (!document.body.contains(el)) return;
       var dt = st.last ? Math.min(.05, (ts - st.last) / 1000) : 0; st.last = ts;
@@ -340,14 +345,116 @@
     }
     function play(on){ st.play = on; paint(); if (on && !raf) { st.last = 0; raf = requestAnimationFrame(tick); } }
     pp.onclick = function(){ play(!st.play); };
-    el.querySelector(".pla-stage").onclick = function(){ play(!st.play); };
+    el.querySelector(".pla-stage").onclick = function(){ if (st.noClick) { st.noClick = false; return; } play(!st.play); };
     paint(); if (st.play) play(true);
+    try3(st);
     return true;
   }
 
   function f1(n){ return n.toFixed(1); }
   function path(pts){ return "M" + pts.map(function(p){ return f1(p[0]) + " " + f1(p[1]); }).join("L"); }
+  /* ---------- 3D (ברירת המחדל, מ-18/12/2026) ----------
+     /3d/planes3d.js (three.js) מצייר את אותה סצנה בתלת-ממד: גלילים מוצללים, מישור שקוף וסיבוב בגרירה.
+     הקובץ נטען רק כשההדגמה מגיעה למסך. בלי WebGL, או אם הטעינה נכשלה, נשאר הציור הרגיל (SVG). */
+  var P3V = "20261218a", p3q = null, p3fail = false, live3 = [];
+  function webgl(){ try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch(e) { return false; } }
+  function need3(cb){
+    if (window.RTPlanes3D) return cb(); if (p3fail) return;
+    if (p3q) { p3q.push(cb); return; } p3q = [cb];
+    var sc = document.createElement("script"); sc.src = "/3d/planes3d.js?v=" + P3V;
+    sc.onload = function(){ var q = p3q; p3q = null; q.forEach(function(f){ f(); }); };
+    sc.onerror = function(){ p3fail = true; p3q = null; };
+    document.head.appendChild(sc);
+  }
+  function sweep3(){ live3 = live3.filter(function(st){ if (document.body.contains(st.stage)) return true; st.r3.dispose(); st.r3 = null; return false; }); }
+  function try3(st){
+    if (st.r3 || st.no3 || !webgl()) return;
+    need3(function(){
+      if (st.r3 || !document.body.contains(st.stage)) return;
+      var r = window.RTPlanes3D.make(st.stage); if (!r) { st.no3 = true; return; }
+      st.r3 = r; st.orb = {y: 0, p: 0, z: 1}; live3.push(st);
+      st.stage.insertBefore(r.canvas, st.svg); st.svg.style.display = "none"; st.stage.classList.add("is3d");
+      st.lab = document.createElement("span"); st.lab.className = "pla-plt"; st.stage.appendChild(st.lab);
+      var rst = document.createElement("button"); rst.type = "button"; rst.className = "pla-rst"; rst.textContent = "↺ איפוס מבט"; rst.hidden = true;
+      rst.onclick = function(e){ e.stopPropagation(); st.orb = {y: 0, p: 0, z: 1}; st.redraw(); };
+      st.rst = rst; st.stage.appendChild(rst);
+      var down = null, cv = r.canvas;
+      cv.addEventListener("pointerdown", function(e){ down = {x: e.clientX, y: e.clientY, o: {y: st.orb.y, p: st.orb.p, z: st.orb.z}, m: e.pointerType === "mouse", moved: false};
+        if (down.m) try { cv.setPointerCapture(e.pointerId); } catch(er) {} });
+      cv.addEventListener("pointermove", function(e){
+        if (!down) return; var dx = e.clientX - down.x, dy = e.clientY - down.y;
+        if (!down.moved && Math.abs(dx) + Math.abs(dy) < 5) return; down.moved = true; st.noClick = true;
+        st.orb.y = down.o.y - dx * .45;
+        if (down.m) st.orb.p = Math.max(-60, Math.min(70, down.o.p + dy * .35));
+        st.redraw();
+      });
+      function up(){ if (down && !down.moved) st.noClick = false; down = null; }
+      cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", function(){ down = null; });
+      cv.addEventListener("wheel", function(e){ if (!e.ctrlKey) return; e.preventDefault();   /* צביטה במשטח מגע / Ctrl + גלגלת */
+        st.orb.z = Math.max(.6, Math.min(2.6, st.orb.z * Math.exp(-e.deltaY * .01))); st.redraw(); }, {passive: false});
+      st.redraw();
+    });
+  }
+  function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+  function scene3(st){
+    var pl = st.pl, sub = st.sub, t = st.t, mv = st.mv, res = mv ? poseM(mv, t) : pose(pl, sub, t), P = res.P, pq = mv ? mv.pq : planeQuad(pl, sub);
+    function hl(nm){ return !!(mv && nm && mv.hl.indexOf(nm) >= 0); }
+    var caps = [], balls = [], plates = [];
+    function cp(a, b, w, nm){ caps.push({a: a, b: b, r: w / 2, hl: hl(nm)}); }
+    for (var i = 0; i < 2; i++) {
+      cp(P.hp[i], P.kn[i], 13, "th" + i); cp(P.kn[i], P.an[i], 11, "sk" + i);
+      if (P.foot[i]) plates.push({q: P.foot[i].q, n: P.foot[i].n, box: P.foot[i].box, hl: hl("ft" + i)}); else cp(P.an[i], P.toe[i], 8, "ft" + i);
+      cp(P.sh[i], P.el[i], 10, "ua" + i); cp(P.el[i], P.wr[i], 8.5, "fa" + i);
+      if (P.hand[i]) { plates.push({q: P.hand[i].q, n: P.hand[i].n, hl: hl("hd" + i)}); cp(P.thb[i], P.th[i], 3.5, "hd" + i); }
+      else if (P.hd && P.hd[i]) cp(P.wr[i], P.hd[i], 7, "hd" + i); else balls.push({c: P.wr[i], r: 4.6, hl: hl("hd" + i)});
+    }
+    function up(p){ return bend(rotY(p, res.tw), res.tf); }
+    function head(p){ return up(res.nk ? bend(p, -res.nk, 158) : p); }
+    /* הגו: טבעות אליפטיות מהכתפיים עד האגן, עם הסיבוב (tw) והכפיפה (tf) של פלג הגוף העליון */
+    var RW = [[19, 149 + res.el0 * .5, 8.5], [18.5, 142, 9.5], [16.5, 131, 10], [15, 119, 9.5], [14, 107, 9], [15, 96, 9.5], [15.5, 89, 9], [13, 82, 7.5]];
+    var rings = RW.map(function(r){
+      var a = res.tw * clamp01((r[1] - 92) / 50), ring = [];
+      for (var k = 0; k < 18; k++) { var th = k / 18 * TAU; ring.push(bend(rotY(v(r[0] * Math.cos(th), r[1], r[2] * Math.sin(th)), a), res.tf)); }
+      return ring;
+    });
+    cp(up(v(0, 150 + res.el0 * .3, 0)), up(v(0, 160, 0)), 9);
+    var s = {caps: caps, balls: balls, plates: plates, rings: rings, head: {c: head(v(0, 171, 0)), r: 12, nose: head(v(0, 171, 11.5))}, scap: [], trace: [], plane: pq ? {q: pq.q} : null};
+    if (P.scap.length) {   /* השכמות מעל פני הגב */
+      s.scap = P.scap.map(function(q){ return q.map(function(p){ return v(p[0], p[1], p[2] - 2.4); }); });
+      s.spine = [v(0, 152, -11), v(0, 96, -11)];
+    }
+    var keys = mv ? mv.tr : {hor: ["wr"], rot: ["wr", "toe"], pron: ["th"], inv: ["toe"], scap: [], spine: ["wr"], ankle: ["toe"], arms: ["wr"], legs: ["an"], both: ["wr", "an"]}[sub] || [];
+    keys.forEach(function(k){ for (var j = 0; j < 2; j++) {
+      if (mv && !mv.both && j === 0) continue;
+      var pts = []; for (var n = 0; n <= 48; n++) pts.push((mv ? poseM(mv, n / 48) : pose(pl, sub, n / 48)).P[k][j]);
+      s.trace.push(pts);
+    } });
+    s.res = res; s.pq = pq;
+    return s;
+  }
+  function draw3(st){
+    var s = scene3(st), o = st.orb, c = st.cam;
+    /* בתלת-ממד: הטיה קלה מהזווית השטוחה (מהצד / מלפנים / מאחור), לכיוון הצד הימני של הדמות ומעט מלמעלה, כדי שהעומק ייראה */
+    var ty = Math.cos(c[0] * D2R) > .5 ? 16 : -16, tp = c[1] >= 30 ? 0 : 8;
+    var vw = [c[0] + ty + o.y, Math.max(-75, Math.min(85, c[1] + tp + o.p)), c[2] * o.z, c[3], c[4], c[5]];
+    st.r3.render(s, vw);
+    if (st.rst) st.rst.hidden = !(Math.abs(o.y) > .5 || Math.abs(o.p) > .5 || Math.abs(o.z - 1) > .01);
+    /* שם המישור, ליד הפינה הרחוקה ביותר מהמרכז (כמו ב-SVG) */
+    if (s.pq) {
+      var Q = s.pq.q.map(st.r3.project), W = 360, H = 300;
+      var lab = Q.slice().sort(function(a, b){ return (Math.round(Math.abs(b[0] - W / 2)) - Math.round(Math.abs(a[0] - W / 2))) || (b[1] - a[1]); })[0];
+      var right = lab[0] >= W / 2, lx = right ? lab[0] + 8 : lab[0] - 8;
+      if (right && lx > W - 84) { lx = W - 6; right = false; } else if (!right && lx < 84) { lx = 6; right = true; }
+      var ly = Math.max(52, Math.min(H - 10, lab[1] + 5));
+      st.lab.textContent = "מישור " + PL[st.pl].he; st.lab.hidden = false;
+      st.lab.style.top = (ly / H * 100) + "%";
+      if (right) { st.lab.style.left = (lx / W * 100) + "%"; st.lab.style.right = "auto"; } else { st.lab.style.right = ((W - lx) / W * 100) + "%"; st.lab.style.left = "auto"; }
+    } else st.lab.hidden = true;
+    st.now.textContent = st.mv ? (Math.sin(TAU * st.t) >= -1e-9 ? st.mv.name : "↩ חזרה") : nowLabel(st.pl, st.sub, st.t, s.res);
+  }
+
   function draw(st){
+    if (st.r3) return draw3(st);
     var pl = st.pl, sub = st.sub, t = st.t, W = 360, H = 300;
     var cam = Cam(st.cam, W, 152), S = cam.S, K = st.cam[2];
     var mv = st.mv, res = mv ? poseM(mv, t) : pose(pl, sub, t), P = res.P, pq = mv ? mv.pq : planeQuad(pl, sub);
@@ -439,13 +546,13 @@
       + '<div class="pla-info"></div>'
       + '<details class="pla-img" hidden><summary>📊 כך זה מופיע במצגת</summary><img alt=""></details>'
       + '<p class="pla-note">⚠️ <b>הדגמה בלבד:</b> דמות סכמטית שמראה את כיוון התנועה ביחס למישור. הטווחים והפרופורציות לא מדויקים אנטומית. הקו המקווקו הוא המסלול של כף היד, של האגודל או של כף הרגל.</p>';
-    st.svg = el.querySelector("svg"); st.now = el.querySelector(".pla-now");
-    var stage = el.querySelector(".pla-stage"), go = el.querySelector(".pla-go"), pp = el.querySelector(".pla-pp"), rng = el.querySelector(".pla-rng"), b3 = el.querySelector(".pla-3d");
+    st.svg = el.querySelector("svg"); st.now = el.querySelector(".pla-now"); st.stage = el.querySelector(".pla-stage");
+    var stage = st.stage, go = el.querySelector(".pla-go"), pp = el.querySelector(".pla-pp"), rng = el.querySelector(".pla-rng"), b3 = el.querySelector(".pla-3d");
     var camFrom = null, camTo = null, camT = 1;
     function target(){ var b = VIEW[viewKey(st.pl, st.sub)].slice();
       if (st.three) { if (st.sub === "scap") { b[0] = 145; b[1] = 22; } else { b[0] = 38; b[1] = st.pl === "tr" ? 30 : 20; } }
       return b; }
-    function setCam(anim){ var to = target(); if (!st.cam || !anim) { st.cam = to.slice(); camT = 1; return; } camFrom = st.cam.slice(); camTo = to; camT = 0; }
+    function setCam(anim){ if (st.orb) st.orb = {y: 0, p: 0, z: 1}; var to = target(); if (!st.cam || !anim) { st.cam = to.slice(); camT = 1; return; } camFrom = st.cam.slice(); camTo = to; camT = 0; }
     function period(){ return st.sub === "scap" ? 9 : 3.4; }
     function setSub(s){
       st.sub = s;
@@ -464,7 +571,8 @@
       stage.setAttribute("aria-label", "הדגמה מונפשת של תנועה במישור ה" + PL[k].he);
     }
     function paint(){
-      el.querySelector(".pla-view").textContent = st.three ? "מבט תלת-ממדי" : (VNAME[st.pl + ":" + st.sub] || VNAME[st.pl]);
+      el.querySelector(".pla-view").textContent = (st.three ? "מבט באלכסון" : (VNAME[st.pl + ":" + st.sub] || VNAME[st.pl])) + (st.r3 ? " · גררו לסיבוב" : "");
+      b3.textContent = st.r3 ? "🧊 מבט באלכסון" : "🧊 מבט תלת-ממדי";
       rng.value = Math.round(st.t * 1000) % 1000;
       pp.textContent = st.play ? "⏸ עצירה" : "▶ הפעלה"; pp.classList.toggle("on", st.play);
       go.hidden = st.play || st.started;
@@ -487,16 +595,18 @@
     }
     el.querySelector(".pla-tabs").onclick = function(e){ var b = e.target.closest("button[data-k]"); if (!b || b.dataset.k === st.pl) return; setPl(b.dataset.k); setCam(true); paint(); kick(); };
     el.querySelector(".pla-seg").onclick = function(e){ var b = e.target.closest("button[data-s]"); if (!b || b.dataset.s === st.sub) return; setSub(b.dataset.s); if (st.sub === "scap") st.t = .08; setCam(true); paint(); kick(); };
-    stage.onclick = function(){ play(!st.play); };
+    stage.onclick = function(){ if (st.noClick) { st.noClick = false; return; } play(!st.play); };
     pp.onclick = function(){ play(!st.play); };
+    st.redraw = paint;
     rng.oninput = function(){ st.started = true; st.play = false; st.t = rng.value / 1000; paint(); };
     b3.onclick = function(){ st.three = !st.three; b3.setAttribute("aria-pressed", st.three ? "true" : "false"); setCam(true); paint(); kick(); };
-    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ st.vis = es[0].isIntersecting; if (st.vis && st.play) kick(); }).observe(el);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ st.vis = es[0].isIntersecting; if (st.vis) try3(st); if (st.vis && st.play) kick(); }, {rootMargin: "200px 0px"}).observe(el);
+    else try3(st);
     setPl(st.pl); setCam(false); paint();
   }
 
   function scan(root){ (root || document).querySelectorAll(".pla:not([data-on])").forEach(mount); }
   window.RTPlanes = {scan: scan, move: moveTo, has: function(key){ return !!MOVES[key]; }};
-  function start(){ scan(); new MutationObserver(function(){ scan(); }).observe(document.body, {childList: true, subtree: true}); }
+  function start(){ scan(); new MutationObserver(function(){ scan(); if (live3.length) sweep3(); }).observe(document.body, {childList: true, subtree: true}); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

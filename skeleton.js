@@ -651,7 +651,7 @@
       }).join("") + '<p class="mv-cnd" hidden></p><div class="mv-p"></div>'
         + '<p class="mv-lg">צבע = מישור: <i style="color:var(--mv-s)">חיצי</i> · <i style="color:var(--mv-f)">חזיתי</i> · <i style="color:var(--mv-t)">אופקי</i>. ▶ = לחצו להדגמה. מסגרת בלבד = מסייע, מקווקו = פעולה הפוכה.</p>';
     }
-    var PLV = "20261215b", plQ = null;
+    var PLV = "20261218a", plQ = null;
     function needPlanes(cb){
       if (window.RTPlanes && window.RTPlanes.move) return cb();
       if (plQ) { plQ.push(cb); return; } plQ = [cb];
@@ -803,6 +803,7 @@
       }).catch(function(err){
         loading3 = false; if (window.console) console.warn("[skeleton 3D]", err);
         msg3.textContent = "התצוגה התלת-ממדית לא נטענה במכשיר הזה. אפשר להמשיך בתצוגה הרגילה (2D).";
+        if (auto3) { auto3 = false; setDim(false); }   /* 3D was only the default: fall back to 2D quietly */
       });
     }
     var LMHELP = '<p class="sk-q">נקודות ומפרקים</p><p class="sk-hint">נקודות ציון על עצמות (עיגול מלא) מסומנות בצד ימין של הגוף, ומפרקים (טבעת: הכתף והירך) בצד שמאל. לוחצים על סימון כדי לראות מה הוא. במצב "בחן את עצמך" הם נכנסים גם לשאלות.</p>';
@@ -838,7 +839,12 @@
       else if (t && t.contains("sk-bone") && e.target.closest(".bone-only")) { e.preventDefault(); pick(e.target.dataset.b); }
     });
     start();
+    /* 3D is the default view (Eliran, 18/12/2026), when the device has WebGL; otherwise 2D, as before. */
+    var auto3 = false;
+    if (webgl()) { auto3 = true; setDim(true); }
+    root.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("[data-dim]")) auto3 = false; }, true);
   }
+  function webgl(){ try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"))); } catch(e) { return false; } }
   function scan(){ var el = document.getElementById("skelSim"); if (el && !el.dataset.init) init(el); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
   new MutationObserver(scan).observe(document.documentElement, {childList:true, subtree:true});

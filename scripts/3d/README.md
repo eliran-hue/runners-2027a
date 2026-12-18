@@ -20,3 +20,10 @@
 4. `esbuild viewer.js --bundle --minify --format=iife --legal-comments=eof --outfile=skeleton3d.js` (עם three r187 ב-node_modules).
 
 הנתיבים בסקריפטים מכוונים לתיקיות עבודה מקומיות, וצריך לעדכן אותם לפני הרצה. אחרי בנייה מחדש מעלים את `D3V` ב-`skeleton.js`.
+
+## הדגמות המישורים בתלת-ממד (`planes3d.js`)
+
+`/3d/planes3d.js` מצייר בתלת-ממד את ההדגמות של `planes.js` (ההדגמה המלאה ונגן התנועה בסימולטור). המקור: `scripts/3d/planes3d.js` (three.js r187).
+בנייה: `esbuild planes3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../3d/planes3d.js` (עם three r187 ב-node_modules).
+אחרי בנייה מחדש מעלים את `P3V` ב-`planes.js` (ואת גרסת `planes.js` בעמודים שטוענים אותו, ואת `PLV` ב-`skeleton.js`).
+
