@@ -240,7 +240,7 @@ details.more[open] summary::before{content:"−"}
 .jfacts>div{position:relative;padding-inline-start:78px;font-size:15px;line-height:1.55}
 .jfacts>div>span:first-child{position:absolute;inset-inline-start:0;top:0;width:70px;color:var(--muted);font-weight:600}
 .unitTag{color:var(--accent)}
-</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261218a" defer></script><script src="/planes.js?v=20261215b" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261217a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+</style><script src="/theme.js?v=20261127c"></script><script src="/topics.js?v=20261215a"></script><script src="/nav.js?v=20261218b" defer></script><script src="/planes.js?v=20261215b" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261217a" defer></script><script src="/lightbox.js?v=20261123f" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 
 <header class="top wrap"><nav class="sb" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">יחידות 2–3</span></nav>
   <div class="eyebrow">אנטומיה · שיעור מיום <bdi>23/11/2026</bdi></div>

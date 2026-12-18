@@ -315,7 +315,7 @@ td .sw + .sp{margin-top:4px}
 /* mobile: the choice buttons wrap into a grid instead of running off the screen */
 @media (max-width:640px){.bcr .scc{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:12px}.bcr .scc button{padding:8px 10px;border-top:1px solid var(--line)}.bcr .scc button:nth-child(-n+2){border-top:0}.bcr .scc button:nth-child(odd){border-inline-start:0}.bcr .scc.bnmode{grid-template-columns:1fr}.bcr .scc.bnmode button{border-inline-start:0}.bcr .scc.bnmode button+button{border-top:1px solid var(--line)}.bned{padding:12px}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261218a" defer></script><script src="/sync.js?v=20261217a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261218b" defer></script><script src="/sync.js?v=20261217a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -901,6 +901,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
       if(x.text&&window.runnersBanner)p.innerHTML=`<div class="bn bn-${x.tone}">${window.runnersBanner.html(x)}</div>`;else p.innerHTML='<p class="empty">'+(x.text?"":"כותבים טקסט, והבאנר יופיע כאן.")+'</p>';
       const xb=p.querySelector(".bn-x");if(xb)xb.onclick=ev=>ev.preventDefault();p.querySelectorAll("a").forEach(a=>a.onclick=ev=>ev.preventDefault());
     });
+    if(window.runnersBanner&&window.runnersBanner.fit)window.runnersBanner.fit($("bnEds"));
     $("bnSave").disabled=JSON.stringify(v)===bnSaved||block;
   }
   function bnSetSlot(s,b){b=b||{};bnF(s,"on").checked=!!b.on;bnF(s,"text").value=b.text||"";bnF(s,"link").value=b.link||"";bnF(s,"label").value=b.label||"";bnF(s,"close").checked=b.close!==false;bnF(s,"until").value=dmy(b.until||"");
@@ -938,6 +939,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
     TABS.forEach(([t,p],j)=>{const on=i===j;$(t).setAttribute("aria-selected",on);$(t).tabIndex=on?0:-1;$(p).hidden=!on});
     if(focus)$(TABS[i][0]).focus();
     revealTab();
+    if(TABS[i][1]==="pBc")bnPrev();
     history.replaceState(null,"",TABS[i][2]?"#"+TABS[i][2]:location.pathname+location.search);
   }
   TABS.forEach(([t],i)=>{$(t).onclick=()=>showTab(i);$(t).onkeydown=e=>{
