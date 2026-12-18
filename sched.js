@@ -3,6 +3,7 @@
    לכל אירוע: תאריך ויום בשבוע, סוג, כותרת והערה, וסימון של האירוע הקרוב. אירועים שתאריכם עבר לא מוצגים.
    בראש העמוד, מתחת לכותרת: "המועד הבא" (#schedNext): היום הקרוב בלוח, וכל האירועים שבו לפי הסדר באותה שורה,
    בלי שעה ובלי הערה. לחיצה גוללת ללוח המלא.
+   כל תגיות הסוג (ברצועה ובלוח) באותו רוחב: הרוחב של התווית הארוכה מבין האירועים המוצגים (even()).
    בלוח עצמו מוצגים 3 האירועים הקרובים. כשיש יותר, הכפתור "לו״ז עתידי" (#schedMore) פותח וסוגר את השאר. */
 (function(){
   const list=document.getElementById("schedList");if(!list)return;
@@ -16,10 +17,11 @@
 .nx-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 .nx-h b{color:var(--accent);font-size:15.5px}
 .nx-h .rel{color:var(--accent);font-weight:800}
-.nx-ev{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;flex:1 1 280px;font-size:17px;font-weight:700}
-.nx-e{display:inline-flex;align-items:center;gap:7px}
-.nx-e+.nx-e::before{content:"·";color:var(--muted);margin-inline-end:3px;font-weight:400}
+.nx-ev{display:grid;grid-template-columns:max-content 1fr;align-items:center;gap:7px 10px;flex:1 1 280px;font-size:17px;font-weight:700}
+.nx-e{display:contents}
 .nx .tl-kind{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--paper);color:var(--accent);border:1px solid currentColor;white-space:nowrap}
+/* all the type tags (in the strip and in the list) get one width: the widest label among the events shown (even()) */
+.nx .tl-kind,#schedList .tl-kind{min-width:var(--tlk,0);box-sizing:border-box;text-align:center;justify-self:start}
 .nx-e[data-k=exam] .tl-kind{color:#B4232F}.nx-e[data-k=lesson] .tl-kind{color:#6D28D9}.nx-e[data-k=lab] .tl-kind{color:#1F7A4D}.nx-e[data-k=prac] .tl-kind{color:#B45309}.nx-e[data-k=zoom] .tl-kind{color:#0E7490}.nx-e[data-k=other] .tl-kind{color:var(--muted)}
 :root[data-theme=dark] .nx-e[data-k=exam] .tl-kind{color:#FF8A94}:root[data-theme=dark] .nx-e[data-k=lesson] .tl-kind{color:#C4B5FD}:root[data-theme=dark] .nx-e[data-k=prac] .tl-kind{color:#FCD34D}:root[data-theme=dark] .nx-e[data-k=zoom] .tl-kind{color:#67E8F9}:root[data-theme=dark] .nx-e[data-k=lab] .tl-kind{color:#6EE7B7}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nx-e[data-k=exam] .tl-kind{color:#FF8A94}:root:not([data-theme=light]) .nx-e[data-k=lesson] .tl-kind{color:#C4B5FD}:root:not([data-theme=light]) .nx-e[data-k=prac] .tl-kind{color:#FCD34D}:root:not([data-theme=light]) .nx-e[data-k=zoom] .tl-kind{color:#67E8F9}:root:not([data-theme=light]) .nx-e[data-k=lab] .tl-kind{color:#6EE7B7}}
@@ -41,7 +43,16 @@
     const rel=days===0?"היום":days===1?"מחר":`בעוד ${days} ימים`;
     box.setAttribute("aria-label",`המועד הבא בלוח: ${rel}, ${same.map(e=>(KIND[e.k]?KIND[e.k]+": ":"")+e.t).join(", ")}. לחיצה מעבירה ללוח הזמנים`);
     box.innerHTML=`<span class="nx-h"><span aria-hidden="true">📅</span><b>המועד הבא</b><span>${wd}, <bdi>${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y}</bdi></span><span class="rel">${rel}</span></span>`
-      +`<span class="nx-ev">${same.map(e=>`<span class="nx-e" data-k="${esc(e.k)}">${KIND[e.k]&&e.k!=="other"?`<span class="tl-kind">${KIND[e.k]}</span>`:""}<span>${esc(e.t)}</span></span>`).join("")}</span>`;
+      +`<span class="nx-ev">${same.map(e=>`<span class="nx-e" data-k="${esc(e.k)}">${KIND[e.k]&&e.k!=="other"?`<span class="tl-kind">${KIND[e.k]}</span>`:"<span></span>"}<span>${esc(e.t)}</span></span>`).join("")}</span>`;
+  }
+  /* one width for all the type tags: measured on the labels of the events shown (also the hidden ones), with a hidden probe */
+  function even(events){
+    const host=document.getElementById("schedNext")||list;
+    const labels=[...new Set(events.map(e=>KIND[e.k]).filter(Boolean))];
+    let w=0;
+    if(labels.length){const pr=document.createElement("span");pr.className="tl-kind";pr.style.cssText="position:absolute;visibility:hidden;min-width:0";host.appendChild(pr);
+      labels.forEach(l=>{pr.textContent=l;w=Math.max(w,pr.getBoundingClientRect().width)});pr.remove()}
+    [document.getElementById("schedNext"),list].forEach(el=>{if(el)el.style.setProperty("--tlk",w?Math.ceil(w)+"px":"0")});
   }
   const SHOW=3;let open=false;
   function toggle(n){
@@ -62,6 +73,7 @@
     events=events.filter(e=>e.d>=iso); /* an event whose date has passed is no longer shown */
     drawNext(events,today);
     toggle(events.length-SHOW);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>even(events));
     if(!events.length){list.innerHTML='<li class="tl-empty">אין כרגע אירועים קרובים בלוח.</li>';return}
     list.innerHTML=events.map((e,i)=>{
       const [y,m,d]=e.d.split("-").map(Number),dt=new Date(y,m-1,d);
@@ -74,6 +86,7 @@
       if(i>=SHOW)cls+=" tl-more";
       return `<li class="${cls.trim()}" data-d="${esc(e.d)}" data-k="${esc(e.k)}"><span class="tl-date"><bdi>${date}</bdi><small>${wd}</small></span><span class="tl-kind">${KIND[e.k]||""}</span><span class="tl-t"><b>${esc(e.t)}</b>${e.n?`<small>${esc(e.n)}</small>`:""}</span><span class="tl-rel">${rel}</span></li>`;
     }).join("");
+    even(events);
   }
   const initial=[...list.querySelectorAll("li[data-d]")].map(li=>({d:li.dataset.d,k:li.dataset.k,t:li.textContent.trim()}));
   draw(initial);
