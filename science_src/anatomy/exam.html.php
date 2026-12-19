@@ -90,11 +90,11 @@ a.topic .go{font-weight:700;color:var(--c);white-space:nowrap}
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><a href="/science/anatomy/">אנטומיה</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">שאלות הכנה למבחן</span></nav>
   <div class="eyebrow">אנטומיה · הכנה למבחן</div>
   <h1>שאלות הכנה למבחן באנטומיה</h1>
-  <p class="lead">שאלות אמריקאיות בסגנון המבחן: 20 שאלות הדוגמה שהמרצה נתנה, 25 השאלות ממבחן מועד ב', ועוד שאלות באותו סגנון על כל היחידות. מתרגלים לפי נושא עם הסבר אחרי כל תשובה, או עושים מבחן מדומה ומקבלים ציון בסוף.</p>
+  <p class="lead">שאלות אמריקאיות בסגנון המבחן: 20 שאלות הדוגמה שהמרצה נתנה, 25 שאלות תרגול נוספות של המרצה, ועוד שאלות באותו סגנון על כל היחידות. מתרגלים לפי נושא עם הסבר אחרי כל תשובה, או עושים מבחן מדומה ומקבלים ציון בסוף.</p>
   <p class="exam-note">📅 <b>מבחן באנטומיה:</b> יום שני, <bdi>28/12/2026</bdi><span id="daysLeft"></span></p>
 </header>
 <main class="wrap" id="app" aria-live="polite"></main>
-<footer class="wrap foot">20 שאלות הדוגמה לקוחות מהקובץ "שאלות לדוגמה לקורס מדעים", בנוסח המקורי. 25 שאלות המבחן (📄) לקוחות מ"מבחן אנטומיה מועד ב'" של גל קני, בנוסח המקורי (תוקנו רק שגיאות כתיב), והתשובות וההסברים נכתבו לפי המצגות. 5 שאלות הזיהוי (📋) הן שאלות החזרה מסוף מצגת יחידה 3, עם התמונות שלהן. שאר השאלות נכתבו לפי המצגות של גל קני (יחידות <span class="m" dir="ltr">1–5</span>), באותו סגנון.<br>המצגות מבוססות על תוכן של המכללה האקדמית לוינסקי-וינגייט.</footer>
+<footer class="wrap foot">20 שאלות הדוגמה לקוחות מהקובץ "שאלות לדוגמה לקורס מדעים", בנוסח המקורי. 25 שאלות התרגול הנוספות לקוחות מ"מבחן אנטומיה מועד ב'" של גל קני, בנוסח המקורי (תוקנו רק שגיאות כתיב), והתשובות וההסברים נכתבו לפי המצגות. 5 שאלות הזיהוי (📋) הן שאלות החזרה מסוף מצגת יחידה 3, עם התמונות שלהן. שאר השאלות נכתבו לפי המצגות של גל קני (יחידות <span class="m" dir="ltr">1–5</span>), באותו סגנון.<br>המצגות מבוססות על תוכן של המכללה האקדמית לוינסקי-וינגייט.</footer>
 <script>
 /* ---------- the questions ----------
    id: stable id (progress is stored by it). u: unit (1, 3 = units 2–3, 4, 5). s: practice set. src: "s" = from the lecturer's sample file, "p" = the review questions of unit 3, "b" = the 2nd-sitting exam (n: its number there, bonus: the bonus question).
@@ -315,7 +315,7 @@ const UNITS={1:"יחידה 1",3:"יחידות 2–3",4:"יחידה 4",5:"יחי�
 const UNAME={1:"מערכות גוף האדם",3:"מערכת השלד",4:"רקמת השריר",5:"שרירים"};
 const SETS=[
  {k:"sample",t:"שאלות הדוגמה של המרצה",d:"20 השאלות מהקובץ שהמרצה נתנה, בנוסח ובסדר המקוריים. מכאן כדאי להתחיל.",c:"--d4",f:q=>q.src==="s",ord:true},
- {k:"examb",t:"מבחן אנטומיה מועד ב'",d:"25 השאלות מהמבחן של מועד ב' (גל קני), כולל שאלת הבונוס, בסדר המקורי. אחרי כל תשובה יש הסבר וקישור לפרק.",c:"--d2",f:q=>q.src==="b",ord:true},
+ {k:"examb",t:"שאלות תרגול נוספות של המרצה",d:"25 שאלות נוספות מהמרצה (מבחן מועד ב'), כולל שאלת הבונוס, בסדר המקורי. אחרי כל תשובה יש הסבר וקישור לפרק.",c:"--d2",f:q=>q.src==="b",ord:true},
  {k:"u1",t:"יחידה 1: מערכות גוף האדם",d:"התא והאברונים, סוגי רקמות, רצועה וגיד, עצם, סחוס ומפרק סינוביאלי.",c:"--d1",f:q=>q.u===1},
  {k:"u3",t:"יחידות 2–3: מערכת השלד",d:"מבנה השלד, עמוד השדרה והצלעות, סוגי מפרקים, מפרקי הגפיים, מישורים ותנועות.",c:"--d2",f:q=>q.u===3},
  {k:"u4",t:"יחידה 4: רקמת השריר",d:"סוגי שרירים, מבנה השריר, מנגנון ההתכווצות, סיבים איטיים ומהירים ודרכי התכווצות.",c:"--d3",f:q=>q.u===4},
@@ -361,7 +361,7 @@ const item=q=>({q,ord:ordOf(q),pick:null});
 function setRes(id,ok){const r=store.get(K.res,{});r[id]=ok?1:0;store.set(K.res,r)}
 function wrongIds(){const r=store.get(K.res,{});return Object.keys(r).filter(id=>r[id]===0&&QI[id]&&isOn(QI[id]))}
 function readLink(q){const r=REF[q.r];return r?` <a href="/science/anatomy/${r[0]}/#c=${r[1]}">לקריאה בפרק ${r[2]} ←</a>`:""}
-function tags(q){return `<div class="tags">${isEM(q)?'<span class="tag em">🎯 דגש של המרצה</span>':""}${q.src==="s"?'<span class="tag star">⭐ משאלות הדוגמה</span>':q.src==="p"?'<span class="tag star">📋 משאלות החזרה במצגת</span>':q.src==="b"?`<span class="tag star">📄 מבחן מועד ב', שאלה ${q.n}${q.bonus?" (בונוס)":""}</span>`:""}<span class="tag">${fx(UNITS[q.u]+": "+UNAME[q.u])}</span></div>`}
+function tags(q){return `<div class="tags">${isEM(q)?'<span class="tag em">🎯 דגש של המרצה</span>':""}${q.src==="s"?'<span class="tag star">⭐ משאלות הדוגמה</span>':q.src==="p"?'<span class="tag star">📋 משאלות החזרה במצגת</span>':q.src==="b"?`<span class="tag star">⭐ משאלות התרגול הנוספות · שאלה ${q.n}${q.bonus?" (בונוס)":""}</span>`:""}<span class="tag">${fx(UNITS[q.u]+": "+UNAME[q.u])}</span></div>`}
 const qpic=q=>q.img?`<img class="qimg" src="${XIMG[q.img]}" alt="תמונה מהמצגת, עם עיגול סביב המבנה">`:"";
 function optsHTML(it){return it.ord.map((oi,j)=>`<button type="button" class="opt" data-o="${oi}" aria-pressed="false"><span class="L" aria-hidden="true">${LET[j]}</span><span>${fx(it.q.o[oi])}</span></button>`).join("")}
 function fbHTML(it){
@@ -385,7 +385,7 @@ let mockLen=store.get(K.len,20);if(!MIX[mockLen])mockLen=20;
 function picker(){
   const res=store.get(K.res,{}),best=store.get(K.best,{}),hist=store.get(K.mock,[]),wr=wrongIds();
   const card=s=>{const qs=QA().filter(s.f),ok=qs.filter(q=>res[q.id]===1).length,b=best[s.k],sv=loadLast(s.k);
-    return `<a class="topic xc" href="#t=${s.k}" style="--c:var(${s.c})"><h2>${s.k==="sample"?"⭐ ":s.k==="examb"?"📄 ":""}${fx(s.t)}</h2>
+    return `<a class="topic xc" href="#t=${s.k}" style="--c:var(${s.c})"><h2>${s.k==="sample"?"⭐ ":s.k==="examb"?"⭐ ":""}${fx(s.t)}</h2>
     <div class="best"><span>${qs.length} שאלות · ${ok?`ענית נכון על <b>${ok}</b>`:"עוד לא תרגלת"}${b!=null?` · שיא: <b>${b}%</b>`:""}</span><span class="go">${sv&&sv.done?"לתשובות שלי ←":sv&&sv.list.some(it=>it.pick!=null)?"להמשיך ←":ok?"לתרגל שוב ←":"לתרגול ←"}</span></div></a>`};
   const off=Q.length-QA().length;
   app.innerHTML=`
