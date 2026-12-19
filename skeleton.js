@@ -185,7 +185,11 @@
      deep: drawn in the deep layer only. Shapes are in the same coordinates as the bones (person's right side; mirrored). */
   var RG = {up:"פלג גוף עליון", trunk:"גו", low:"פלג גוף תחתון"};
   var MU = {
-    trap: {he:"טרפז", en:"Trapezius", reg:"up", o:"חוליות C1–T12 (בשלושה מקטעים)", i:"עצם הבריח (שליש לטרלי), האקרומיון וה-spine של השכמה", a:"הרמה, קירוב, הורדה וסיבוב כלפי מעלה של השכמה, ופשיטת הצוואר", ob:["spineC","spineT"], ib:["clavicle","scapula"]},
+    trap: {he:"טרפז", en:"Trapezius", reg:"up", o:"חוליות C1–T12 (בשלושה מקטעים)", i:"עצם הבריח (שליש לטרלי), האקרומיון וה-spine של השכמה", a:"הרמה, קירוב, הורדה וסיבוב כלפי מעלה של השכמה, ופשיטת הצוואר", ob:["spineC","spineT"], ib:["clavicle","scapula"],
+      /* three parts (unit 5): shown on the model and in the card when the muscle is selected. p = the part's name in MV. */
+      parts: [{k:"up", p:"עליון", he:"טרפז עליון", en:"Upper trapezius", o:"חוליות C1–C7", i:"השליש הלטרלי של עצם הבריח", ob:["spineC"], ib:["clavicle"]},
+              {k:"mid", p:"אמצעי", he:"טרפז אמצעי", en:"Middle trapezius", o:"חוליות T1–T4", i:"ה-spine של השכמה והאקרומיון", ob:["spineT"], ib:["scapula"]},
+              {k:"low", p:"תחתון", he:"טרפז תחתון", en:"Lower trapezius", o:"חוליות T5–T12", i:"ה-spine של השכמה", ob:["spineT"], ib:["scapula"]}]},
     rhom: {he:"רומבואידים", en:"Rhomboids", reg:"up", deep:1, o:"חוליות C7–T5", i:"הגבול הפנימי (medial border) של השכמה", a:"קירוב, הרמה וסיבוב פנימי של השכמה", ob:["spineC","spineT"], ib:["scapula"]},
     lev:  {he:"מרים השכמה", en:"Levator scapulae", reg:"up", deep:1, o:"צידי החוליות הצוואריות", i:"הגבול הפנימי העליון של השכמה", a:"הרמה וסיבוב פנימי של השכמה; בפעולה הפוכה פשיטת הצוואר", ob:["spineC"], ib:["scapula"]},
     serr: {he:"משונן קדמי", en:"Serratus anterior", reg:"up", o:"צלעות 1–9, מהצד החיצוני", i:"החלק הפנימי של השכמה, מתחתיה", a:"הרחקת השכמה (protraction), הצמדתה לצלעות וסיבובה כלפי מעלה", ob:["ribsTrue","ribsFalse"], ib:["scapula"]},
@@ -337,7 +341,7 @@
   var EM = etLoad();
   document.addEventListener("runners:xt", function(e){ XT = xtLoad(e.detail && e.detail.xt); EM = etLoad(e.detail && e.detail.et); });
   /* The 3D view lives in /3d/: skeleton3d.js (three.js + viewer) and anatomy3d.bin (BodyParts3D, simplified). */
-  var D3 = "/3d/", D3V = "4";
+  var D3 = "/3d/", D3V = "5";
   /* Latin/English terms inside Hebrew text: isolate them so the parentheses don't flip. */
   function lt(t){ return t.replace(/([A-Za-z][A-Za-z0-9 .\-–]*[A-Za-z0-9])/g, '<bdi dir="ltr">$1</bdi>'); }
 
@@ -355,6 +359,7 @@
   /* One side only: r = person's right (viewer's left in the front view). */
   function one(d, mirror){ return '<path d="' + d + '"' + (mirror ? M : '') + '/>'; }
 
+  var BANDS2D = {};
   function musclesFront(){
     var s = "";
     /* deep layer */
@@ -370,6 +375,8 @@
     s += mg("eobl", mp("M112,226 C104,238 100,258 102,278 C102,292 104,306 106,318 C113,318 121,311 127,303 L132,299 C131,280 131,258 132,237 C126,233 118,229 112,226 Z") + fib("M106,244 L128,292 M103,262 L122,302 M110,232 L131,270"));
     s += mg("pec", mp("M145,139 L145,222 C134,229 118,225 108,207 C104,197 100,185 98,173 L104,168 C108,160 112,150 116,141 C126,137 136,137 145,139 Z") + fib("M140,150 L106,172 M140,178 L106,180 M138,208 L106,188"));
     s += mg("trap", mp("M141,100 C137,112 125,123 106,131 L118,134 C128,132 137,130 143,128 Z"));
+    BANDS2D.front = '<g class="mu-bands" data-for="trap" aria-hidden="true"><g class="bd bd-up">' + mp("M141,100 C137,112 125,123 106,131 L118,134 C128,132 137,130 143,128 Z") + '</g>'
+      + '<text class="bd-t" data-part="trap:up" x="128" y="122">עליון</text></g>';
     s += mg("delt", mp("M120,134 C104,130 86,136 82,156 C80,175 84,195 90,208 L96,200 C98,180 104,160 112,150 C116,144 120,140 120,134 Z") + fib("M108,136 L92,198 M96,140 L88,190"));
     s += mg("bic", mp("M104,170 C108,188 106,220 98,244 C96,252 94,258 92,266 L88,266 C86,258 86,250 86,242 C84,220 88,190 98,170 Z") + fib("M96,176 L92,258"));
     s += mg("wflex", mp("M100,266 C104,284 100,322 95,360 L86,362 C84,330 82,300 84,272 C90,268 95,266 100,266 Z") + fib("M94,272 L90,356"));
@@ -408,13 +415,20 @@
     s += mg("tri", mp("M104,166 C112,186 110,220 100,250 L94,266 L86,266 C82,250 80,226 82,206 C84,190 88,176 96,168 Z") + fib("M92,180 L90,258 M100,186 L96,246"));
     s += mg("delt", mp("M104,140 C92,140 82,150 82,166 C82,184 86,198 90,208 L96,200 C98,186 104,172 112,160 C118,152 124,152 128,156 C120,146 112,140 104,140 Z") + fib("M118,150 L92,198 M106,146 L88,188"));
     s += mg("trap", mp("M148.4,96 C146,108 142,120 128,128 C116,134 108,136 102,140 L108,146 C118,150 128,156 134,162 C138,190 142,220 148.4,250 Z") + fib("M146,110 L110,140 M146,170 L130,156 M146,220 L136,170"));
+    /* the three parts: C7 to the acromion (upper | middle), T4/T5 to the root of the scapular spine (middle | lower) */
+    BANDS2D.back = '<g class="mu-bands" data-for="trap" aria-hidden="true">'
+      + '<g class="bd bd-up">' + mp("M148.4,96 C146,108 142,120 128,128 C116,134 108,136 102,140 L104,143 L148.4,128 Z") + '</g>'
+      + '<g class="bd bd-mid">' + mp("M148.4,128 L104,143 L108,146 C118,150 128,156 134,162 L148.4,168 Z") + '</g>'
+      + '<g class="bd bd-low">' + mp("M148.4,168 L134,162 C138,190 142,220 148.4,250 Z") + '</g>'
+      + '<g class="bd-ln">' + mp("M148.4,128 L104,143 M148.4,168 L134,162") + '</g>'
+      + '<text class="bd-t" data-part="trap:up" x="140" y="121">עליון</text><text class="bd-t" data-part="trap:mid" x="129" y="151">אמצעי</text><text class="bd-t" data-part="trap:low" x="143" y="200">תחתון</text></g>';
     return s;
   }
   function muscleSvg(back){
     return '<svg class="mu-svg ' + (back ? "mu-back" : "mu-front") + '" viewBox="60 0 180 708" role="group" aria-label="' + (back ? "השרירים במבט מאחור" : "השרירים במבט מלפנים") + '">'
       + '<text class="sk-side" x="66" y="22">' + (back ? "שמאל" : "ימין") + '</text><text class="sk-side" x="234" y="22" text-anchor="end">' + (back ? "ימין" : "שמאל") + '</text>'
       + '<g class="mu-skin">' + pair(SKIN) + '</g><g class="mu-bones" aria-hidden="true">' + bones(back).replace(/ tabindex="0" role="button"/g, "") + '</g>'
-      + '<g class="mu-all">' + (back ? musclesBack() : musclesFront()) + '</g></svg>';
+      + '<g class="mu-all">' + (back ? musclesBack() : musclesFront()) + '</g>' + (BANDS2D[back ? "back" : "front"] || "") + '</svg>';
   }
 
   /* ---------- styles ---------- */
@@ -474,6 +488,17 @@
     + ".mv-c small{font-weight:600;font-size:11.5px;opacity:.85}.mv-c[aria-pressed=true]{background:var(--pc);color:var(--paper)}"
     + "span.mv-c{cursor:default}.mv-c:focus-visible{outline:3px solid var(--pc);outline-offset:2px}"
     + ".mv-lg{font-size:12.5px;color:var(--muted);margin-top:8px!important}.mv-lg i{font-style:normal;font-weight:800}"
+    /* the parts of a muscle (trapezius): bands on the model, and a list in the card */
+    + ".mu-bands{display:none;pointer-events:none}.sk.pt-on .mu-bands{display:inline}"
+    + ".sk .mu-bands .bd path{stroke:none;transition:opacity .15s}.sk .mu-bands .bd-up path{fill:#F0806E}.sk .mu-bands .bd-mid path{fill:#D93A26}.sk .mu-bands .bd-low path{fill:#9B1C10}"
+    + ".sk .mu-bands .bd-ln path{fill:none;stroke:#fff;stroke-width:1.3px!important}"
+    + ".sk.pt-f-up .mu-bands .bd:not(.bd-up) path,.sk.pt-f-mid .mu-bands .bd:not(.bd-mid) path,.sk.pt-f-low .mu-bands .bd:not(.bd-low) path{opacity:.25}"
+    + ".bd-t{font:800 7px var(--body);fill:#fff;stroke:rgba(40,10,5,.7);stroke-width:1.8px;paint-order:stroke;text-anchor:middle;pointer-events:auto;cursor:pointer;direction:rtl}"
+    + ".pt-list{display:grid;gap:6px;margin-top:6px}.pt-b{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;text-align:start;font:inherit;font-size:14px;"
+    + "border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:7px 10px;cursor:pointer}"
+    + ".pt-b i{width:14px;height:14px;border-radius:50%;grid-row:span 2}.pt-b b{font-weight:800}.pt-b span{grid-column:2;font-size:13px;color:var(--muted)}"
+    + ".pt-b[aria-pressed=true]{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent)}.pt-b:focus-visible{outline:3px solid var(--pc);outline-offset:2px}"
+    + ".pt-up{--pc:#E5634F}.pt-mid{--pc:#D93A26}.pt-low{--pc:#9B1C10}.pt-up i{background:#F0806E}.pt-mid i{background:#D93A26}.pt-low i{background:#9B1C10}"
     + ".mv-cnd{font-size:14px;margin-top:8px!important;padding:5px 9px;border-radius:8px;background:var(--accent-soft)}"
     + ".sk-q{font:800 19px var(--display);margin:0 0 4px}.sk-q b{color:var(--accent)}"
     + ".sk-score{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}"
@@ -614,12 +639,18 @@
     function clearAll(){ root.classList.remove("has-sel"); ["on","ok","bad"].forEach(function(c){ mark(null, c); }); attach(null); parts(null); tips.forEach(function(t){ t.classList.remove("show"); }); }
     /* Light up the origin (blue) and insertion (orange) bones of a muscle; the other muscles fade. */
     function attach(id){
-      root.querySelectorAll(".mu-svg .sk-bone.mo,.mu-svg .sk-bone.mi").forEach(function(e){ e.classList.remove("mo", "mi"); });
       root.classList.toggle("mu-focus", !!id);
-      st3.mo = id ? MU[id].ob : []; st3.mi = id ? MU[id].ib : []; sync();
-      if (!id) return;
-      MU[id].ob.forEach(function(b){ root.querySelectorAll('.mu-svg .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("mo"); }); });
-      MU[id].ib.forEach(function(b){ root.querySelectorAll('.mu-svg .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("mi"); }); });
+      var hasP = !!(id && MU[id].parts);
+      root.classList.toggle("pt-on", hasP); partSel = null;
+      ["up", "mid", "low"].forEach(function(x){ root.classList.remove("pt-f-" + x); });
+      st3.band = hasP ? {id: id, part: null} : null;
+      bonesFor(id ? MU[id].ob : [], id ? MU[id].ib : []);
+    }
+    function bonesFor(ob, ib){
+      root.querySelectorAll(".mu-svg .sk-bone.mo,.mu-svg .sk-bone.mi").forEach(function(e){ e.classList.remove("mo", "mi"); });
+      st3.mo = ob; st3.mi = ib; sync();
+      ob.forEach(function(b){ root.querySelectorAll('.mu-svg .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("mo"); }); });
+      ib.forEach(function(b){ root.querySelectorAll('.mu-svg .sk-bone[data-b="' + b + '"]').forEach(function(e){ e.classList.add("mi"); }); });
     }
     function setView(v){ view = v; root.classList.toggle("view-front", v === "front"); root.classList.toggle("view-back", v === "back");
       root.querySelectorAll("[data-view]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.view === v)); }); }
@@ -637,6 +668,23 @@
     function tterm(id){ return MU[id] && sys === "mus" ? MU[id].en : term(B[id]); }
     /* Movement tags: grouped by the part of the muscle and the joint, in the order of the presentation.
        A tag with a plane plays the movement (planes.js, loaded on the first click); a tag with a condition shows it. */
+    /* A muscle in parts (the trapezius): one button for each part, which lights it up on the model with its origin and insertion. */
+    function partsHtml(id){
+      var ps = MU[id].parts; if (!ps) return "";
+      return '<p class="mv-h">' + (ps.length === 3 ? "שלושה חלקים" : ps.length + " חלקים") + '</p><div class="pt-list">' + ps.map(function(q){
+        return '<button type="button" class="pt-b pt-' + q.k + '" data-part="' + id + ':' + q.k + '" aria-pressed="' + String(partSel === q.k) + '">'
+          + '<i aria-hidden="true"></i><b>' + q.he + ' <bdi dir="ltr" style="font-weight:600;font-size:12.5px">' + q.en + '</bdi></b>'
+          + '<span>מוצא: ' + lt(q.o) + ' · אחיזה: ' + lt(q.i) + '</span></button>';
+      }).join("") + '</div>';
+    }
+    var partSel = null;
+    function setPart(id, k){
+      partSel = k; var ps = MU[id] && MU[id].parts, q = ps && k ? ps.filter(function(x){ return x.k === k; })[0] : null;
+      ["up", "mid", "low"].forEach(function(x){ root.classList.toggle("pt-f-" + x, !!q && x === k); });
+      root.querySelectorAll("[data-part]").forEach(function(b){ if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", String(!!q && b.dataset.part === id + ":" + k)); });
+      bonesFor(q ? q.ob : MU[id].ob, q ? q.ib : MU[id].ib);
+      st3.band = {id: id, part: q ? k : null}; sync();
+    }
     function moves(id){
       var gs = [], by = {};
       MU[id].mv.forEach(function(e, n){ var k = (e.p || "") + "|" + e.j; if (!by[k]) { by[k] = []; gs.push({p: e.p, j: e.j, l: by[k]}); } by[k].push(n); });
@@ -665,6 +713,8 @@
       var box = btn.closest(".sk-panel") || panel, cnd = box.querySelector(".mv-cnd"), pl = box.querySelector(".mv-p");
       box.querySelectorAll("[data-mv]").forEach(function(b){ b.setAttribute("aria-pressed", String(on && b === btn)); });
       var note = [e.p, e.c].filter(Boolean).join(": ");
+      var pq = MU[id].parts && e.p ? MU[id].parts.filter(function(x){ return x.p === e.p; })[0] : null;
+      if (MU[id].parts) setPart(id, on && pq ? pq.k : null);
       if (!on) { cnd.hidden = true; pl.innerHTML = ""; return; }
       var play = e.pl && e.r !== "fn";
       cnd.hidden = !note || play; cnd.innerHTML = lt(note);
@@ -680,7 +730,7 @@
       if (sys === "mus") { var m = MU[id];
         return '<h4 class="la-main"><span>' + m.he + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en" lang="en" dir="ltr">' + m.en + '</span></div>'
           + '<div class="sk-chips"><span class="sk-chip">' + RG[m.reg] + '</span><span class="sk-chip ap">' + (m.deep ? "שכבה עמוקה" : "שכבה שטחית") + '</span>' + (XT[id] ? '<span class="sk-chip xt">✨ העשרה · לא למבחן</span>' : EM[id] ? '<span class="sk-chip em">🎯 דגש של המרצה</span>' : "") + '</div>'
-          + '<dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(m.o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(m.i) + '</dd></dl>' + moves(id);
+          + '<dl class="mu-dl"><dt><i class="dot o"></i>מוצא</dt><dd>' + lt(m.o) + '</dd><dt><i class="dot i"></i>אחיזה</dt><dd>' + lt(m.i) + '</dd></dl>' + partsHtml(id) + moves(id);
       }
       var b = B[id];
       return '<h4 class="la-main"><span>' + b.pr + '</span>' + sayBtn(id) + '</h4><div class="he-sub"><span class="en">' + (b.la ? 'בלטינית: <bdi lang="la">' + b.la + '</bdi>' : 'באנגלית: <bdi lang="en">' + b.en + '</bdi>') + '</span></div><div class="sk-chips"><span class="sk-chip ' + (b.g === AP ? "ap" : b.mk ? "mk" : "") + '">' + b.g + '</span>'
@@ -791,6 +841,7 @@
       go.then(function(){
         return window.SK3D.create(stage3.querySelector(".sk3d-view"), { url: D3 + "anatomy3d.bin?v=" + D3V, muscles: MORDER, deep: MORDER.filter(function(m){ return MU[m].deep; }),
           onView: function(){ if (tip3.classList.contains("show")) place3(); },
+          onPart: function(id, k){ if (MU[id] && MU[id].parts) setPart(id, partSel === k ? null : k); },
           onPick: function(id, ev, obj){
             hitObj3 = obj || null;
             if (!id) { tip3.classList.remove("show"); if (mode === "explore" && root.classList.contains("has-sel")) start(); return; }
@@ -810,6 +861,7 @@
     root.addEventListener("click", function(e){
       var c = function(s){ return e.target.closest && e.target.closest(s); }, el;
       if ((el = c("[data-say]"))) { e.stopPropagation(); say(el.dataset.say, el, sys === "mus" ? MU[el.dataset.say].en : null); return; }
+      if ((el = c("[data-part]"))) { var pp = el.dataset.part.split(":"); setPart(pp[0], partSel === pp[1] ? null : pp[1]); return; }
       if ((el = c("[data-mv]"))) { showMove(el); return; }
       if (c(".mv-p")) return;
       if ((el = c(".mu"))) { pick(el.dataset.m, e); return; }
