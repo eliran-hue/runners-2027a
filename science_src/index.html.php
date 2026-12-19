@@ -4,7 +4,7 @@
 <title>קורס מדעי · קורס מדריכי ריצות ארוכות</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="/site.css?v=20261123f">
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261218b" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261217a" defer></script><style>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261219a" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261219a" defer></script><style>
 .sched{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .sched h2{margin:0 0 4px;font:400 24px var(--display)}
 .sched-lead{margin:0 0 12px;color:var(--muted)}
@@ -56,8 +56,9 @@
       <div class="prog" data-keys="sci.anat1:3,sci.anat3:5,sci.anat4:6,sci.anat5:8"><div class="bar"><i></i></div><div class="t"><span class="st">22 פרקים</span></div></div>
     </a>
 
-    <a class="topic wide soon" aria-disabled="true" style="--c:var(--d2)">
-      <div><h2>פיזיולוגיה</h2><p>איך מערכות הגוף עובדות במנוחה ובמאמץ.</p></div><span class="badge">בקרוב</span>
+    <a class="topic wide" href="/science/physiology/" style="--c:var(--d2)">
+      <div><h2>פיזיולוגיה</h2><p>איך מערכות הגוף עובדות במנוחה ובמאמץ: מהתא וההומאוסטזיס ועד מסלולי האנרגיה. 2 יחידות לימוד.</p></div><span class="go">לנושא ←</span>
+      <div class="prog" data-keys="sci.phys1:7,sci.phys2:10"><div class="bar"><i></i></div><div class="t"><span class="st">17 פרקים</span></div></div>
     </a>
 
     <a class="topic wide soon" aria-disabled="true" style="--c:var(--d3)">

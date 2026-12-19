@@ -22,7 +22,9 @@ const PAGES = [
   ["science", "anatomy/unit1", "/science/anatomy/unit1/"],
   ["science", "anatomy/unit3", "/science/anatomy/unit3/"],
   ["science", "anatomy/unit4", "/science/anatomy/unit4/"],
-  ["science", "anatomy/unit5", "/science/anatomy/unit5/"]
+  ["science", "anatomy/unit5", "/science/anatomy/unit5/"],
+  ["science", "physiology/unit1", "/science/physiology/unit1/"],
+  ["science", "physiology/unit2", "/science/physiology/unit2/"]
 ];
 const TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml", ".woff": "font/woff", ".png": "image/png", ".jpg": "image/jpeg"};
 function serve() {

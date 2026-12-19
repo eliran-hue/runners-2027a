@@ -1635,6 +1635,356 @@ return json_decode(<<<'JSON'
     "name": "איך זה עובד"
    }
   ]
+ },
+ "/science/physiology/unit1/": {
+  "intro": [
+   {
+    "id": "intro~dqihds",
+    "name": "פיזיולוגיה ופיזיולוגיה של המאמץ"
+   },
+   {
+    "id": "intro~r889ie",
+    "name": "מה הבנת הפיזיולוגיה מאפשרת למאמן?"
+   },
+   {
+    "id": "intro~1to0xe3",
+    "name": "מהאטום ועד האדם"
+   },
+   {
+    "id": "intro~1jz8787",
+    "name": "ארבעה סוגי רקמות"
+   }
+  ],
+  "cell": [
+   {
+    "id": "cell~10megz4",
+    "name": "מה זה תא?"
+   },
+   {
+    "id": "cell~d3j76y",
+    "name": "סוגי תאים"
+   },
+   {
+    "id": "cell~loez2l",
+    "name": "תא שריר"
+   },
+   {
+    "id": "cell~v6w916",
+    "name": "מבנה התא"
+   },
+   {
+    "id": "cell~1w5u01e",
+    "name": "האברונים ותפקידם"
+   },
+   {
+    "id": "cell~ivus76",
+    "name": "קרום התא (הממברנה)"
+   }
+  ],
+  "fluids": [
+   {
+    "id": "fluids~an1f3m",
+    "name": "כמה מים יש בגוף?"
+   },
+   {
+    "id": "fluids~f1qwas",
+    "name": "מערכות פתוחות"
+   },
+   {
+    "id": "fluids~118cfrp",
+    "name": "מעבר נוזלים וגזים דרך קרומים"
+   }
+  ],
+  "homeo": [
+   {
+    "id": "homeo~xhy9mf",
+    "name": "מה זה הומאוסטזיס?"
+   },
+   {
+    "id": "homeo~1uhag9d",
+    "name": "שלושת המרכיבים של מערכת הבקרה"
+   },
+   {
+    "id": "homeo~y92s5r",
+    "name": "מעגל הבקרה"
+   },
+   {
+    "id": "homeo~1xm7ln5",
+    "name": "דוגמה: רמת הגלוקוז בדם"
+   }
+  ],
+  "thermo": [
+   {
+    "id": "thermo~ebrz0k",
+    "name": "טמפרטורת הגוף"
+   },
+   {
+    "id": "thermo~fmhwdq",
+    "name": "דרכי ויסות החום בגוף"
+   },
+   {
+    "id": "thermo~1erp7o7",
+    "name": "ההיפותלמוס: מרכז בקרת החום"
+   }
+  ],
+  "adapt": [
+   {
+    "id": "adapt~1ik5fj2",
+    "name": "תהליכי ויסות ותהליכי הסתגלות"
+   },
+   {
+    "id": "adapt~15s691h",
+    "name": "תגובות התא לאימון גופני"
+   },
+   {
+    "id": "adapt~tag94h",
+    "name": "עומס"
+   },
+   {
+    "id": "adapt~17vxn1o",
+    "name": "איזה עומס מביא לשיפור?"
+   },
+   {
+    "id": "adapt~1xrisjx",
+    "name": "הסתגלות לאימונים אירוביים"
+   }
+  ],
+  "hyper": [
+   {
+    "id": "hyper~6k0oji",
+    "name": "היפרטרופיה"
+   },
+   {
+    "id": "hyper~162bpxt",
+    "name": "כמה מהר זה קורה?"
+   },
+   {
+    "id": "hyper~175rycv",
+    "name": "תאי לוויין"
+   },
+   {
+    "id": "hyper~8gdcc9",
+    "name": "היפרפלזיה"
+   },
+   {
+    "id": "hyper~5l390r",
+    "name": "אטרופיה"
+   }
+  ]
+ },
+ "/science/physiology/unit2/": {
+  "energy": [
+   {
+    "id": "energy~te5cri",
+    "name": "מהי אנרגיה?"
+   },
+   {
+    "id": "energy~1pza2b9",
+    "name": "אספקת אנרגיה בשריר"
+   },
+   {
+    "id": "energy~14o13o0",
+    "name": "למה התא צריך אנרגיה?"
+   },
+   {
+    "id": "energy~4yfpbs",
+    "name": "הקילו-קלוריה"
+   }
+  ],
+  "balance": [
+   {
+    "id": "balance~1g7qe0m",
+    "name": "קצב חילוף החומרים הבסיסי"
+   },
+   {
+    "id": "balance~1tumurt",
+    "name": "מחשבון BMR"
+   },
+   {
+    "id": "balance~1akdk8h",
+    "name": "ממה מורכבת ההוצאה היומית?"
+   },
+   {
+    "id": "balance~1agxu2q",
+    "name": "העלות הקלורית של רקמות"
+   },
+   {
+    "id": "balance~1tpiz7o",
+    "name": "מאזן חיובי ומאזן שלילי"
+   }
+  ],
+  "macro": [
+   {
+    "id": "macro~vxk51w",
+    "name": "מה זה מטבוליזם?"
+   },
+   {
+    "id": "macro~6e389d",
+    "name": "קטבוליזם ואנבוליזם"
+   },
+   {
+    "id": "macro~19yrwdi",
+    "name": "צימוד תהליכים"
+   },
+   {
+    "id": "macro~f1hbag",
+    "name": "שלושת אבות המזון"
+   },
+   {
+    "id": "macro~c7usiv",
+    "name": "המסלול של אבות המזון בגוף"
+   }
+  ],
+  "atp": [
+   {
+    "id": "atp~6bshd",
+    "name": "מולקולת ATP"
+   },
+   {
+    "id": "atp~pc0kwo",
+    "name": "פירוק מולקולת ATP"
+   },
+   {
+    "id": "atp~1297dbx",
+    "name": "מה ATP מניע בתא?"
+   },
+   {
+    "id": "atp~zzxpti",
+    "name": "כשהדרישה לאנרגיה עולה"
+   },
+   {
+    "id": "atp~wr3638",
+    "name": "שלושת המסלולים"
+   }
+  ],
+  "atpcp": [
+   {
+    "id": "atpcp~1j70unf",
+    "name": "שני שלבים, 10 שניות"
+   },
+   {
+    "id": "atpcp~pizqec",
+    "name": "שלב 1: ה-ATP הזמין"
+   },
+   {
+    "id": "atpcp~17x01b7",
+    "name": "שלב 2: פירוק מולקולת ה-CP"
+   },
+   {
+    "id": "atpcp~1h2m9gm",
+    "name": "מאפייני המסלול"
+   }
+  ],
+  "glyco": [
+   {
+    "id": "glyco~1ftkke2",
+    "name": "התהליך: מגלוקוז ללאקטט"
+   },
+   {
+    "id": "glyco~l2tskz",
+    "name": "מתי המסלול הזה דומיננטי?"
+   },
+   {
+    "id": "glyco~1h2m9gm",
+    "name": "מאפייני המסלול"
+   },
+   {
+    "id": "glyco~6in7ou",
+    "name": "תוצרי הלוואי"
+   },
+   {
+    "id": "glyco~1ynbupu",
+    "name": "התפתחות העייפות"
+   }
+  ],
+  "lactate": [
+   {
+    "id": "lactate~7pq2n6",
+    "name": "ריכוז לאקטט בדם"
+   },
+   {
+    "id": "lactate~4z9kr",
+    "name": "דרכים להקטין את רמת החומציות בתא"
+   },
+   {
+    "id": "lactate~wjdpza",
+    "name": "סף אנאירובי (OBLA)"
+   }
+  ],
+  "aerobic": [
+   {
+    "id": "aerobic~rspwo8",
+    "name": "שלושה שלבים"
+   },
+   {
+    "id": "aerobic~14ppv6i",
+    "name": "שלב 1: גליקוליזה"
+   },
+   {
+    "id": "aerobic~jjl2m2",
+    "name": "שלב 2: מעגל קרבס"
+   },
+   {
+    "id": "aerobic~pdw17u",
+    "name": "שלב 3: שרשרת הנשימה"
+   },
+   {
+    "id": "aerobic~piaimu",
+    "name": "סיכום: כמה ATP מגלוקוז אחד?"
+   },
+   {
+    "id": "aerobic~1s3hd73",
+    "name": "שילוב שומנים בתהליך האירובי"
+   },
+   {
+    "id": "aerobic~bmr6zs",
+    "name": "שילוב חלבונים בתהליך האירובי"
+   },
+   {
+    "id": "aerobic~1hzal2k",
+    "name": "מאפייני המסלול האירובי"
+   }
+  ],
+  "fatigue": [
+   {
+    "id": "fatigue~1achag1",
+    "name": "עייפות והתאוששות"
+   },
+   {
+    "id": "fatigue~kz2db5",
+    "name": "עייפות מטבולית"
+   },
+   {
+    "id": "fatigue~bd58bx",
+    "name": "תשישות"
+   },
+   {
+    "id": "fatigue~1p4gk7h",
+    "name": "פיצוי היסף"
+   }
+  ],
+  "kids": [
+   {
+    "id": "kids~g2ejvh",
+    "name": "מסלולים מטבוליים בילדים"
+   },
+   {
+    "id": "kids~17mlzvq",
+    "name": "סיכום: מטבע האנרגיה"
+   },
+   {
+    "id": "kids~xuum4k",
+    "name": "סיכום: הגליקוליזה והצומת של הפירובט"
+   },
+   {
+    "id": "kids~15yvikp",
+    "name": "סיכום: אנאירובי מול אירובי"
+   },
+   {
+    "id": "kids~fk4loe",
+    "name": "טבלת הסיכום: שלושת המסלולים"
+   }
+  ]
  }
 }
 JSON, true);

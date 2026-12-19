@@ -315,7 +315,7 @@ td .sw + .sp{margin-top:4px}
 /* mobile: the choice buttons wrap into a grid instead of running off the screen */
 @media (max-width:640px){.bcr .scc{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:12px}.bcr .scc button{padding:8px 10px;border-top:1px solid var(--line)}.bcr .scc button:nth-child(-n+2){border-top:0}.bcr .scc button:nth-child(odd){border-inline-start:0}.bcr .scc.bnmode{grid-template-columns:1fr}.bcr .scc.bnmode button{border-inline-start:0}.bcr .scc.bnmode button+button{border-top:1px solid var(--line)}.bned{padding:12px}}
 </style>
-<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261218b" defer></script><script src="/sync.js?v=20261217a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261219a" defer></script><script src="/sync.js?v=20261219a" defer></script><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
 <header class="wrap">
   <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">ניהול</span></nav>
   <div class="eyebrow">למנהל האתר בלבד</div>
@@ -454,7 +454,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   const $=id=>document.getElementById(id);
   const BRANCH_TOTAL=35; /* anat 5 + phys 7 + train 13 + plan 5 + meth 5 */
   /* קורס מדעי: נושא -> [מפתח ההתקדמות, מספר פרקים]. נושא חדש = שורה חדשה כאן. */
-  const SCI_TOPICS=[["אנטומיה · יחידה 1","sci.anat1",3],["אנטומיה · יחידות 2–3","sci.anat3",5],["אנטומיה · יחידה 4","sci.anat4",6],["אנטומיה · יחידה 5","sci.anat5",8]];
+  const SCI_TOPICS=[["אנטומיה · יחידה 1","sci.anat1",3],["אנטומיה · יחידות 2–3","sci.anat3",5],["אנטומיה · יחידה 4","sci.anat4",6],["אנטומיה · יחידה 5","sci.anat5",8],["פיזיולוגיה · יחידה 1","sci.phys1",7],["פיזיולוגיה · יחידה 2","sci.phys2",10]];
   const SCI_TOTAL=SCI_TOPICS.reduce((a,t)=>a+t[2],0);
   let users=[];
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -621,7 +621,7 @@ const say=(t,h)=>window.runnersAlert?window.runnersAlert(t,h):Promise.resolve(wi
   }
   $("q").oninput=render;
   /* ---------- מונה כניסות ---------- */
-  const PAGE_NAMES={"/":"דף הבית","/branch/":"קורס ענפי","/branch/tools.html":"מחשבונים וכלי עזר","/branch/anatomy.html":"האנטומיה של הריצה","/branch/physiology.html":"הפיזיולוגיה של הריצה","/branch/training.html":"תורת האימון","/branch/planning.html":"תכנון אימונים","/branch/body/":"אנטומיה ופיזיולוגיה (נושא ראשי)","/branch/theory/":"תורת האימון (נושא ראשי)","/branch/methodology.html":"מתודיקה באימון","/branch/enrichment/":"העשרה (נושא ראשי)","/branch/nutrition.html":"תזונה לרצים (העשרה)","/branch/strength.html":"תרגילי כוח לרצים (העשרה)","/science/":"קורס מדעי","/science/anatomy.html":"קורס מדעי · אנטומיה (כתובת ישנה)","/science/anatomy/":"קורס מדעי · אנטומיה","/science/anatomy/unit1.html":"אנטומיה · יחידה 1","/science/anatomy/unit3.html":"אנטומיה · יחידות 2–3","/science/anatomy/unit4.html":"אנטומיה · יחידה 4","/science/anatomy/unit5.html":"אנטומיה · יחידה 5","/science/anatomy/skeleton.html":"אנטומיה · סימולטור שלד ושרירים","/science/anatomy/exam.html":"אנטומיה · שאלות הכנה למבחן","/admin/":"ניהול"};
+  const PAGE_NAMES={"/":"דף הבית","/branch/":"קורס ענפי","/branch/tools.html":"מחשבונים וכלי עזר","/branch/anatomy.html":"האנטומיה של הריצה","/branch/physiology.html":"הפיזיולוגיה של הריצה","/branch/training.html":"תורת האימון","/branch/planning.html":"תכנון אימונים","/branch/body/":"אנטומיה ופיזיולוגיה (נושא ראשי)","/branch/theory/":"תורת האימון (נושא ראשי)","/branch/methodology.html":"מתודיקה באימון","/branch/enrichment/":"העשרה (נושא ראשי)","/branch/nutrition.html":"תזונה לרצים (העשרה)","/branch/strength.html":"תרגילי כוח לרצים (העשרה)","/science/":"קורס מדעי","/science/anatomy.html":"קורס מדעי · אנטומיה (כתובת ישנה)","/science/anatomy/":"קורס מדעי · אנטומיה","/science/anatomy/unit1.html":"אנטומיה · יחידה 1","/science/anatomy/unit3.html":"אנטומיה · יחידות 2–3","/science/anatomy/unit4.html":"אנטומיה · יחידה 4","/science/anatomy/unit5.html":"אנטומיה · יחידה 5","/science/anatomy/skeleton.html":"אנטומיה · סימולטור שלד ושרירים","/science/anatomy/exam.html":"אנטומיה · שאלות הכנה למבחן","/science/physiology/":"קורס מדעי · פיזיולוגיה","/science/physiology/unit1.html":"פיזיולוגיה · יחידה 1","/science/physiology/unit2.html":"פיזיולוגיה · יחידה 2","/science/physiology/exam.html":"פיזיולוגיה · שאלות הכנה למבחן","/admin/":"ניהול"};
   const nf=n=>Number(n||0).toLocaleString("he-IL");
   function loadViews(){
     fetch("/api/admin_stats.php?days="+$("vDays").value,{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(j=>{

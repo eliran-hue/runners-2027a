@@ -41,7 +41,7 @@ foreach ($maps as $k => $m) if (!is_array($m)) $maps[$k] = [];
 
 /* עמוד חדש שעוד לא נלמד בכיתה: בפעם הראשונה (בלבד) כל הפרקים שלו מסומנים "עוד לא נלמד".
    אחרי זה המנהל משנה כרגיל בעמוד הניהול, והסימון לא חוזר. */
-$SEED_NOTYET = ['/science/anatomy/unit5/'];
+$SEED_NOTYET = ['/science/anatomy/unit5/', '/science/physiology/unit1/', '/science/physiology/unit2/'];
 $seeded = setting_get('notyet_seeded', []);
 if (!is_array($seeded)) $seeded = [];
 foreach ($SEED_NOTYET as $url) {

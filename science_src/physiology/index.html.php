@@ -1,0 +1,54 @@
+<?php http_response_code(404); exit; /* מוגש רק דרך api/science_gate.php */ ?>
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>פיזיולוגיה · קורס מדעי · קורס מדריכי ריצות ארוכות</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="/site.css?v=20261123f">
+<script src="/theme.js?v=20261127c"></script><script src="/nav.js?v=20261219a" defer></script><script src="/feedback.js?v=20261215e" defer></script><script src="/sync.js?v=20261219a" defer></script><style>.topic .ldate{color:var(--muted);font-weight:600;letter-spacing:0}</style><style>.exam-note{display:inline-block;margin:10px 0 0;padding:8px 14px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line)}.exam-note a{color:var(--accent);font-weight:600}</style><link rel="preload" href="/fonts/Assistant-Variable.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/design.css?v=6"></head><body>
+<header class="wrap">
+  <nav class="sb" id="acct" aria-label="ניווט באתר"><a class="home" href="/">קורס מדריכי ריצות ארוכות</a><span class="sep" aria-hidden="true">‹</span><a href="/science/">קורס מדעי</a><span class="sep" aria-hidden="true">‹</span><span aria-current="page">פיזיולוגיה</span></nav>
+  <div class="eyebrow">קורס מדעי</div>
+  <h1>פיזיולוגיה</h1>
+  <p class="lead">איך מערכות הגוף עובדות במנוחה ובמאמץ, לפי יחידות הלימוד. כל יחידה בעמוד משלה, עם בוחן בסוף כל פרק.</p>
+  <p class="exam-note">📅 <b>מבחן בפיזיולוגיה:</b> יום שני, <bdi>01/02/2027</bdi>. <a href="/science/#schedH">ללוח הזמנים המלא ←</a></p>
+</header>
+<main class="wrap">
+  <div class="grid">
+    <a class="topic wide" href="/science/physiology/exam/" style="--c:var(--d3)">
+      <div><div class="num">הכנה למבחן</div><h2>שאלות הכנה למבחן בפיזיולוגיה</h2><p>שאלות אמריקאיות בסגנון המבחן על שתי היחידות. תרגול לפי נושא, עם הסבר אחרי כל תשובה, ומבחן מדומה עם ציון.</p></div><span class="go">לשאלות ←</span>
+    </a>
+
+    <div class="hub-sep" role="separator"><span>יחידות הלימוד</span></div>
+
+    <a class="topic wide" href="/science/physiology/unit1/" style="--c:var(--d1)">
+      <div><div class="num">יחידה 1 <span class="ldate" style="margin-inline-start:4px"><span data-class="/science/physiology/unit1/" data-n="7"></span></span></div><h2>מבוא לפיזיולוגיה והומאוסטזיס</h2><p>התא, נוזלי הגוף, הומאוסטזיס וויסות החום, והתגובה של הגוף לאימון.</p></div><span class="go">ליחידה ←</span>
+      <div class="prog" data-keys="sci.phys1:7"><div class="bar"><i></i></div><div class="t"><span class="st">7 פרקים</span></div></div>
+    </a>
+
+    <a class="topic wide" href="/science/physiology/unit2/" style="--c:var(--d2)">
+      <div><div class="num">יחידה 2 <span class="ldate" style="margin-inline-start:4px"><span data-class="/science/physiology/unit2/" data-n="10"></span></span></div><h2>אנרגטיקה ומטבוליזם</h2><p>אנרגיה ומאזן קלורי, ATP ושלושת מסלולי האנרגיה, לאקטט, עייפות והתאוששות.</p></div><span class="go">ליחידה ←</span>
+      <div class="prog" data-keys="sci.phys2:10"><div class="bar"><i></i></div><div class="t"><span class="st">10 פרקים</span></div></div>
+    </a>
+  </div>
+</main>
+<footer class="wrap"><span class="credit">המצגות מבוססות על תוכן של המכללה האקדמית לוינסקי-וינגייט.</span></footer>
+<script>
+/* פסי התקדמות: סופרים פרקים שהושלמו בכל המפתחות שבכרטיס (data-keys="anat:5,phys:7"). */
+document.querySelectorAll(".prog").forEach(p=>{
+  let n=0,t=0;
+  p.dataset.keys.split(",").forEach(kv=>{const [k,c]=kv.split(":");t+=+c;
+    try{const d=JSON.parse(localStorage.getItem(k+".done")||"{}")||{};n+=Math.min(+c,Object.values(d).filter(Boolean).length)}catch(e){}});
+  p.querySelector(".bar i").style.width=(t?Math.min(100,n/t*100):0)+"%";
+  if(n>0){p.querySelector(".st").textContent=n>=t?`הושלמו כל ${t} הפרקים`:`הושלמו ${n} מתוך ${t} פרקים`;const g=p.closest(".topic").querySelector(".go");if(g)g.textContent=n>=t?"לחזרה ←":"להמשיך ←"}
+});
+
+/* מצב הלימוד בכיתה ליחידה שאין לה תאריך שיעור: "עוד לא נלמד" / "בלימוד", לפי סימוני המנהל (api/notyet.php). */
+(function(){
+  var els=document.querySelectorAll("[data-class]"); if(!els.length) return;
+  function apply(j){ if(!j) return; els.forEach(function(el){ var u=el.getAttribute("data-class"), n=+el.getAttribute("data-n");
+    var ny=((j.notyet||{})[u]||[]).length, lr=((j.learning||{})[u]||[]).length;
+    el.textContent = lr ? "· בלימוד" : (ny>=n ? "· עוד לא נלמד" : (ny ? "· נלמד בחלקו" : "")); }); }
+  (window.runnersClass || fetch("/api/notyet.php",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null;})).then(apply).catch(function(){});
+})();
+</script>
+</body></html>
