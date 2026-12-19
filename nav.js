@@ -59,14 +59,15 @@
     [null, "קניזיולוגיה"]
   ];
 
-  /* An icon beside every item in the site menu (by address; items without an address by their name). */
+  /* An icon beside every item in the site menu (by address; items without an address by their name).
+     Only emoji up to Emoji 12: newer ones (🫀 🫁 🩻) show as an empty box on Windows 10. */
   var ICON = {
     "/": "🏠", "/admin/": "⚙️",
     "/branch/": "🏃", "/branch/tools/": "🧮",
-    "/branch/body/": "🫀", "/branch/anatomy/": "🦵", "/branch/physiology/": "🫁",
+    "/branch/body/": "❤️", "/branch/anatomy/": "🦵", "/branch/physiology/": "🌬️",
     "/branch/theory/": "📈", "/branch/training/": "📘", "/branch/planning/": "🗓️", "/branch/methodology/": "📣",
     "/branch/enrichment/": "✨", "/branch/nutrition/": "🍝", "/branch/strength/": "🏋️",
-    "/science/": "🔬", "/science/anatomy/": "🩻", "/science/anatomy/skeleton/": "🦴",
+    "/science/": "🔬", "/science/anatomy/": "🦴", "/science/anatomy/skeleton/": "🕹️",
     "/science/anatomy/unit1/": "🧍", "/science/anatomy/unit3/": "🦿", "/science/anatomy/unit4/": "💪", "/science/anatomy/unit5/": "🏋️", "/science/anatomy/exam/": "📝",
     "פיזיולוגיה": "⚡", "קניזיולוגיה": "🤸", "branch": "🏃", "science": "🔬"
   };
