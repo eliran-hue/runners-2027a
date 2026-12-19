@@ -46,7 +46,7 @@
     </a>
 
     <a class="topic wide" href="/science/anatomy/exam/" style="--c:var(--d3)">
-      <div><div class="num">הכנה למבחן</div><h2>שאלות הכנה למבחן באנטומיה</h2><p>שאלות הדוגמה של המרצה, ועוד שאלות באותו סגנון על כל היחידות. תרגול לפי נושא ומבחן מדומה עם ציון.</p></div><span class="go">לשאלות ←</span>
+      <div><div class="num">הכנה למבחן</div><h2>שאלות הכנה למבחן באנטומיה</h2><p>שאלות הדוגמה של המרצה, מבחן מועד ב', ועוד שאלות באותו סגנון על כל היחידות. תרגול לפי נושא ומבחן מדומה עם ציון.</p></div><span class="go">לשאלות ←</span>
     </a>
 
     <div class="hub-sep" role="separator"><span>נושאי הקורס</span></div>
